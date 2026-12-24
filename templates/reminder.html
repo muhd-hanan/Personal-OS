@@ -9,321 +9,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
+    {% include "partials/base_styles.html" %}
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-
-        :root {
-            --glass-blur: 20px;
-            --glass-saturate: 180%;
-        }
-
-        .tail-container {
-            font-family: 'Inter', system-ui, sans-serif;
-        }
-
-        .logo-font {
-            font-family: 'Space Grotesk', sans-serif;
-        }
-
-        /* Animated background glowing blobs */
-        .glass-bg-blobs {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .blob {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(100px);
-            opacity: 0.45;
-            mix-blend-mode: plus-lighter;
-            animation: float 25s infinite alternate ease-in-out;
-            transition: all 0.8s ease-in-out;
-        }
-
-        /* Dark mode blobs: vibrant cyan, violet, indigo */
-        body:not(.light-mode) .blob-1 {
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, rgba(99, 102, 241, 0) 70%);
-            width: 600px;
-            height: 600px;
-            top: -10%;
-            left: 10%;
-            animation-duration: 20s;
-        }
-
-        body:not(.light-mode) .blob-2 {
-            background: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, rgba(168, 85, 247, 0) 70%);
-            width: 700px;
-            height: 700px;
-            bottom: -10%;
-            right: 15%;
-            animation-duration: 28s;
-            animation-delay: -5s;
-        }
-
-        body:not(.light-mode) .blob-3 {
-            background: radial-gradient(circle, rgba(14, 165, 233, 0.3) 0%, rgba(14, 165, 233, 0) 70%);
-            width: 550px;
-            height: 550px;
-            top: 40%;
-            left: 50%;
-            animation-duration: 24s;
-            animation-delay: -10s;
-        }
-
-        /* Light mode blobs: soft pastel blue, pink, peach */
-        body.light-mode .blob-1 {
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0) 70%);
-            width: 700px;
-            height: 700px;
-            top: -5%;
-            left: 5%;
-            animation-duration: 22s;
-        }
-
-        body.light-mode .blob-2 {
-            background: radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, rgba(236, 72, 153, 0) 70%);
-            width: 800px;
-            height: 800px;
-            bottom: -5%;
-            right: 10%;
-            animation-duration: 32s;
-            animation-delay: -4s;
-        }
-
-        body.light-mode .blob-3 {
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0) 70%);
-            width: 600px;
-            height: 600px;
-            top: 35%;
-            left: 45%;
-            animation-duration: 26s;
-            animation-delay: -8s;
-        }
-
-        @keyframes float {
-            0% {
-                transform: translate(0px, 0px) scale(1) rotate(0deg);
-            }
-
-            33% {
-                transform: translate(40px, -60px) scale(1.1) rotate(120deg);
-            }
-
-            66% {
-                transform: translate(-30px, 40px) scale(0.95) rotate(240deg);
-            }
-
-            100% {
-                transform: translate(0px, 0px) scale(1) rotate(360deg);
-            }
-        }
-
-        /* ── DARK THEME GLASS ── */
-        body:not(.light-mode) {
-            background: radial-gradient(circle at 50% 50%, #080b16 0%, #02040a 100%) !important;
-            color: #f3f4f6 !important;
-        }
-
-        body:not(.light-mode) .bg-slate-950 {
-            background-color: transparent !important;
-        }
-
-        body:not(.light-mode) .bg-slate-900 {
-            background: rgba(10, 15, 30, 0.55) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border-color: rgba(255, 255, 255, 0.08) !important;
-        }
-
-        body:not(.light-mode) header.bg-slate-900 {
-            background: rgba(10, 15, 30, 0.3) !important;
-            backdrop-filter: blur(var(--glass-blur));
-            -webkit-backdrop-filter: blur(var(--glass-blur));
-            border-color: rgba(255, 255, 255, 0.08) !important;
-        }
-
-        body:not(.light-mode) .bg-slate-900:not(.w-72):not(header) {
-            background: rgba(15, 23, 42, 0.4) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border: 1px solid rgba(255, 255, 255, 0.09) !important;
-            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
-        }
-
-        body:not(.light-mode) .bg-slate-800 {
-            background: rgba(255, 255, 255, 0.06) !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
-            color: #f3f4f6 !important;
-        }
-
-        body:not(.light-mode) .bg-slate-800:hover {
-            background: rgba(255, 255, 255, 0.12) !important;
-            border-color: rgba(255, 255, 255, 0.15) !important;
-        }
-
-        body:not(.light-mode) .border-slate-800 {
-            border-color: rgba(255, 255, 255, 0.08) !important;
-        }
-
-        body:not(.light-mode) .border-slate-700 {
-            border-color: rgba(255, 255, 255, 0.12) !important;
-        }
-
-        body:not(.light-mode) input,
-        body:not(.light-mode) select {
-            background: rgba(10, 15, 30, 0.4) !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
-            color: #ffffff !important;
-            backdrop-filter: blur(10px);
-        }
-
-        body:not(.light-mode) input:focus,
-        body:not(.light-mode) select:focus {
-            border-color: #3b82f6 !important;
-            box-shadow: 0 0 12px rgba(59, 130, 246, 0.25) !important;
-        }
-
-        /* ── LIGHT THEME GLASS ── */
-        body.light-mode {
-            background: radial-gradient(circle at 50% 50%, #f3f4f6 0%, #e2e8f0 100%) !important;
-            color: #0f172a !important;
-        }
-
-        body.light-mode .bg-slate-950 {
-            background-color: transparent !important;
-        }
-
-        body.light-mode [class*="bg-slate-950/"] {
-            background-color: rgba(0, 0, 0, 0.02) !important;
-        }
-
-        body.light-mode .bg-slate-900,
-        body.light-mode [class*="bg-slate-900/"] {
-            background: rgba(255, 255, 255, 0.5) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border-color: rgba(0, 0, 0, 0.06) !important;
-            color: #0f172a !important;
-        }
-
-        body.light-mode header.bg-slate-900,
-        body.light-mode header[class*="bg-slate-900/"] {
-            background: rgba(255, 255, 255, 0.3) !important;
-            backdrop-filter: blur(var(--glass-blur));
-            -webkit-backdrop-filter: blur(var(--glass-blur));
-            border-color: rgba(0, 0, 0, 0.06) !important;
-        }
-
-        body.light-mode .bg-slate-900:not(.w-72):not(header),
-        body.light-mode [class*="bg-slate-900/"]:not(.w-72):not(header) {
-            background: rgba(255, 255, 255, 0.45) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border: 1px solid rgba(255, 255, 255, 0.7) !important;
-            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.8);
-        }
-
-        body.light-mode .bg-slate-800,
-        body.light-mode [class*="bg-slate-800/"] {
-            background: rgba(0, 0, 0, 0.04) !important;
-            border: 1px solid rgba(0, 0, 0, 0.06) !important;
-            color: #0f172a !important;
-        }
-
-        body.light-mode .bg-slate-800:hover,
-        body.light-mode [class*="bg-slate-800/"]:hover {
-            background: rgba(0, 0, 0, 0.08) !important;
-            border-color: rgba(0, 0, 0, 0.12) !important;
-        }
-
-        body.light-mode .border-slate-800,
-        body.light-mode [class*="border-slate-800"] {
-            border-color: rgba(0, 0, 0, 0.06) !important;
-        }
-
-        body.light-mode .border-slate-700,
-        body.light-mode [class*="border-slate-700"] {
-            border-color: rgba(0, 0, 0, 0.08) !important;
-        }
-
-        body.light-mode input,
-        body.light-mode select {
-            background: rgba(255, 255, 255, 0.55) !important;
-            border: 1px solid rgba(0, 0, 0, 0.08) !important;
-            color: #0f172a !important;
-            backdrop-filter: blur(10px);
-        }
-
-        body.light-mode input:focus,
-        body.light-mode select:focus {
-            border-color: #3b82f6 !important;
-            box-shadow: 0 0 12px rgba(59, 130, 246, 0.18) !important;
-        }
-
-        /* Text colors overrides */
-        body.light-mode .text-white {
-            color: #0f172a !important;
-        }
-
-        body.light-mode .text-gray-100,
-        body.light-mode .text-gray-250,
-        body.light-mode .text-gray-300 {
-            color: #1e293b !important;
-        }
-
-        body.light-mode .text-gray-400,
-        body.light-mode .text-gray-450,
-        body.light-mode .text-gray-500 {
-            color: #475569 !important;
-        }
-
-        body.light-mode .text-gray-600 {
-            color: #64748b !important;
-        }
-
-        body.light-mode [class*="hover:bg-slate-800"]:hover,
-        body.light-mode [class*="hover:bg-slate-700"]:hover,
-        body.light-mode [class*="hover:bg-slate-900"]:hover {
-            background-color: rgba(0, 0, 0, 0.05) !important;
-        }
-
-        body.light-mode [class*="hover:text-white"]:hover {
-            color: #0f172a !important;
-        }
-
-        body.light-mode [class*="hover:text-gray-100"]:hover,
-        body.light-mode [class*="hover:text-gray-200"]:hover,
-        body.light-mode [class*="hover:text-gray-300"]:hover {
-            color: #1e293b !important;
-        }
-
-        /* Premium CTA Buttons */
-        .bg-blue-600 {
-            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.15) !important;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        }
-
-        .bg-blue-600:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.45) !important;
-            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
-        }
-
-        body.light-mode .bg-blue-600 {
-            color: #ffffff !important;
-        }
-
         /* Glassmorphic Cards Hover */
         .reminder-card {
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -332,57 +19,12 @@
         .reminder-card:hover {
             transform: translateY(-3px);
             box-shadow: 0 15px 30px -8px rgba(0, 0, 0, 0.3);
-            border-color: rgba(255, 255, 255, 0.18) !important;
+            border-color: var(--pos-accent-border) !important;
         }
 
         body.light-mode .reminder-card:hover {
             box-shadow: 0 15px 30px -8px rgba(31, 38, 135, 0.08);
-            border-color: rgba(0, 0, 0, 0.15) !important;
-        }
-
-        /* Modals and Overlays */
-        .modal {
-            backdrop-filter: blur(25px) saturate(200%);
-            -webkit-backdrop-filter: blur(25px) saturate(200%);
-            animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        @keyframes modalPop {
-            0% {
-                opacity: 0;
-                transform: scale(0.9) translateY(20px);
-            }
-
-            100% {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-
-        body:not(.light-mode) .modal {
-            background: rgba(15, 22, 38, 0.7) !important;
-            border: 1px solid rgba(255, 255, 255, 0.12) !important;
-            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        }
-
-        body.light-mode .modal {
-            background: rgba(255, 255, 255, 0.8) !important;
-            border: 1px solid rgba(255, 255, 255, 0.8) !important;
-            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-            color: #0f172a !important;
-        }
-
-        /* toggle track & dot */
-        body:not(.light-mode) #theme-toggle-dot {
-            transform: translateX(0px);
-        }
-
-        body.light-mode #theme-toggle-dot {
-            transform: translateX(16px);
-        }
-
-        body.light-mode #theme-toggle-track {
-            background-color: #3b82f6 !important;
+            border-color: var(--pos-accent-border) !important;
         }
 
         /* Custom Mini Calendar styling overrides */
@@ -401,63 +43,17 @@
             width: 4px;
             height: 4px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #ef4444 0%, #3b82f6 100%);
+            background: var(--pos-accent-chart);
         }
 
-        body:not(.light-mode) .calendar-cell.active-day {
-            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%) !important;
-            color: #ffffff !important;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-        }
-
-        body.light-mode .calendar-cell.active-day {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
-            color: #ffffff !important;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-        }
-
-        /* Filter Tab Transitions */
         .filter-tab {
             transition: all 0.2s ease-in-out;
         }
 
         .filter-tab.active-tab {
-            background: rgba(59, 130, 246, 0.15) !important;
-            border-color: rgba(59, 130, 246, 0.3) !important;
-            color: #3b82f6 !important;
-        }
-
-        body.light-mode .filter-tab.active-tab {
-            background: rgba(59, 130, 246, 0.08) !important;
-            color: #2563eb !important;
-        }
-
-        /* Custom scrollbar matching */
-        ::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: rgba(59, 130, 246, 0.15);
-            border-radius: 99px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(59, 130, 246, 0.35);
-        }
-
-        .scrollbar-none::-webkit-scrollbar {
-            display: none;
-        }
-
-        .scrollbar-none {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+            background: var(--pos-accent) !important;
+            border-color: var(--pos-accent-border) !important;
+            color: var(--pos-accent-ink) !important;
         }
     </style>
 </head>
@@ -517,7 +113,7 @@
         <div class="flex-1 flex flex-col overflow-hidden">
             <!-- HEADER BAR -->
             <header
-                class="bg-slate-900 border-b border-slate-800 px-4 md:px-8 py-5 flex items-center justify-between gap-x-4 shrink-0">
+                class="relative z-[25] bg-slate-900 border-b border-slate-800 px-4 md:px-8 py-5 flex items-center justify-between gap-x-4 shrink-0">
                 <div class="flex items-center gap-x-3 shrink-0">
                     <!-- Hamburger button (Mobile) -->
                     <button onclick="toggleSidebar()"
@@ -530,18 +126,9 @@
                         Active</span>
                 </div>
 
-                <!-- Theme Toggle Header -->
+                <!-- Profile Menu Header -->
                 <div class="flex items-center gap-x-3 shrink-0">
-                    <button onclick="toggleTheme()" id="theme-toggle-header"
-                        class="flex items-center gap-x-3 bg-slate-900/40 hover:bg-slate-800 border border-slate-800 px-4 py-2 rounded-2xl text-xs font-semibold text-gray-400 hover:text-white transition-all cursor-pointer"
-                        title="Toggle Dark/Light Mode">
-                        <div class="flex items-center gap-x-2">
-                            <i class="fa-solid fa-moon text-amber-400" id="theme-icon"></i>
-                            <span id="theme-label" class="font-medium text-gray-300 hidden sm:block ">Dark
-                                Mode</span>
-                        </div>
-
-                    </button>
+                    {% include "partials/profile_menu.html" %}
                 </div>
             </header>
 
@@ -582,6 +169,13 @@
                                         class="w-full bg-slate-800 border border-slate-700 focus:border-blue-500 rounded-2xl px-4 py-3 text-xs outline-none transition-all text-white">
                                 </div>
                             </div>
+
+                            <label for="rem-next-year"
+                                class="flex items-center gap-x-2.5 p-3 rounded-2xl bg-slate-800/40 border border-slate-700/60 cursor-pointer select-none hover:border-blue-500/40 transition-all">
+                                <input type="checkbox" id="rem-next-year"
+                                    class="w-4 h-4 rounded border-slate-600 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                                <span class="text-xs font-medium text-gray-300">Needed in next year (Repeat yearly)</span>
+                            </label>
 
                             <button type="submit"
                                 class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl text-xs cursor-pointer shadow-lg shadow-blue-500/20 flex items-center justify-center gap-x-2 transition-all">
@@ -709,53 +303,7 @@
         let currentCalMonth = new Date();
         let activeDate = new Date();
         let reminderToDeleteId = null;
-        let isDarkMode = true;
         let countdownTimer = null;
-
-        // Theme management handlers (Synced via localStorage key expenseFlowTheme)
-        function applyTheme(dark) {
-            const body = document.body;
-            const html = document.documentElement;
-            const icon = document.getElementById('theme-icon');
-            const label = document.getElementById('theme-label');
-
-            if (dark) {
-                body.classList.remove('light-mode');
-                html.classList.add('dark');
-                if (icon) { icon.className = 'fa-solid fa-moon text-amber-400'; }
-                if (label) { label.innerText = 'Dark Mode'; }
-            } else {
-                body.classList.add('light-mode');
-                html.classList.remove('dark');
-                if (icon) { icon.className = 'fa-solid fa-sun text-amber-400'; }
-                if (label) { label.innerText = 'Light Mode'; }
-            }
-        }
-
-        function toggleTheme() {
-            isDarkMode = !isDarkMode;
-            applyTheme(isDarkMode);
-            localStorage.setItem('expenseFlowTheme', isDarkMode ? 'dark' : 'light');
-        }
-
-        function loadTheme() {
-            const saved = localStorage.getItem('expenseFlowTheme');
-            isDarkMode = saved !== 'light';
-            applyTheme(isDarkMode);
-        }
-
-        // Mobile sidebar navigation toggler
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            if (sidebar.classList.contains('-translate-x-full')) {
-                sidebar.classList.remove('-translate-x-full');
-                overlay.classList.remove('hidden');
-            } else {
-                sidebar.classList.add('-translate-x-full');
-                overlay.classList.add('hidden');
-            }
-        }
 
         // Interactive mini calendar grids rendering logic
         function changeMonth(direction) {
@@ -842,10 +390,12 @@
             const titleInput = document.getElementById('rem-title');
             const dateInput = document.getElementById('rem-date');
             const timeInput = document.getElementById('rem-time');
+            const nextYearCheckbox = document.getElementById('rem-next-year');
 
             const title = titleInput.value.trim();
             const dateVal = dateInput.value;
             const timeVal = timeInput.value;
+            const repeatNextYear = nextYearCheckbox ? nextYearCheckbox.checked : false;
 
             if (!title || !dateVal || !timeVal) return;
 
@@ -854,6 +404,7 @@
                 title: title,
                 date: dateVal,
                 time: timeVal,
+                repeatNextYear: repeatNextYear,
                 createdAt: Date.now(),
                 updatedAt: Date.now()
             };
@@ -865,6 +416,7 @@
             // keep date and time as placeholder or reset
             dateInput.value = getLocalDateString(new Date());
             timeInput.value = '12:00';
+            if (nextYearCheckbox) nextYearCheckbox.checked = false;
 
             syncRemindersToDatabase();
             renderFeed();
@@ -1028,8 +580,8 @@
             }
 
             // Filters logic:
-            // "active": future occurrences
-            // "recurring": passed occurrences (which will recur next year)
+            // "active": future occurrences (or yearly reminders rolled over)
+            // "recurring": reminders marked as needed in next year
             let filteredList = [];
 
             list.forEach(r => {
@@ -1041,26 +593,28 @@
                 }
 
                 const hasPassed = targetDate < now;
+                const repeatNextYear = Boolean(r.repeatNextYear);
+                const isRecur = hasPassed && repeatNextYear;
 
                 if (activeFilter === 'all') {
-                    filteredList.push({ ...r, hasPassed });
-                } else if (activeFilter === 'active' && !hasPassed) {
-                    filteredList.push({ ...r, hasPassed });
-                } else if (activeFilter === 'recurring' && hasPassed) {
-                    filteredList.push({ ...r, hasPassed });
+                    filteredList.push({ ...r, hasPassed, repeatNextYear, isRecur });
+                } else if (activeFilter === 'active' && (!hasPassed || repeatNextYear)) {
+                    filteredList.push({ ...r, hasPassed, repeatNextYear, isRecur });
+                } else if (activeFilter === 'recurring' && repeatNextYear) {
+                    filteredList.push({ ...r, hasPassed, repeatNextYear, isRecur });
                 }
             });
 
             // Sort list: soonest remaining time first (or closest next year occurrence first)
             filteredList.sort((a, b) => {
-                const infoA = getCountdownTextAndColor(a.date, a.time, a.hasPassed);
-                const infoB = getCountdownTextAndColor(b.date, b.time, b.hasPassed);
+                const infoA = getCountdownTextAndColor(a.date, a.time, a.isRecur);
+                const infoB = getCountdownTextAndColor(b.date, b.time, b.isRecur);
                 return infoA.targetDate - infoB.targetDate;
             });
 
             // Draw cards
             filteredList.forEach(r => {
-                const isRecur = r.hasPassed;
+                const isRecur = r.isRecur;
                 const info = getCountdownTextAndColor(r.date, r.time, isRecur);
 
                 const card = document.createElement('div');
@@ -1078,6 +632,8 @@
                     const formattedNextYear = nextYearDate.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
                     displayDateText = formattedNextYear;
                     recurrenceLabel = `<span class="px-2 py-0.5 text-[9px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full select-none" title="Recurring annually next year">Recurring Next Year</span>`;
+                } else if (r.repeatNextYear) {
+                    recurrenceLabel = `<span class="px-2 py-0.5 text-[9px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full select-none" title="Will repeat next year">Next Year Enabled</span>`;
                 }
 
                 card.innerHTML = `
@@ -1175,18 +731,6 @@
             }
         }
 
-        function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g,
-                tag => ({
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    "'": '&#39;',
-                    '"': '&quot;'
-                }[tag] || tag)
-            );
-        }
-
         // Keyboard support
         function registerKeybinds() {
             document.addEventListener('keydown', function (e) {
@@ -1198,8 +742,6 @@
 
         // Startup initializer
         function initializeApp() {
-            loadTheme();
-
             // Hydrate database context
             if (typeof remindersDataRaw !== 'undefined') {
                 try {
@@ -1230,6 +772,7 @@
 
         window.onload = initializeApp;
     </script>
+    {% include "partials/profile_modals.html" %}
 </body>
 
 </html>

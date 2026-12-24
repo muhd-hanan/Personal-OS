@@ -9,330 +9,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
+  {% include "partials/base_styles.html" %}
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-
-    :root {
-      --glass-blur: 20px;
-      --glass-saturate: 180%;
-    }
-
-    .tail-container {
-      font-family: 'Inter', system-ui, sans-serif;
-    }
-
-    .logo-font {
-      font-family: 'Space Grotesk', sans-serif;
-    }
-
-    /* Animated background glowing blobs */
-    .glass-bg-blobs {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(100px);
-      opacity: 0.45;
-      mix-blend-mode: plus-lighter;
-      animation: float 25s infinite alternate ease-in-out;
-      transition: all 0.8s ease-in-out;
-    }
-
-    /* Dark mode blobs */
-    body:not(.light-mode) .blob-1 {
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, rgba(99, 102, 241, 0) 70%);
-      width: 600px;
-      height: 600px;
-      top: -10%;
-      left: 10%;
-      animation-duration: 20s;
-    }
-
-    body:not(.light-mode) .blob-2 {
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, rgba(168, 85, 247, 0) 70%);
-      width: 700px;
-      height: 700px;
-      bottom: -10%;
-      right: 15%;
-      animation-duration: 28s;
-      animation-delay: -5s;
-    }
-
-    body:not(.light-mode) .blob-3 {
-      background: radial-gradient(circle, rgba(14, 165, 233, 0.3) 0%, rgba(14, 165, 233, 0) 70%);
-      width: 550px;
-      height: 550px;
-      top: 40%;
-      left: 50%;
-      animation-duration: 24s;
-      animation-delay: -10s;
-    }
-
-    /* Light mode blobs */
-    body.light-mode .blob-1 {
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0) 70%);
-      width: 700px;
-      height: 700px;
-      top: -5%;
-      left: 5%;
-      animation-duration: 22s;
-    }
-
-    body.light-mode .blob-2 {
-      background: radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, rgba(236, 72, 153, 0) 70%);
-      width: 800px;
-      height: 800px;
-      bottom: -5%;
-      right: 10%;
-      animation-duration: 32s;
-      animation-delay: -4s;
-    }
-
-    body.light-mode .blob-3 {
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0) 70%);
-      width: 600px;
-      height: 600px;
-      top: 35%;
-      left: 45%;
-      animation-duration: 26s;
-      animation-delay: -8s;
-    }
-
-    @keyframes float {
-      0% {
-        transform: translate(0px, 0px) scale(1) rotate(0deg);
-      }
-
-      33% {
-        transform: translate(40px, -60px) scale(1.1) rotate(120deg);
-      }
-
-      66% {
-        transform: translate(-30px, 40px) scale(0.95) rotate(240deg);
-      }
-
-      100% {
-        transform: translate(0px, 0px) scale(1) rotate(360deg);
-      }
-    }
-
-    /* ── DARK THEME GLASS ── */
-    body:not(.light-mode) {
-      background: radial-gradient(circle at 50% 50%, #080b16 0%, #02040a 100%) !important;
-      color: #f3f4f6 !important;
-    }
-
-    body:not(.light-mode) .bg-slate-950 {
-      background-color: transparent !important;
-    }
-
-    body:not(.light-mode) .bg-slate-900 {
-      background: rgba(10, 15, 30, 0.55) !important;
-      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      border-color: rgba(255, 255, 255, 0.08) !important;
-    }
-
-    body:not(.light-mode) header.bg-slate-900 {
-      background: rgba(10, 15, 30, 0.3) !important;
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      border-color: rgba(255, 255, 255, 0.08) !important;
-    }
-
-    body:not(.light-mode) .bg-slate-900:not(.w-72):not(header) {
-      background: rgba(15, 23, 42, 0.4) !important;
-      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      border: 1px solid rgba(255, 255, 255, 0.09) !important;
-      box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
-    }
-
-    body:not(.light-mode) .bg-slate-800 {
-      background: rgba(255, 255, 255, 0.06) !important;
-      border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      color: #f3f4f6 !important;
-    }
-
-    body:not(.light-mode) .bg-slate-800:hover {
-      background: rgba(255, 255, 255, 0.12) !important;
-      border-color: rgba(255, 255, 255, 0.15) !important;
-    }
-
-    body:not(.light-mode) .border-slate-800 {
-      border-color: rgba(255, 255, 255, 0.08) !important;
-    }
-
-    body:not(.light-mode) .border-slate-700 {
-      border-color: rgba(255, 255, 255, 0.12) !important;
-    }
-
-    body:not(.light-mode) input,
-    body:not(.light-mode) textarea,
-    body:not(.light-mode) select {
-      background: rgba(10, 15, 30, 0.4) !important;
-      border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      color: #ffffff !important;
-      backdrop-filter: blur(10px);
-    }
-
-    body:not(.light-mode) input:focus,
-    body:not(.light-mode) textarea:focus,
-    body:not(.light-mode) select:focus {
-      border-color: #3b82f6 !important;
-      box-shadow: 0 0 12px rgba(59, 130, 246, 0.25) !important;
-    }
-
-    /* ── LIGHT THEME GLASS ── */
-    body.light-mode {
-      background: radial-gradient(circle at 50% 50%, #f3f4f6 0%, #e2e8f0 100%) !important;
-      color: #0f172a !important;
-    }
-
-    body.light-mode .bg-slate-950 {
-      background-color: transparent !important;
-    }
-
-    body.light-mode [class*="bg-slate-950/"] {
-      background-color: rgba(0, 0, 0, 0.02) !important;
-    }
-
-    body.light-mode .bg-slate-900,
-    body.light-mode [class*="bg-slate-900/"] {
-      background: rgba(255, 255, 255, 0.5) !important;
-      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      border-color: rgba(0, 0, 0, 0.06) !important;
-      color: #0f172a !important;
-    }
-
-    body.light-mode header.bg-slate-900,
-    body.light-mode header[class*="bg-slate-900/"] {
-      background: rgba(255, 255, 255, 0.3) !important;
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      border-color: rgba(0, 0, 0, 0.06) !important;
-    }
-
-    body.light-mode .bg-slate-900:not(.w-72):not(header),
-    body.light-mode [class*="bg-slate-900/"]:not(.w-72):not(header) {
-      background: rgba(255, 255, 255, 0.45) !important;
-      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      border: 1px solid rgba(255, 255, 255, 0.7) !important;
-      box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.8);
-    }
-
-    body.light-mode .bg-slate-800,
-    body.light-mode [class*="bg-slate-800/"] {
-      background: rgba(0, 0, 0, 0.04) !important;
-      border: 1px solid rgba(0, 0, 0, 0.06) !important;
-      color: #0f172a !important;
-    }
-
-    body.light-mode .bg-slate-800:hover,
-    body.light-mode [class*="bg-slate-800/"]:hover {
-      background: rgba(0, 0, 0, 0.08) !important;
-      border-color: rgba(0, 0, 0, 0.12) !important;
-    }
-
-    body.light-mode .border-slate-800,
-    body.light-mode [class*="border-slate-800"] {
-      border-color: rgba(0, 0, 0, 0.06) !important;
-    }
-
-    body.light-mode .border-slate-700,
-    body.light-mode [class*="border-slate-700"] {
-      border-color: rgba(0, 0, 0, 0.08) !important;
-    }
-
-    body.light-mode input,
-    body.light-mode textarea,
-    body.light-mode select {
-      background: rgba(255, 255, 255, 0.55) !important;
-      border: 1px solid rgba(0, 0, 0, 0.08) !important;
-      color: #0f172a !important;
-      backdrop-filter: blur(10px);
-    }
-
-    body.light-mode input:focus,
-    body.light-mode textarea:focus,
-    body.light-mode select:focus {
-      border-color: #3b82f6 !important;
-      box-shadow: 0 0 12px rgba(59, 130, 246, 0.18) !important;
-    }
-
-    /* Text colors overrides */
-    body.light-mode .text-white {
-      color: #0f172a !important;
-    }
-
-    body.light-mode .text-gray-100,
-    body.light-mode .text-gray-200,
-    body.light-mode .text-gray-300 {
-      color: #1e293b !important;
-    }
-
-    body.light-mode .text-gray-400,
-    body.light-mode .text-gray-450,
-    body.light-mode .text-gray-500 {
-      color: #475569 !important;
-    }
-
-    body.light-mode .text-gray-650,
-    body.light-mode .text-gray-600 {
-      color: #64748b !important;
-    }
-
-    body.light-mode [class*="hover:bg-slate-800"]:hover,
-    body.light-mode [class*="hover:bg-slate-700"]:hover,
-    body.light-mode [class*="hover:bg-slate-900"]:hover {
-      background-color: rgba(0, 0, 0, 0.05) !important;
-    }
-
-    body.light-mode [class*="hover:text-white"]:hover {
-      color: #0f172a !important;
-    }
-
-    body.light-mode [class*="hover:text-gray-100"]:hover,
-    body.light-mode [class*="hover:text-gray-200"]:hover,
-    body.light-mode [class*="hover:text-gray-300"]:hover {
-      color: #1e293b !important;
-    }
-
-    /* ── ACTIVE BUTTONS & CONTROLS GLASS ── */
-    .bg-blue-600 {
-      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.15) !important;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    }
-
-    .bg-blue-600:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.45) !important;
-      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
-    }
-
-    body.light-mode .bg-blue-600 {
-      color: #ffffff !important;
-    }
-
-    body.light-mode #theme-label {
-      color: #1e293b !important;
-    }
-
     /* Custom Checkbox Styling */
     .consistency-checkbox {
       appearance: none;
@@ -356,7 +34,7 @@
     }
 
     .consistency-checkbox:checked {
-      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+      background: var(--pos-accent) !important;
       border-color: transparent !important;
     }
 
@@ -364,7 +42,7 @@
       content: "\f00c";
       font-family: "Font Awesome 6 Free";
       font-weight: 900;
-      color: white;
+      color: var(--pos-accent-ink);
       font-size: 0.75rem;
     }
 
@@ -376,44 +54,12 @@
     .dashboard-card:hover {
       transform: translateY(-2px);
       box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.3);
-      border-color: rgba(255, 255, 255, 0.15) !important;
+      border-color: var(--pos-accent-border) !important;
     }
 
     body.light-mode .dashboard-card:hover {
       box-shadow: 0 15px 35px -5px rgba(31, 38, 135, 0.06);
-      border-color: rgba(0, 0, 0, 0.12) !important;
-    }
-
-    /* custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: rgba(59, 130, 246, 0.15);
-      border-radius: 99px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(59, 130, 246, 0.35);
-    }
-
-    /* Hide scrollbar for Chrome, Safari and Opera */
-    .scrollbar-none::-webkit-scrollbar {
-      display: none;
-    }
-
-    /* Hide scrollbar for IE, Edge and Firefox */
-    .scrollbar-none {
-      -ms-overflow-style: none;
-      /* IE and Edge */
-      scrollbar-width: none;
-      /* Firefox */
+      border-color: var(--pos-accent-border) !important;
     }
   </style>
 </head>
@@ -486,7 +132,7 @@
     <div class="flex-1 flex flex-col overflow-hidden">
       <!-- HEADER BAR -->
       <header
-        class="bg-slate-900 border-b border-slate-800 px-4 md:px-8 py-5 flex items-center justify-between gap-x-4 shrink-0">
+        class="relative z-[25] bg-slate-900 border-b border-slate-800 px-4 md:px-8 py-5 flex items-center justify-between gap-x-4 shrink-0">
         <div class="flex items-center gap-x-3 shrink-0">
           <!-- Hamburger button (Mobile) -->
           <button onclick="toggleSidebar()"
@@ -501,12 +147,7 @@
 
         <!-- Right Tools -->
         <div class="flex items-center gap-x-3 shrink-0">
-          <button id="theme-toggle-header"
-            class="flex items-center gap-x-2 bg-slate-900/40 hover:bg-slate-800 border border-slate-800 px-4 py-2 rounded-2xl text-xs font-semibold text-gray-400 hover:text-white transition-all cursor-pointer"
-            title="Toggle Dark/Light Mode">
-            <i class="fa-solid fa-moon text-amber-400" id="theme-icon"></i>
-            <span id="theme-label" class="font-medium text-gray-300 hidden sm:block">Dark Mode</span>
-          </button>
+          {% include "partials/profile_menu.html" %}
         </div>
       </header>
 
@@ -630,47 +271,92 @@
 
             <!-- CONSISTENCY ANALYSIS CHART -->
             <div
-              class="bg-slate-900 border border-slate-800 rounded-3xl p-6 dashboard-card flex flex-col justify-between">
-              <div>
-                <div
-                  class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800/80 pb-4 mb-5 gap-3">
-                  <div>
-                    <h3 class="text-sm font-semibold uppercase tracking-widest text-gray-400">Consistency Analysis Chart
-                    </h3>
-                    <p class="text-xs text-gray-500">Visualization of habit completions over time</p>
-                  </div>
-
-                  <!-- GRAPH FILTERS -->
-                  <div class="flex flex-wrap items-center gap-3 shrink-0">
-                    <!-- Category Filter Dropdown -->
-                    <div class="flex items-center gap-1.5">
-                      <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Category:</span>
-                      <select id="graph-category-select" onchange="changeGraphCategory(this.value)"
-                        class="bg-slate-800 border border-slate-700 text-gray-300 focus:border-blue-500 rounded-xl py-1.5 px-3 text-[11px] outline-none transition-all cursor-pointer">
-                        <option value="All">All Categories</option>
-                        <!-- Populated dynamically via JS -->
-                      </select>
-                    </div>
-
-                    <!-- Timeframe Select -->
-                    <div class="flex items-center gap-1.5">
-                      <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Timeframe:</span>
-                      <select id="graph-timeframe-select" onchange="changeGraphTimeframe(this.value)"
-                        class="bg-slate-800 border border-slate-700 text-gray-300 focus:border-blue-500 rounded-xl py-1.5 px-3 text-[11px] outline-none transition-all cursor-pointer">
-                        <option value="week">1 Week</option>
-                        <option value="month">1 Month</option>
-                        <option value="six_months">6 Months</option>
-                        <option value="year">1 Year</option>
-                        <option value="all">All Time</option>
-                      </select>
-                    </div>
+              class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 dashboard-card flex flex-col gap-5 relative overflow-hidden">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span
+                    class="w-10 h-10 rounded-2xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center pos-accent-text text-sm shrink-0">
+                    <i class="fa-solid fa-chart-area"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <h3 class="text-base font-bold text-white tracking-tight truncate">Consistency Analysis</h3>
+                    <p class="text-[11px] text-gray-400 truncate">Smooth trend of habit completions over time</p>
                   </div>
                 </div>
 
-                <!-- Chart canvas -->
-                <div class="h-64 w-full relative bg-slate-950/20 border border-slate-800/40 p-3 rounded-2xl">
-                  <canvas id="consistency-chart"></canvas>
+                <!-- GRAPH FILTERS -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <!-- 3-Way Chart Type Switcher -->
+                  <div class="inline-flex items-center p-1 rounded-full bg-slate-950/70 border border-slate-700/80 gap-0.5"
+                    role="group" aria-label="Select graph type">
+                    <button type="button" data-chart-mode="multi" onclick="setGraphMode('multi')"
+                      title="Multi-Color Line Graph"
+                      class="graph-mode-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1">
+                      <i class="fa-solid fa-layer-group text-[10px]"></i>
+                      <span class="hidden sm:inline">Multi</span>
+                    </button>
+                    <button type="button" data-chart-mode="single" onclick="setGraphMode('single')"
+                      title="Single Line Graph"
+                      class="graph-mode-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1">
+                      <i class="fa-solid fa-chart-line text-[10px]"></i>
+                      <span class="hidden sm:inline">Single</span>
+                    </button>
+                    <button type="button" data-chart-mode="capsule" onclick="setGraphMode('capsule')"
+                      title="Capsule Bar Graph"
+                      class="graph-mode-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1">
+                      <i class="fa-solid fa-chart-simple text-[10px]"></i>
+                      <span class="hidden sm:inline">Bars</span>
+                    </button>
+                  </div>
+
+                  <select id="graph-category-select" onchange="changeGraphCategory(this.value)"
+                    aria-label="Filter chart by category"
+                    class="bg-slate-950/60 border border-slate-700/80 text-gray-200 hover:border-[var(--pos-accent-border)] rounded-full py-1.5 px-3.5 text-xs font-semibold outline-none transition-all cursor-pointer">
+                    <option value="All">All Categories</option>
+                    <!-- Populated dynamically via JS -->
+                  </select>
+
+                  <select id="graph-timeframe-select" onchange="changeGraphTimeframe(this.value)"
+                    aria-label="Filter chart by timeframe"
+                    class="bg-slate-950/60 border border-slate-700/80 text-gray-200 hover:border-[var(--pos-accent-border)] rounded-full py-1.5 px-3.5 text-xs font-semibold outline-none transition-all cursor-pointer">
+                    <option value="week">1 Week</option>
+                    <option value="month">1 Month</option>
+                    <option value="six_months">6 Months</option>
+                    <option value="year">1 Year</option>
+                    <option value="all">All Time</option>
+                  </select>
                 </div>
+              </div>
+
+              <!-- Live Range Summary Strip -->
+              <div class="grid grid-cols-3 divide-x divide-slate-800/80 rounded-2xl bg-slate-950/35 border border-slate-800/70 py-3 px-2 text-center">
+                <div class="px-2">
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Total</p>
+                  <p id="graph-stat-total" class="text-lg sm:text-xl font-extrabold text-white tabular-nums mt-0.5">0</p>
+                </div>
+                <div class="px-2">
+                  <p id="graph-stat-avg-label" class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Daily Avg</p>
+                  <p id="graph-stat-avg" class="text-lg sm:text-xl font-extrabold pos-accent-text tabular-nums mt-0.5">0</p>
+                </div>
+                <div class="px-2">
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Peak</p>
+                  <p id="graph-stat-peak" class="text-lg sm:text-xl font-extrabold text-emerald-400 tabular-nums mt-0.5">0</p>
+                </div>
+              </div>
+
+              <!-- Interactive Multi-Color Category Legend -->
+              <div id="graph-category-legend" class="flex flex-wrap items-center gap-2 min-h-[22px]"></div>
+
+              <!-- Chart canvas (Multi & Single Line modes) -->
+              <div id="consistency-chart-wrap"
+                class="h-64 sm:h-72 w-full relative rounded-2xl bg-slate-950/25 border border-slate-800/50 p-3 sm:p-4">
+                <canvas id="consistency-chart"></canvas>
+              </div>
+
+              <!-- Vertical Capsule Bar Graph (7-Day Consistency style) -->
+              <div id="consistency-capsule-wrap"
+                class="hidden h-64 sm:h-72 w-full rounded-2xl bg-slate-950/25 border border-slate-800/50 p-4 sm:p-5 overflow-x-auto">
+                <div id="consistency-capsule-grid" class="h-full flex items-end justify-between gap-2.5 sm:gap-3 min-w-full"></div>
               </div>
             </div>
 
@@ -788,7 +474,6 @@
           let tasks = [];
           let history = {};
           let activeDate = "";
-          let isDarkMode = true;
           let consistencyChartInstance = null;
 
           // Dynamic category states
@@ -877,18 +562,7 @@
             // 2. Load stored items
             loadData();
 
-            // 3. Set visual theme selection
-            const savedTheme = localStorage.getItem('expenseFlowTheme') || 'dark';
-            isDarkMode = savedTheme === 'dark';
-            applyTheme(isDarkMode);
-
-            // Bind theme toggle button click
-            const themeBtn = document.getElementById("theme-toggle-header");
-            if (themeBtn) {
-              themeBtn.onclick = toggleTheme;
-            }
-
-            // 4. Render dashboard content
+            // 3. Render dashboard content
             renderAll();
           });
 
@@ -1629,13 +1303,164 @@
             return { date: maxDate, count: maxCount };
           }
 
-          // ── CHART.JS STYLING AND DRAWING ROUTINES ──
+          // ── CHART.JS MULTI-LINE MULTI-COLOR ROUTINES ──
+          const MULTI_LINE_PALETTE = [
+            "#a78bfa", // Violet
+            "#38bdf8", // Sky Cyan
+            "#34d399", // Emerald
+            "#fb7185", // Rose
+            "#fbbf24", // Amber
+            "#f472b6", // Pink
+            "#2dd4bf", // Teal
+            "#818cf8", // Indigo
+            "#fb923c", // Orange
+            "#4ade80", // Lime Green
+          ];
+
+          function hexToRgbTuple(hex) {
+            const clean = String(hex || "").replace("#", "");
+            if (clean.length === 6) {
+              return [
+                parseInt(clean.slice(0, 2), 16),
+                parseInt(clean.slice(2, 4), 16),
+                parseInt(clean.slice(4, 6), 16),
+              ];
+            }
+            return [167, 139, 250];
+          }
+
+          function renderChartLegend(seriesList) {
+            const legendEl = document.getElementById("graph-category-legend");
+            if (!legendEl) return;
+            legendEl.innerHTML = "";
+            seriesList.forEach((s, idx) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-950/50 border border-slate-700/70 text-gray-200 hover:border-slate-500 transition-all cursor-pointer";
+              const dot = document.createElement("span");
+              dot.className = "w-2 h-2 rounded-full shrink-0";
+              dot.style.background = s.color;
+              dot.style.boxShadow = `0 0 8px ${s.color}88`;
+              const labelSpan = document.createElement("span");
+              labelSpan.textContent = s.label;
+              btn.appendChild(dot);
+              btn.appendChild(labelSpan);
+              btn.onclick = () => {
+                if (!consistencyChartInstance) return;
+                const hidden = !consistencyChartInstance.getDatasetMeta(idx).hidden;
+                consistencyChartInstance.setDatasetVisibility(idx, !hidden);
+                consistencyChartInstance.update();
+                btn.classList.toggle("opacity-40", hidden);
+                btn.classList.toggle("line-through", hidden);
+              };
+              legendEl.appendChild(btn);
+            });
+          }
+
+          const TASK_CHART_MODE_KEY = "pos_task_chart_mode";
+          let graphMode = (() => {
+            try {
+              const saved = localStorage.getItem(TASK_CHART_MODE_KEY);
+              return ["multi", "single", "capsule"].includes(saved) ? saved : "multi";
+            } catch (e) {
+              return "multi";
+            }
+          })();
+
+          function setGraphMode(mode) {
+            graphMode = ["multi", "single", "capsule"].includes(mode) ? mode : "multi";
+            try {
+              localStorage.setItem(TASK_CHART_MODE_KEY, graphMode);
+            } catch (e) {}
+            updateGraphModeButtons();
+            renderChart();
+          }
+
+          function updateGraphModeButtons() {
+            document.querySelectorAll(".graph-mode-btn").forEach(btn => {
+              const isActive = btn.getAttribute("data-chart-mode") === graphMode;
+              if (isActive) {
+                btn.classList.add("pos-accent-pill", "shadow-sm");
+                btn.classList.remove("text-gray-400", "hover:text-white");
+              } else {
+                btn.classList.remove("pos-accent-pill", "shadow-sm");
+                btn.classList.add("text-gray-400", "hover:text-white");
+              }
+            });
+          }
+
+          function renderCapsuleBars(bucketsMeta, combinedTotals, eligibleCount) {
+            const grid = document.getElementById("consistency-capsule-grid");
+            if (!grid) return;
+            grid.innerHTML = "";
+
+            const isMany = bucketsMeta.length > 10;
+            const safeEligible = Math.max(1, eligibleCount);
+            const todayStr = getLocalDateString(new Date());
+
+            bucketsMeta.forEach((b, idx) => {
+              const val = combinedTotals[idx] || 0;
+              let denom = safeEligible;
+              let labelText = "";
+              let isActiveBucket = false;
+
+              if (b.type === "day") {
+                const dp = b.dateStr.split("-");
+                const dt = new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10));
+                if (graphTimeframeFilter === "week") {
+                  labelText = dt.toLocaleDateString("en-US", { weekday: "short" }).slice(0, 2).toUpperCase();
+                } else {
+                  labelText = String(dt.getDate());
+                }
+                isActiveBucket = b.dateStr === activeDate || b.dateStr === todayStr;
+              } else {
+                const daysInMonth = new Date(b.year, b.month + 1, 0).getDate();
+                denom = Math.max(1, safeEligible * daysInMonth);
+                const dt = new Date(b.year, b.month, 1);
+                labelText = dt.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
+                const nowParts = activeDate.split("-");
+                isActiveBucket = parseInt(nowParts[0], 10) === b.year && (parseInt(nowParts[1], 10) - 1) === b.month;
+              }
+
+              const pct = Math.min(100, Math.max(0, Math.round((val / denom) * 100)));
+
+              const col = document.createElement("div");
+              col.className = `flex flex-col items-center justify-end gap-2.5 h-full ${isMany ? "min-w-[26px] flex-1" : "flex-1"}`;
+              col.title = `${labelText}: ${val} completed (${pct}%)`;
+
+              const pctEl = document.createElement("span");
+              pctEl.className = `text-[11px] font-bold tabular-nums leading-none ${isActiveBucket ? "pos-accent-text" : (pct > 0 ? "text-gray-200" : "text-gray-500")}`;
+              pctEl.textContent = `${pct}%`;
+
+              const track = document.createElement("div");
+              track.className = `${isMany ? "w-4 sm:w-5" : "w-8 sm:w-10"} flex-1 rounded-full bg-slate-800/75 border border-slate-700/45 overflow-hidden flex items-end p-0.5`;
+
+              const fill = document.createElement("div");
+              fill.className = `w-full rounded-full transition-all duration-500 ${isActiveBucket ? "pos-accent-bg" : (pct > 0 ? "bg-indigo-400/90" : "bg-transparent")}`;
+              fill.style.height = `${pct}%`;
+              track.appendChild(fill);
+
+              const dayEl = document.createElement("span");
+              dayEl.className = `text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg leading-tight ${isActiveBucket ? "bg-slate-800/90 pos-accent-text" : "text-gray-400"}`;
+              dayEl.textContent = labelText;
+
+              col.appendChild(pctEl);
+              col.appendChild(track);
+              col.appendChild(dayEl);
+              grid.appendChild(col);
+            });
+          }
+
           function renderChart() {
+            updateGraphModeButtons();
             const canvas = document.getElementById("consistency-chart");
+            const chartWrap = document.getElementById("consistency-chart-wrap");
+            const capsuleWrap = document.getElementById("consistency-capsule-wrap");
+            const legendEl = document.getElementById("graph-category-legend");
             if (!canvas) return;
 
             const labels = [];
-            const data = [];
+            const bucketsMeta = [];
 
             const parts = activeDate.split("-");
             if (parts.length < 3) return;
@@ -1643,27 +1468,16 @@
 
             const isLight = document.body.classList.contains("light-mode");
             const gridColor = isLight ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.05)";
-            const textColor = isLight ? "#64748b" : "#6b7280";
+            const textColor = isLight ? "#64748b" : "#94a3b8";
 
+            // Build time buckets (day buckets for week/month, month buckets otherwise)
             if (graphTimeframeFilter === "week" || graphTimeframeFilter === "month") {
               const numDays = graphTimeframeFilter === "week" ? 7 : 30;
               for (let i = numDays - 1; i >= 0; i--) {
                 const targetDate = new Date(baseDate);
                 targetDate.setDate(baseDate.getDate() - i);
-
-                const dateStr = getLocalDateString(targetDate);
-                const shortLabel = targetDate.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-                labels.push(shortLabel);
-
-                const completedList = history[dateStr] || [];
-                let completedCount = 0;
-                completedList.forEach(habitId => {
-                  const task = tasks.find(t => t.id === habitId);
-                  if (task && (graphCategoryFilter === "All" || task.category === graphCategoryFilter)) {
-                    completedCount++;
-                  }
-                });
-                data.push(completedCount);
+                labels.push(targetDate.toLocaleDateString("en-US", { month: "short", day: "numeric" }));
+                bucketsMeta.push({ type: "day", dateStr: getLocalDateString(targetDate) });
               }
             } else {
               let numMonths = 6;
@@ -1676,8 +1490,8 @@
                 Object.keys(history).forEach(dateStr => {
                   const dp = dateStr.split("-");
                   if (dp.length === 3) {
-                    const y = parseInt(dp[0]);
-                    const m = parseInt(dp[1]) - 1;
+                    const y = parseInt(dp[0], 10);
+                    const m = parseInt(dp[1], 10) - 1;
                     if (y < oldestYear || (y === oldestYear && m < oldestMonth)) {
                       oldestYear = y;
                       oldestMonth = m;
@@ -1689,8 +1503,8 @@
                   if (t.createdAt) {
                     const dp = t.createdAt.split("-");
                     if (dp.length === 3) {
-                      const y = parseInt(dp[0]);
-                      const m = parseInt(dp[1]) - 1;
+                      const y = parseInt(dp[0], 10);
+                      const m = parseInt(dp[1], 10) - 1;
                       if (y < oldestYear || (y === oldestYear && m < oldestMonth)) {
                         oldestYear = y;
                         oldestMonth = m;
@@ -1705,148 +1519,219 @@
 
               for (let i = numMonths - 1; i >= 0; i--) {
                 const targetDate = new Date(baseDate.getFullYear(), baseDate.getMonth() - i, 1);
-                const monthLabel = targetDate.toLocaleDateString("en-US", { month: "short", year: "2-digit" });
-                labels.push(monthLabel);
-
-                let monthTotalCompletions = 0;
-                const targetYear = targetDate.getFullYear();
-                const targetMonth = targetDate.getMonth();
-
-                Object.keys(history).forEach(dateStr => {
-                  const dp = dateStr.split("-");
-                  if (dp.length === 3) {
-                    const y = parseInt(dp[0]);
-                    const m = parseInt(dp[1]) - 1;
-                    if (y === targetYear && m === targetMonth) {
-                      const completedList = history[dateStr] || [];
-                      completedList.forEach(habitId => {
-                        const task = tasks.find(t => t.id === habitId);
-                        if (task && (graphCategoryFilter === "All" || task.category === graphCategoryFilter)) {
-                          monthTotalCompletions++;
-                        }
-                      });
-                    }
-                  }
-                });
-                data.push(monthTotalCompletions);
+                labels.push(targetDate.toLocaleDateString("en-US", { month: "short", year: "2-digit" }));
+                bucketsMeta.push({ type: "month", year: targetDate.getFullYear(), month: targetDate.getMonth() });
               }
             }
 
-            if (consistencyChartInstance) {
-              consistencyChartInstance.destroy();
+            // Collect unique categories to plot as separate colored lines
+            const uniqueCats = Array.from(new Set(tasks.map(t => t.category || "General"))).sort();
+            const liveAccent = (typeof window.getAccentHex === "function")
+              ? window.getAccentHex()
+              : (getComputedStyle(document.documentElement).getPropertyValue("--pos-accent").trim() || "#a78bfa");
+
+            let seriesDefs = [];
+            if (graphMode === "single" || graphMode === "capsule") {
+              seriesDefs = [{
+                label: graphCategoryFilter === "All" ? "All Habits" : graphCategoryFilter,
+                color: liveAccent,
+                matcher: task => graphCategoryFilter === "All" || (task.category || "General") === graphCategoryFilter,
+              }];
+            } else if (graphCategoryFilter === "All") {
+              if (uniqueCats.length > 0) {
+                seriesDefs = uniqueCats.map((catName, idx) => ({
+                  label: catName,
+                  color: MULTI_LINE_PALETTE[idx % MULTI_LINE_PALETTE.length],
+                  matcher: task => (task.category || "General") === catName,
+                }));
+              } else {
+                seriesDefs = [{
+                  label: "All Habits",
+                  color: liveAccent,
+                  matcher: () => true,
+                }];
+              }
+            } else {
+              const catIdx = uniqueCats.indexOf(graphCategoryFilter);
+              const color = catIdx >= 0 ? MULTI_LINE_PALETTE[catIdx % MULTI_LINE_PALETTE.length] : liveAccent;
+              seriesDefs = [{
+                label: graphCategoryFilter,
+                color: color,
+                matcher: task => (task.category || "General") === graphCategoryFilter,
+              }];
             }
 
+            // Compute counts per series per time bucket
+            const combinedTotals = new Array(bucketsMeta.length).fill(0);
+            const seriesValues = seriesDefs.map(s => {
+              const vals = bucketsMeta.map((b, bIdx) => {
+                let count = 0;
+                if (b.type === "day") {
+                  const completedList = history[b.dateStr] || [];
+                  completedList.forEach(habitId => {
+                    const task = tasks.find(t => t.id === habitId);
+                    if (task && s.matcher(task)) count++;
+                  });
+                } else {
+                  Object.keys(history).forEach(dateStr => {
+                    const dp = dateStr.split("-");
+                    if (dp.length === 3 && parseInt(dp[0], 10) === b.year && (parseInt(dp[1], 10) - 1) === b.month) {
+                      (history[dateStr] || []).forEach(habitId => {
+                        const task = tasks.find(t => t.id === habitId);
+                        if (task && s.matcher(task)) count++;
+                      });
+                    }
+                  });
+                }
+                combinedTotals[bIdx] += count;
+                return count;
+              });
+              return vals;
+            });
+
+            if (consistencyChartInstance) {
+              consistencyChartInstance.destroy();
+              consistencyChartInstance = null;
+            }
+
+            // Update live summary strip metrics (combined across plotted lines)
+            const totalSum = combinedTotals.reduce((sum, v) => sum + v, 0);
+            const avgVal = combinedTotals.length > 0 ? totalSum / combinedTotals.length : 0;
+            const peakBucketVal = combinedTotals.length > 0 ? Math.max(...combinedTotals) : 0;
+            const maxSeriesVal = seriesValues.reduce((mx, arr) => Math.max(mx, ...arr), 0);
+
+            const totalEl = document.getElementById("graph-stat-total");
+            const avgEl = document.getElementById("graph-stat-avg");
+            const avgLabelEl = document.getElementById("graph-stat-avg-label");
+            const peakEl = document.getElementById("graph-stat-peak");
+            if (totalEl) totalEl.textContent = String(totalSum);
+            if (avgEl) avgEl.textContent = avgVal % 1 === 0 ? String(avgVal) : avgVal.toFixed(1);
+            if (avgLabelEl) {
+              avgLabelEl.textContent = (graphTimeframeFilter === "week" || graphTimeframeFilter === "month") ? "Daily Avg" : "Monthly Avg";
+            }
+            if (peakEl) peakEl.textContent = String(peakBucketVal);
+
+            // Switch containers cleanly when in Capsule Bar mode
+            if (graphMode === "capsule") {
+              if (chartWrap) chartWrap.classList.add("hidden");
+              if (legendEl) legendEl.classList.add("hidden");
+              if (capsuleWrap) capsuleWrap.classList.remove("hidden");
+              const eligibleCount = tasks.filter(t => graphCategoryFilter === "All" || (t.category || "General") === graphCategoryFilter).length;
+              renderCapsuleBars(bucketsMeta, combinedTotals, eligibleCount);
+              return;
+            }
+
+            if (chartWrap) chartWrap.classList.remove("hidden");
+            if (capsuleWrap) capsuleWrap.classList.add("hidden");
+            if (legendEl) legendEl.classList.toggle("hidden", graphMode === "single");
+
+            // Build multi-color datasets with subtle individual gradients
+            const ctx2d = canvas.getContext("2d");
+            const chartH = canvas.parentElement?.clientHeight || 260;
+            const isMulti = seriesDefs.length > 1;
+            const topAlpha = isMulti ? (isLight ? 0.14 : 0.2) : (isLight ? 0.26 : 0.38);
+
+            const datasets = seriesDefs.map((s, sIdx) => {
+              const rgb = hexToRgbTuple(s.color);
+              const grad = ctx2d.createLinearGradient(0, 0, 0, chartH);
+              grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${topAlpha})`);
+              grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+
+              const vals = seriesValues[sIdx];
+              const sPeak = Math.max(...vals, 0);
+              const sPeakIdx = sPeak > 0 ? vals.lastIndexOf(sPeak) : -1;
+
+              return {
+                label: s.label,
+                data: vals,
+                fill: true,
+                backgroundColor: grad,
+                borderColor: s.color,
+                borderWidth: isMulti ? 2.4 : 2.8,
+                tension: 0.42,
+                cubicInterpolationMode: "monotone",
+                pointRadius: vals.map((_, i) => (i === sPeakIdx ? 4.5 : (vals.length <= 12 ? 2.8 : 1.5))),
+                pointBackgroundColor: vals.map((_, i) => (i === sPeakIdx ? "#ffffff" : s.color)),
+                pointBorderColor: vals.map((_, i) => (i === sPeakIdx ? s.color : (isLight ? "#ffffff" : "#0f172a"))),
+                pointBorderWidth: vals.map((_, i) => (i === sPeakIdx ? 2 : 1.2)),
+                pointHoverRadius: 6,
+                pointHoverBackgroundColor: "#ffffff",
+                pointHoverBorderColor: s.color,
+                pointHoverBorderWidth: 2.5,
+              };
+            });
+
             consistencyChartInstance = new Chart(canvas, {
-              type: "bar",
+              type: "line",
               data: {
                 labels: labels,
-                datasets: [
-                  {
-                    label: "Completed Tasks",
-                    data: data,
-                    backgroundColor: isLight ? "rgba(59, 130, 246, 0.6)" : "rgba(59, 130, 246, 0.25)",
-                    borderColor: "#3b82f6",
-                    borderWidth: 1.5,
-                    borderRadius: 4,
-                  }
-                ]
+                datasets: datasets,
               },
               options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
                 plugins: {
                   legend: { display: false },
                   tooltip: {
-                    backgroundColor: isLight ? "rgba(255,255,255,0.95)" : "rgba(15,23,42,0.9)",
-                    titleColor: isLight ? "#0f172a" : "#f3f4f6",
-                    bodyColor: isLight ? "#475569" : "#9ca3af",
-                    borderColor: isLight ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.1)",
+                    backgroundColor: isLight ? "rgba(255,255,255,0.96)" : "rgba(15,23,42,0.94)",
+                    titleColor: isLight ? "#0f172a" : "#f8fafc",
+                    bodyColor: isLight ? "#334155" : "#cbd5e1",
+                    borderColor: isLight ? "rgba(15,23,42,0.12)" : "rgba(255,255,255,0.14)",
                     borderWidth: 1,
-                    padding: 10,
+                    padding: 12,
+                    cornerRadius: 12,
+                    usePointStyle: true,
+                    boxPadding: 5,
                     callbacks: {
                       label: ctx => {
                         const val = ctx.parsed.y;
-                        const unit = (graphTimeframeFilter === "week" || graphTimeframeFilter === "month") ? "habit" : "completions";
-                        return ` ${val} ${unit}${val !== 1 ? 's' : ''} completed`;
+                        const unit = (graphTimeframeFilter === "week" || graphTimeframeFilter === "month") ? "habit" : "completion";
+                        return ` ${ctx.dataset.label}: ${val} ${unit}${val !== 1 ? "s" : ""}`;
                       }
                     }
                   }
                 },
                 scales: {
                   x: {
-                    grid: { color: gridColor },
-                    ticks: { color: textColor, font: { size: 9 } }
-                  },
-                  y: {
-                    grid: { color: gridColor },
+                    grid: { display: false },
+                    border: { display: false },
                     ticks: {
                       color: textColor,
-                      font: { size: 9 },
+                      font: { size: 10, weight: 600 },
+                      maxRotation: 0,
+                      autoSkipPadding: 14,
+                    }
+                  },
+                  y: {
+                    beginAtZero: true,
+                    suggestedMax: Math.max(maxSeriesVal + 1, 3),
+                    grid: { color: gridColor },
+                    border: { display: false },
+                    ticks: {
+                      color: textColor,
+                      font: { size: 10, weight: 600 },
                       stepSize: (graphTimeframeFilter === "week" || graphTimeframeFilter === "month") ? 1 : undefined,
-                      precision: 0
+                      precision: 0,
+                      padding: 8,
                     }
                   }
                 }
               }
             });
+
+            renderChartLegend(seriesDefs);
           }
 
-          // ── THEME TRANSITIONS ENGINE ──
-          function applyTheme(dark) {
-            const body = document.body;
-            const icon = document.getElementById("theme-icon");
-            const label = document.getElementById("theme-label");
-
-            if (dark) {
-              body.classList.remove("light-mode");
-              if (icon) icon.className = "fa-solid fa-moon text-amber-400";
-              if (label) label.textContent = "Dark Mode";
-            } else {
-              body.classList.add("light-mode");
-              if (icon) icon.className = "fa-solid fa-sun text-amber-400";
-              if (label) label.textContent = "Light Mode";
-            }
-          }
-
-          function toggleTheme() {
-            isDarkMode = !isDarkMode;
-            applyTheme(isDarkMode);
-            localStorage.setItem("expenseFlowTheme", isDarkMode ? "dark" : "light");
-
-            // Update chart gridlines and font colors matching theme state
+          // Update chart gridlines and font colors when common theme or accent toggles
+          window.addEventListener('themechange', function () {
             renderAll();
-          }
-
-          // Mobile responsive sidebar overlay triggers
-          function toggleSidebar() {
-            const sidebar = document.getElementById("sidebar");
-            const overlay = document.getElementById("sidebar-overlay");
-            if (sidebar && overlay) {
-              const isHidden = sidebar.classList.contains("-translate-x-full");
-              if (isHidden) {
-                sidebar.classList.remove("-translate-x-full");
-                overlay.classList.remove("hidden");
-              } else {
-                sidebar.classList.add("-translate-x-full");
-                overlay.classList.add("hidden");
-              }
-            }
-          }
-          window.toggleSidebar = toggleSidebar;
-
-          // Sanitize string HTML inputs
-          function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g,
-              tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-              }[tag] || tag)
-            );
-          }
+          });
+          window.addEventListener('accentchange', function () {
+            renderAll();
+          });
         </script>
+        {% include "partials/profile_modals.html" %}
 </body>
 
 </html>

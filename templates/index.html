@@ -7,309 +7,84 @@
     <title>Personal OS-Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    {% include "partials/base_styles.html" %}
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-
-        :root {
-            --glass-blur: 20px;
-            --glass-saturate: 180%;
+        .lime-arrow-btn {
+            background: var(--pos-accent-soft);
+            border: 1px solid var(--pos-accent-border);
+            color: var(--pos-accent-text) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: transform 0.22s ease, background-color 0.22s ease;
         }
 
-        .tail-container {
-            font-family: 'Inter', system_ui, sans-serif;
+        .dashboard-card:hover .lime-arrow-btn,
+        .lime-arrow-btn:hover {
+            transform: scale(1.08) rotate(12deg);
+            background: linear-gradient(135deg, var(--pos-accent), var(--pos-accent-strong));
+            color: var(--pos-accent-ink) !important;
         }
 
-        .logo-font {
-            font-family: 'Space Grotesk', sans-serif;
+        .lime-hero-card {
+            background: linear-gradient(135deg, var(--pos-hero-top) 0%, var(--pos-hero-mid) 55%, var(--pos-hero-bottom) 100%) !important;
+            backdrop-filter: blur(28px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+            color: var(--pos-hero-ink) !important;
+            border: 1px solid var(--pos-accent-border) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 24px 50px -14px var(--pos-accent-glow) !important;
         }
 
-        /* Animated background glowing blobs */
-        .glass-bg-blobs {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            z-index: 0;
-            pointer-events: none;
+        body.light-mode .lime-hero-card *,
+        body:not(.light-mode) .lime-hero-card * {
+            color: var(--pos-hero-ink) !important;
         }
 
-        .blob {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.45;
-            mix-blend-mode: plus-lighter;
-            animation: float 25s infinite alternate ease-in-out;
-            transition: all 0.8s ease-in-out;
+        .lime-hero-badge {
+            background: rgba(255, 255, 255, 0.14) !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            color: var(--pos-hero-ink) !important;
         }
 
-        /* Dark mode blobs: vibrant cyan, violet, indigo */
-        body:not(.light-mode) .blob-1 {
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, rgba(99, 102, 241, 0) 70%);
-            width: 600px;
-            height: 600px;
-            top: -10%;
-            left: 10%;
-            animation-duration: 20s;
+        .lime-hero-btn {
+            background: rgba(255, 255, 255, 0.18) !important;
+            border: 1px solid rgba(255, 255, 255, 0.28) !important;
+            color: var(--pos-hero-ink) !important;
         }
 
-        body:not(.light-mode) .blob-2 {
-            background: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, rgba(168, 85, 247, 0) 70%);
-            width: 700px;
-            height: 700px;
-            bottom: -10%;
-            right: 15%;
-            animation-duration: 28s;
-            animation-delay: -5s;
+        .lime-hero-btn i {
+            color: var(--pos-hero-ink) !important;
         }
 
-        body:not(.light-mode) .blob-3 {
-            background: radial-gradient(circle, rgba(14, 165, 233, 0.3) 0%, rgba(14, 165, 233, 0) 70%);
-            width: 550px;
-            height: 550px;
-            top: 40%;
-            left: 50%;
-            animation-duration: 24s;
-            animation-delay: -10s;
+        .dash-pill-active {
+            background: linear-gradient(135deg, var(--pos-accent), var(--pos-accent-strong)) !important;
+            color: var(--pos-accent-ink) !important;
+            border: 1px solid var(--pos-accent-border) !important;
+            font-weight: 700 !important;
+            box-shadow: 0 4px 12px var(--pos-accent-glow);
         }
 
-        /* Light mode blobs: soft pastel blue, pink, peach */
-        body.light-mode .blob-1 {
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0) 70%);
-            width: 700px;
-            height: 700px;
-            top: -5%;
-            left: 5%;
-            animation-duration: 22s;
+        .lime-dot {
+            background: var(--pos-accent-chart);
+            box-shadow: 0 0 8px var(--pos-accent-glow);
         }
 
-        body.light-mode .blob-2 {
-            background: radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, rgba(236, 72, 153, 0) 70%);
-            width: 800px;
-            height: 800px;
-            bottom: -5%;
-            right: 10%;
-            animation-duration: 32s;
-            animation-delay: -4s;
+        .pos-accent-pill {
+            background: var(--pos-accent-soft) !important;
+            color: var(--pos-accent-text) !important;
+            border: 1px solid var(--pos-accent-border) !important;
         }
 
-        body.light-mode .blob-3 {
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0) 70%);
-            width: 600px;
-            height: 600px;
-            top: 35%;
-            left: 45%;
-            animation-duration: 26s;
-            animation-delay: -8s;
+        .pos-accent-hover-row:hover {
+            border-color: var(--pos-accent-border) !important;
         }
 
-        @keyframes float {
-            0% {
-                transform: translate(0px, 0px) scale(1) rotate(0deg);
-            }
-
-            33% {
-                transform: translate(40px, -60px) scale(1.1) rotate(120deg);
-            }
-
-            66% {
-                transform: translate(-30px, 40px) scale(0.95) rotate(240deg);
-            }
-
-            100% {
-                transform: translate(0px, 0px) scale(1) rotate(360deg);
-            }
+        .pos-hero-pill-fill {
+            background: var(--pos-hero-ink) !important;
+            opacity: 0.9;
         }
 
-        /* ── DARK THEME GLASS ── */
-        body:not(.light-mode) {
-            background: radial-gradient(circle at 50% 50%, #080b16 0%, #02040a 100%) !important;
-            color: #f3f4f6 !important;
-        }
-
-        body:not(.light-mode) .bg-slate-950 {
-            background-color: transparent !important;
-        }
-
-        body:not(.light-mode) .bg-slate-900 {
-            background: rgba(10, 15, 30, 0.5) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border-color: rgba(255, 255, 255, 0.08) !important;
-        }
-
-        body:not(.light-mode) header.bg-slate-900 {
-            background: rgba(10, 15, 30, 0.3) !important;
-            backdrop-filter: blur(var(--glass-blur));
-            -webkit-backdrop-filter: blur(var(--glass-blur));
-            border-color: rgba(255, 255, 255, 0.08) !important;
-        }
-
-        body:not(.light-mode) .bg-slate-900:not(.w-72):not(header) {
-            background: rgba(15, 23, 42, 0.4) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border: 1px solid rgba(255, 255, 255, 0.09) !important;
-            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
-        }
-
-        body:not(.light-mode) .bg-slate-800 {
-            background: rgba(255, 255, 255, 0.06) !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
-            color: #f3f4f6 !important;
-        }
-
-        body:not(.light-mode) .bg-slate-800:hover {
-            background: rgba(255, 255, 255, 0.12) !important;
-            border-color: rgba(255, 255, 255, 0.15) !important;
-        }
-
-        body:not(.light-mode) .border-slate-800 {
-            border-color: rgba(255, 255, 255, 0.08) !important;
-        }
-
-        body:not(.light-mode) .border-slate-700 {
-            border-color: rgba(255, 255, 255, 0.12) !important;
-        }
-
-        /* ── LIGHT THEME GLASS ── */
-        body.light-mode {
-            background: radial-gradient(circle at 50% 50%, #f3f4f6 0%, #e2e8f0 100%) !important;
-            color: #0f172a !important;
-        }
-
-        body.light-mode .bg-slate-950 {
-            background-color: transparent !important;
-        }
-
-        body.light-mode [class*="bg-slate-950/"] {
-            background-color: rgba(0, 0, 0, 0.02) !important;
-        }
-
-        body.light-mode .bg-slate-900,
-        body.light-mode [class*="bg-slate-900/"] {
-            background: rgba(255, 255, 255, 0.5) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border-color: rgba(0, 0, 0, 0.06) !important;
-            color: #0f172a !important;
-        }
-
-        body.light-mode header.bg-slate-900,
-        body.light-mode header[class*="bg-slate-900/"] {
-            background: rgba(255, 255, 255, 0.3) !important;
-            backdrop-filter: blur(var(--glass-blur));
-            -webkit-backdrop-filter: blur(var(--glass-blur));
-            border-color: rgba(0, 0, 0, 0.06) !important;
-        }
-
-        body.light-mode .bg-slate-900:not(.w-72):not(header),
-        body.light-mode [class*="bg-slate-900/"]:not(.w-72):not(header) {
-            background: rgba(255, 255, 255, 0.45) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border: 1px solid rgba(255, 255, 255, 0.7) !important;
-            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.8);
-        }
-
-        body.light-mode .bg-slate-800,
-        body.light-mode [class*="bg-slate-800/"] {
-            background: rgba(0, 0, 0, 0.04) !important;
-            border: 1px solid rgba(0, 0, 0, 0.06) !important;
-            color: #0f172a !important;
-        }
-
-        body.light-mode .bg-slate-800:hover,
-        body.light-mode [class*="bg-slate-800/"]:hover {
-            background: rgba(0, 0, 0, 0.08) !important;
-            border-color: rgba(0, 0, 0, 0.12) !important;
-        }
-
-        body.light-mode .border-slate-800,
-        body.light-mode [class*="border-slate-800"] {
-            border-color: rgba(0, 0, 0, 0.06) !important;
-        }
-
-        body.light-mode .border-slate-700,
-        body.light-mode [class*="border-slate-700"] {
-            border-color: rgba(0, 0, 0, 0.08) !important;
-        }
-
-        body.light-mode .text-white {
-            color: #0f172a !important;
-        }
-
-        body.light-mode .text-gray-100,
-        body.light-mode .text-gray-200,
-        body.light-mode .text-gray-300 {
-            color: #1e293b !important;
-        }
-
-        body.light-mode .text-gray-400,
-        body.light-mode .text-gray-450,
-        body.light-mode .text-gray-500 {
-            color: #475569 !important;
-        }
-
-        body.light-mode .text-gray-600 {
-            color: #64748b !important;
-        }
-
-        body.light-mode [class*="hover:bg-slate-800"]:hover,
-        body.light-mode [class*="hover:bg-slate-700"]:hover,
-        body.light-mode [class*="hover:bg-slate-900"]:hover {
-            background-color: rgba(0, 0, 0, 0.05) !important;
-        }
-
-        body.light-mode [class*="hover:text-white"]:hover {
-            color: #0f172a !important;
-        }
-
-        body.light-mode [class*="hover:text-gray-100"]:hover,
-        body.light-mode [class*="hover:text-gray-200"]:hover,
-        body.light-mode [class*="hover:text-gray-300"]:hover {
-            color: #1e293b !important;
-        }
-
-        /* ── ACTIVE BUTTONS & CONTROLS GLASS ── */
-        body:not(.light-mode) .sidebar-link.bg-blue-600 {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.75) 0%, rgba(37, 99, 235, 0.75) 100%) !important;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-        }
-
-        body.light-mode .sidebar-link.bg-blue-600 {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            color: #ffffff !important;
-        }
-
-        body.light-mode .sidebar-link.bg-blue-600 i,
-        body.light-mode .sidebar-link.bg-blue-600 span {
-            color: #ffffff !important;
-        }
-
-        /* Premium CTA Buttons */
-        .bg-blue-600 {
-            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.15) !important;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        }
-
-        .bg-blue-600:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.45) !important;
-            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
-        }
-
-        body.light-mode .bg-blue-600 {
-            color: #ffffff !important;
+        .pos-hero-pill-muted {
+            background: var(--pos-hero-ink) !important;
+            opacity: 0.22;
         }
 
         /* Glassmorphic Cards Hover */
@@ -318,91 +93,14 @@
         }
 
         .dashboard-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.3);
-            border-color: rgba(255, 255, 255, 0.18) !important;
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.35);
+            border-color: var(--pos-accent-border) !important;
         }
 
         body.light-mode .dashboard-card:hover {
             box-shadow: 0 20px 40px -10px rgba(31, 38, 135, 0.08);
-            border-color: rgba(0, 0, 0, 0.15) !important;
-        }
-
-        /* Coming Soon/Logout Glass Modals */
-        .modal {
-            backdrop-filter: blur(25px) saturate(200%);
-            -webkit-backdrop-filter: blur(25px) saturate(200%);
-            animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        @keyframes modalPop {
-            0% {
-                opacity: 0;
-                transform: scale(0.9) translateY(20px);
-            }
-
-            100% {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-
-        body:not(.light-mode) .modal {
-            background: rgba(15, 22, 38, 0.7) !important;
-            border: 1px solid rgba(255, 255, 255, 0.12) !important;
-            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        }
-
-        body.light-mode .modal {
-            background: rgba(255, 255, 255, 0.8) !important;
-            border: 1px solid rgba(255, 255, 255, 0.8) !important;
-            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-            color: #0f172a !important;
-        }
-
-        /* Checkbox styling */
-        .todo-item input[type="checkbox"] {
-            appearance: none;
-            width: 1.25rem;
-            height: 1.25rem;
-            border-radius: 0.375rem;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.05);
-            display: inline-grid;
-            place-content: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        body.light-mode .todo-item input[type="checkbox"] {
-            border-color: rgba(0, 0, 0, 0.2);
-            background: rgba(0, 0, 0, 0.03);
-        }
-
-        .todo-item input[type="checkbox"]:checked {
-            background: #3b82f6;
-            border-color: #3b82f6;
-        }
-
-        .todo-item input[type="checkbox"]:checked::before {
-            content: "\f00c";
-            font-family: "Font Awesome 6 Free";
-            font-weight: 900;
-            color: white;
-            font-size: 0.75rem;
-        }
-
-        /* toggle dot position */
-        body:not(.light-mode) #theme-toggle-dot {
-            transform: translateX(0px);
-        }
-
-        body.light-mode #theme-toggle-dot {
-            transform: translateX(16px);
-        }
-
-        body.light-mode #theme-toggle-track {
-            background-color: #3b82f6 !important;
+            border-color: var(--pos-accent-border) !important;
         }
     </style>
 </head>
@@ -415,14 +113,14 @@
         <div class="blob blob-3"></div>
     </div>
 
-    <div class="flex h-screen overflow-hidden relative z-10">
+    <div class="flex h-[100dvh] overflow-hidden relative z-10">
         <!-- SIDEBAR OVERLAY -->
         <div id="sidebar-overlay" onclick="toggleSidebar()"
             class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-30 md:hidden transition-all duration-300"></div>
 
         <!-- SIDEBAR -->
         <div id="sidebar"
-            class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 ease-in-out">
+            class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 ease-in-out">
             <!-- Top sidebar -->
             <div class="flex flex-col flex-1 overflow-y-auto">
                 <!-- Logo & Title -->
@@ -464,11 +162,11 @@
                             <span>Expense Tracking</span>
                         </a>
 
-                        <!-- Money Check Link -->
-                        <a href="/money-check/"
+                        <!-- Budget Tracker Link -->
+                        <a href="/budget-tracker/"
                             class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium">
-                            <i class="fa-solid fa-money-bill-transfer text-lg"></i>
-                            <span>Money Check (Give & Get)</span>
+                            <i class="fa-solid fa-sack-dollar text-lg"></i>
+                            <span>Budget Tracker</span>
                         </a>
 
                         <!-- Notes Link -->
@@ -505,6 +203,13 @@
                             <i class="fa-solid fa-bell text-lg"></i>
                             <span>Reminders</span>
                         </a>
+
+                        <!-- Job Tracker Link -->
+                        <a href="/job-tracker/"
+                            class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium">
+                            <i class="fa-solid fa-briefcase text-lg"></i>
+                            <span>Job Tracker</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -516,7 +221,7 @@
         <div class="flex-1 flex flex-col overflow-hidden">
             <!-- HEADER -->
             <header
-                class="bg-slate-900 border-b border-slate-800 px-3 sm:px-6 md:px-8 py-4 md:py-5 flex items-center justify-between">
+                class="relative z-[25] bg-slate-900 border-b border-slate-800 px-3 sm:px-6 md:px-8 py-4 md:py-5 flex items-center justify-between">
                 <div class="flex items-center gap-x-3 sm:gap-x-4">
                     <!-- Hamburger menu button -->
                     <button onclick="toggleSidebar()"
@@ -539,266 +244,605 @@
 
                 <!-- Right header tools -->
                 <div class="flex items-center gap-x-2 sm:gap-x-4">
-                    <div
-                        class="hidden md:flex items-center gap-x-3 bg-slate-800/40 border border-slate-700/60 px-4 py-2 rounded-2xl shadow-sm">
-                        <div class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></div>
-                        <span class="text-xs font-medium text-gray-300">Sync Completed</span>
-                    </div>
-
-                    <!-- Theme Toggle (Moved to Header) -->
-                    <button onclick="toggleTheme()"
-                        class="w-9 h-9 sm:w-10 sm:h-10 bg-slate-800 hover:bg-slate-700 transition-all rounded-full flex items-center justify-center border border-slate-700/80 text-amber-400 shadow-md cursor-pointer focus:outline-none">
-                        <i class="fa-solid fa-moon text-base sm:text-lg" id="theme-icon"></i>
-                    </button>
-
-                    <!-- Logout Button (Moved to Header) -->
-                    <button onclick="showLogoutModal()"
-                        class="flex items-center justify-center gap-x-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 p-2.5 sm:px-4 sm:py-2 rounded-2xl text-xs font-semibold transition-all cursor-pointer shadow-md focus:outline-none">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                        <span class="hidden sm:inline">Logout</span>
-                    </button>
+                    {% include "partials/profile_menu.html" %}
                 </div>
             </header>
 
             <!-- MAIN SCROLLABLE AREA -->
-            <div class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 md:space-y-8 bg-slate-950">
-                <!-- TOP WIDGETS ROW: METRICS & EXPENSES -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
-                    <!-- EXPENSE SNAPSHOT CARD -->
-                    <div
-                        class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 dashboard-card lg:col-span-2 flex flex-col justify-between order-2 lg:order-1">
-                        <div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-                                <div>
-                                    <h3 class="text-sm font-semibold uppercase tracking-widest text-gray-400">Expense
-                                        Snapshot</h3>
-                                    <p class="text-xs text-gray-505">Overview of recent monthly analytics</p>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-2 max-w-full">
-                                    <!-- Dynamic Category Pills -->
-                                    <div class="flex items-center gap-1.5 bg-slate-950/40 p-1 rounded-xl border border-slate-800/80 overflow-x-auto max-w-xs sm:max-w-md"
-                                        id="category-filter-pills">
-                                        <!-- Dynamic pill buttons injected by JS -->
-                                    </div>
+            <div class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-7 space-y-4 md:space-y-5 bg-slate-950">
 
-                                    <a href="/expense/"
-                                        class="w-9 h-9 flex items-center justify-center bg-blue-600/10 border border-blue-500/20 hover:bg-blue-600 rounded-xl text-blue-400 hover:text-white transition-all shrink-0"
-                                        title="Detail Analytics">
-                                        <i class="fa-solid fa-eye text-xs"></i>
-                                    </a>
-                                </div>
-                            </div>
+                <!-- ROW 1: 5 KPI CARDS (4 BUDGET TRACKING + CONSISTENCY TODAY) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                    <!-- KPI 1: Total Expected -->
+                    <a href="/budget-tracker/"
+                        class="bg-slate-900 border border-slate-800 rounded-3xl p-4 dashboard-card flex flex-col justify-between gap-3 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span
+                                class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 flex items-center gap-1.5 truncate">
+                                <i class="fa-solid fa-bullseye text-[11px] opacity-75 shrink-0"></i>
+                                <span class="truncate">Total Expected</span>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full pos-accent-pill shrink-0 whitespace-nowrap">
+                                {{ budget_categories_count }} cat
+                            </span>
+                        </div>
+                        <p class="text-xl 2xl:text-2xl font-extrabold tracking-tight text-white tabular-nums truncate">
+                            <span class="js-budget-kpi-symbol">₹</span>{{ budget_total_expected|floatformat:2 }}
+                        </p>
+                    </a>
 
-                            <!-- Real Expense Chart (Chart.js) -->
-                            <div
-                                class="h-44 w-full relative overflow-hidden mt-6 mb-6 rounded-2xl bg-slate-950/20 border border-slate-800/40 p-2">
-                                <canvas id="expense-chart" class="w-full h-full"></canvas>
+                    <!-- KPI 2: Current Spent -->
+                    <a href="/budget-tracker/"
+                        class="bg-slate-900 border border-slate-800 rounded-3xl p-4 dashboard-card flex flex-col justify-between gap-3 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span
+                                class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 flex items-center gap-1.5 truncate">
+                                <i class="fa-solid fa-wallet text-[11px] opacity-75 shrink-0"></i>
+                                <span class="truncate">Current Spent</span>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-gray-300 border border-slate-700 shrink-0 whitespace-nowrap">
+                                {{ budget_expenses_count }} entr{{ budget_expenses_count|pluralize:"y,ies" }}
+                            </span>
+                        </div>
+                        <p class="text-xl 2xl:text-2xl font-extrabold tracking-tight text-white tabular-nums truncate">
+                            <span class="js-budget-kpi-symbol">₹</span>{{ budget_total_spent|floatformat:2 }}
+                        </p>
+                    </a>
+
+                    <!-- KPI 3: Current Rate -->
+                    <a href="/budget-tracker/"
+                        class="bg-slate-900 border border-slate-800 rounded-3xl p-4 dashboard-card flex flex-col justify-between gap-3 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span
+                                class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 flex items-center gap-1.5 truncate">
+                                <i class="fa-solid fa-gauge-high text-[11px] opacity-75 shrink-0"></i>
+                                <span class="truncate">Current Rate</span>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 whitespace-nowrap {% if budget_overall_rate > 100 %}bg-rose-500/15 text-rose-400 border-rose-500/25{% elif budget_overall_rate >= 80 %}bg-amber-500/15 text-amber-400 border-amber-500/25{% else %}pos-accent-pill{% endif %}">
+                                {% if budget_overall_rate > 100 %}Over{% elif budget_overall_rate >= 80 %}Near{% else %}On Track{% endif %}
+                            </span>
+                        </div>
+                        <div class="space-y-1.5">
+                            <p class="text-xl 2xl:text-2xl font-extrabold tracking-tight text-white tabular-nums">
+                                {{ budget_overall_rate|floatformat:1 }}%
+                            </p>
+                            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-500 {% if budget_overall_rate > 100 %}bg-rose-500{% elif budget_overall_rate >= 80 %}bg-amber-400{% else %}pos-accent-bg{% endif %}"
+                                    data-width-pct="{{ budget_overall_bar_pct }}"></div>
                             </div>
                         </div>
+                    </a>
 
-                        <!-- This-month metrics row -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-slate-800/80 pt-5">
-                            <div>
-                                <p class="text-[10px] uppercase tracking-wider text-gray-400">This Month Balance</p>
-                                <p id="metric-balance-para"
-                                    class="text-lg font-bold {% if month_balance >= 0 %}text-emerald-400{% else %}text-red-400{% endif %} mt-1">
-                                    ₹<span id="metric-balance">{{ month_balance|floatformat:2 }}</span></p>
-                            </div>
-                            <div>
-                                <p class="text-[10px] uppercase tracking-wider text-gray-400">This Month Income</p>
-                                <p class="text-lg font-bold text-blue-400 mt-1">₹<span id="metric-income">{{
-                                        month_income|floatformat:2 }}</span></p>
-                            </div>
-                            <div>
-                                <p class="text-[10px] uppercase tracking-wider text-gray-400">This Month Expense</p>
-                                <p class="text-lg font-bold text-red-400 mt-1">₹<span id="metric-expense">{{
-                                        month_expense|floatformat:2 }}</span></p>
-                            </div>
+                    <!-- KPI 4: Budget Remaining -->
+                    <a href="/budget-tracker/"
+                        class="bg-slate-900 border border-slate-800 rounded-3xl p-4 dashboard-card flex flex-col justify-between gap-3 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span
+                                class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 flex items-center gap-1.5 truncate">
+                                <i class="fa-solid fa-scale-balanced text-[11px] opacity-75 shrink-0"></i>
+                                <span class="truncate">Remaining</span>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 whitespace-nowrap {% if budget_total_remaining >= 0 %}bg-emerald-500/15 text-emerald-400 border-emerald-500/25{% else %}bg-rose-500/15 text-rose-400 border-rose-500/25{% endif %}">
+                                {% if budget_total_remaining >= 0 %}Within{% else %}Over{% endif %}
+                            </span>
                         </div>
-                    </div>
+                        <p class="text-xl 2xl:text-2xl font-extrabold tracking-tight tabular-nums truncate {% if budget_total_remaining >= 0 %}text-emerald-400{% else %}text-rose-400{% endif %}">
+                            <span class="js-budget-kpi-symbol">₹</span>{{ budget_total_remaining|floatformat:2 }}
+                        </p>
+                    </a>
 
-                    <!-- REMINDERS MINI WIDGET -->
-                    <div
-                        class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 dashboard-card flex flex-col justify-between order-1 lg:order-2 lg:col-span-1">
-                        <div>
-                            <div class="flex items-center justify-between mb-5">
-                                <div>
-                                    <h3 class="text-sm font-semibold uppercase tracking-widest text-gray-400">Upcoming
-                                        Reminders</h3>
-                                    <p class="text-xs text-gray-505">Live countdown to scheduled events</p>
-                                </div>
-                                <a href="/reminder/"
-                                    class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 cursor-pointer flex items-center justify-center text-blue-400 border border-slate-700/60 shadow transition-colors">
-                                    <i class="fa-solid fa-plus text-xs"></i>
-                                </a>
-                            </div>
-
-                            <!-- Real Reminders List from DB -->
-                            <div class="space-y-3.5" id="index-reminders-list">
-                                <!-- Populated dynamically by JS -->
-                            </div>
+                    <!-- KPI 5: Consistency Today -->
+                    <a href="/task/"
+                        class="bg-slate-900 border border-slate-800 rounded-3xl p-4 dashboard-card flex flex-col justify-between gap-3 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span
+                                class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 flex items-center gap-1.5 truncate">
+                                <i class="fa-solid fa-chart-line text-[11px] opacity-75 shrink-0"></i>
+                                <span class="truncate">Consistency</span>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full pos-accent-pill shrink-0 whitespace-nowrap">
+                                {{ today_habits_done }}/{{ total_habits }} habits
+                            </span>
                         </div>
-
-                        <div onclick="window.location.href='/reminder/'"
-                            class="w-full py-3.5 mt-5 bg-slate-800 hover:bg-slate-700/80 cursor-pointer text-center text-xs font-semibold text-gray-300 hover:text-white rounded-2xl border border-slate-700/80 transition-all flex items-center justify-center gap-x-2">
-                            <span>Open Reminders Console</span>
-                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                        </div>
-                    </div>
+                        <p class="text-xl 2xl:text-2xl font-extrabold tracking-tight text-white tabular-nums truncate">
+                            {{ consistency_percent }}%
+                        </p>
+                    </a>
                 </div>
 
-                <!-- BOTTOM ROW: WORKSPACE FEATURES (TODOS, NOTES & DIARY) -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
-                    <!-- TODO MINI WIDGET -->
+                <!-- ROW 2: MONTHLY CASHFLOW | DAILY GOALS -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5">
+                    <!-- LEFT (7 cols): Monthly Cashflow Spline Card -->
                     <div
-                        class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 dashboard-card flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-5">
-                                <div>
-                                    <h3 class="text-sm font-semibold uppercase tracking-widest text-gray-400">Todo Tasks
+                        class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 dashboard-card flex flex-col justify-between gap-5">
+                        <!-- Header Row -->
+                        <div class="flex items-center justify-between gap-3">
+                            <a href="/expense/" class="flex items-center gap-3 min-w-0 group">
+                                <span
+                                    class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border border-violet-400/30 shadow-lg"
+                                    style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.85), rgba(79, 70, 229, 0.72)); box-shadow: 0 6px 20px -4px rgba(124, 58, 237, 0.55);">
+                                    <i class="fa-solid fa-arrow-trend-up text-white text-base"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <h3 class="text-base sm:text-lg font-bold text-white tracking-tight truncate group-hover:text-violet-200 transition-colors">
+                                        Monthly Cashflow
                                     </h3>
-                                    <p class="text-xs text-gray-505">{{ completed_todos }} / {{ total_todos }} completed
+                                    <p id="cashflow-month-pill" class="text-xs text-gray-400 font-medium truncate">
+                                        This Month
                                     </p>
                                 </div>
+                            </a>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <div class="relative shrink-0">
+                                    <select id="cashflow-tracker-select" onchange="filterDashboardCategory(this.value)"
+                                        aria-label="Select expense tracker"
+                                        class="rounded-full bg-slate-950/60 border border-slate-700/80 text-xs font-semibold text-gray-100 py-2 pl-4 pr-8 outline-none cursor-pointer transition-all hover:border-violet-400/60 appearance-none">
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down text-[9px] text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                </div>
+                                <button type="button" id="cashflow-add-btn" onclick="openCashflowEntryModal()"
+                                    title="Add Expense / Income"
+                                    aria-label="Add Expense"
+                                    class="w-8 h-8 rounded-full bg-slate-950/60 hover:bg-blue-600 border border-slate-700/80 hover:border-blue-500 text-gray-200 hover:text-white flex items-center justify-center text-xs transition-all cursor-pointer shrink-0">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Body: Dual Wave Spline Chart (Left) | Stacked Inline Metrics (Right) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center flex-1">
+                            <!-- Left: Dual Overlapping Gradient Wave Chart -->
+                            <div class="sm:col-span-6 flex items-center justify-center min-h-[148px]">
+                                <div id="cashflow-spline-chart" class="w-full"></div>
+                            </div>
+
+                            <!-- Right: 3 Clean Inline Metric Rows -->
+                            <div class="sm:col-span-6 sm:pl-5 sm:border-l border-slate-800/80 divide-y divide-slate-800/70">
+                                <!-- Income -->
+                                <div class="flex items-center justify-between gap-3 py-3 first:pt-0">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <i class="fa-solid fa-layer-group text-sky-300 text-lg w-6 text-center shrink-0"></i>
+                                        <span class="text-sm text-gray-300 font-medium">Income</span>
+                                    </div>
+                                    <div class="text-right tabular-nums whitespace-nowrap">
+                                        <span id="cashflow-row-total" class="text-base sm:text-lg font-extrabold text-emerald-400 tracking-tight">₹0</span>
+                                    </div>
+                                </div>
+
+                                <!-- Expense -->
+                                <div class="flex items-center justify-between gap-3 py-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <i class="fa-solid fa-arrow-down text-rose-400 text-lg w-6 text-center shrink-0"></i>
+                                        <span class="text-sm text-gray-300 font-medium">Expense</span>
+                                    </div>
+                                    <div class="text-right tabular-nums whitespace-nowrap flex items-baseline gap-1.5">
+                                        <span id="cashflow-row-expense" class="text-base sm:text-lg font-extrabold text-rose-400 tracking-tight">₹0</span>
+                                        <span id="cashflow-row-expense-pct" class="text-xs text-gray-400 font-medium">(0%)</span>
+                                    </div>
+                                </div>
+
+                                <!-- Pending -->
+                                <div class="flex items-center justify-between gap-3 py-3 last:pb-0">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <i id="cashflow-row-pending-icon" class="fa-regular fa-clock text-sky-300 text-lg w-6 text-center shrink-0"></i>
+                                        <span id="cashflow-row-pending-label" class="text-sm text-gray-300 font-medium">Pending</span>
+                                    </div>
+                                    <div class="text-right tabular-nums whitespace-nowrap flex items-baseline gap-1.5">
+                                        <span id="cashflow-row-pending" class="text-base sm:text-lg font-extrabold text-white tracking-tight">₹0</span>
+                                        <span id="cashflow-row-pending-pct" class="text-xs text-gray-400 font-medium">(0%)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT (5 cols): Budget Tracking Radial Petal Chart -->
+                    <div
+                        class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 dashboard-card flex flex-col justify-between gap-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <h3 class="text-base font-bold text-white tracking-tight truncate">Budget Tracking</h3>
+                            <a href="/budget-tracker/"
+                                class="lime-arrow-btn w-8 h-8 rounded-full flex items-center justify-center text-xs shrink-0"
+                                title="Open Budget Tracker">
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                        </div>
+
+                        {% if budget_categories_count > 0 %}
+                        <div class="flex-1 flex items-center justify-center">
+                            <div id="dashboard-budget-petal-chart" class="w-full max-w-[360px] mx-auto"></div>
+                        </div>
+                        {% else %}
+                        <div class="flex-1 rounded-2xl border border-dashed border-slate-700/80 bg-slate-950/20 p-6 flex flex-col items-center justify-center text-center">
+                            <p class="text-sm font-semibold text-gray-200">No budget categories yet</p>
+                            <a href="/budget-tracker/"
+                                class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-2xl text-xs font-semibold mt-3 transition-all">
+                                <i class="fa-solid fa-plus text-[10px]"></i>
+                                <span>Set Up Budgets</span>
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- ROW 3: TODO | 7-DAY CONSISTENCY | UPCOMING REMINDERS -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5">
+                    <!-- LEFT (4 cols): Todo (Interactive Checklist) -->
+                    <div
+                        class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl p-5 dashboard-card flex flex-col justify-between gap-4">
+                        <div class="flex flex-col gap-3 flex-1 min-h-0">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <h3 class="text-base font-bold text-white tracking-tight truncate">Todo</h3>
+                                </div>
                                 <a href="/todo/"
-                                    class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 cursor-pointer flex items-center justify-center text-blue-400 border border-slate-700/60 shadow transition-colors">
-                                    <i class="fa-solid fa-plus text-xs"></i>
+                                    class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/70 flex items-center justify-center text-gray-300 hover:text-white text-xs transition-colors shrink-0"
+                                    title="Open Todo">
+                                    <i class="fa-solid fa-pen text-[10px]"></i>
                                 </a>
                             </div>
 
-                            <!-- Real Todo List from DB -->
-                            <div class="space-y-3.5">
+                            <div class="divide-y divide-slate-800/70 flex-1">
                                 {% for todo in recent_todos %}
-                                <label
-                                    class="flex items-center gap-x-3.5 p-3.5 rounded-2xl bg-slate-950/20 border border-slate-800/40 cursor-pointer todo-item transition-all hover:bg-slate-800/20">
-                                    <input type="checkbox" {% if todo.completed %}checked{% endif %}
-                                        onchange="toggleTodoState(this)">
-                                    <span
-                                        class="text-sm text-gray-300 font-medium flex-1 break-words {% if todo.completed %}line-through text-gray-500{% endif %}">{{ todo.title }}</span>
-                                    {% if todo.category %}<span
-                                        class="ml-auto text-[9px] text-gray-500 bg-slate-800/60 px-1.5 py-0.5 rounded-full shrink-0">{{ todo.category }}</span>{% endif %}
-                                </label>
+                                <button type="button" data-task-id="{{ todo.id }}"
+                                    data-completed="{% if todo.completed %}1{% else %}0{% endif %}"
+                                    onclick="toggleDashboardTodo(this)"
+                                    title="{% if todo.completed %}Mark as incomplete{% else %}Mark as done{% endif %}"
+                                    class="w-full text-left flex items-center justify-between gap-3 py-3 px-2 -mx-2 rounded-xl hover:bg-white/[0.03] transition-all cursor-pointer group">
+                                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                                        <span
+                                            class="js-todo-check w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all {% if todo.completed %}pos-accent-bg{% else %}border border-slate-600 group-hover:border-[var(--pos-accent-border)]{% endif %}">
+                                            {% if todo.completed %}
+                                            <i class="fa-solid fa-check text-[9px]"></i>
+                                            {% endif %}
+                                        </span>
+                                        <span
+                                            class="js-todo-title text-sm font-medium truncate {% if todo.completed %}line-through text-gray-500{% else %}text-gray-100{% endif %}">
+                                            {{ todo.title }}
+                                        </span>
+                                    </div>
+                                    {% if todo.category %}
+                                    <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800/75 border border-slate-700/60 text-gray-400 shrink-0 whitespace-nowrap">
+                                        {{ todo.category }}
+                                    </span>
+                                    {% endif %}
+                                </button>
                                 {% empty %}
-                                <div class="text-center py-6 text-gray-500">
-                                    <i class="fa-solid fa-square-check text-2xl mb-2 opacity-30"></i>
-                                    <p class="text-xs">No tasks yet. <a href="/todo/"
-                                            class="text-blue-400 hover:underline">Add some →</a></p>
+                                <div class="text-center py-8 text-xs text-gray-500">
+                                    No tasks yet. <a href="/todo/" class="pos-accent-text hover:underline">Add one →</a>
                                 </div>
                                 {% endfor %}
                             </div>
                         </div>
 
-                        <div onclick="window.location.href='/todo/'"
-                            class="w-full py-3.5 mt-5 bg-slate-800 hover:bg-slate-700/80 cursor-pointer text-center text-xs font-semibold text-gray-300 hover:text-white rounded-2xl border border-slate-700/80 transition-all flex items-center justify-center gap-x-2">
-                            <span>Open Tasks Manager</span>
-                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        <div class="pt-3 border-t border-slate-800/70 space-y-2.5">
+                            <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden">
+                                <div id="dashboard-todo-progress-bar" class="h-full rounded-full pos-accent-bg transition-all duration-500"
+                                    data-width-pct="{{ todo_progress }}"></div>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-2">
+                                <span id="dashboard-todo-count" class="text-xs font-medium text-gray-400">Completed ({{ completed_todos }}/{{ total_todos }})</span>
+                                <span id="dashboard-todo-pct" class="text-lg font-extrabold text-white tabular-nums">{{ todo_progress }}%</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- NOTES PREVIEW WIDGET -->
-                    <div
-                        class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 dashboard-card flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-5">
-                                <div>
-                                    <h3 class="text-sm font-semibold uppercase tracking-widest text-gray-400">Recent
-                                        Notes</h3>
-                                    <p class="text-xs text-gray-500">Browse your latest analytical updates</p>
+                    <!-- CENTER (4 cols): 7-Day Consistency Bar Matrix -->
+                    <a href="/task/"
+                        class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl p-5 dashboard-card flex flex-col justify-between gap-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-white tracking-tight">7-Day Consistency</h3>
+                                <p class="text-[11px] text-gray-400 mt-0.5">Daily habit completion rate</p>
+                            </div>
+                            <span
+                                class="lime-arrow-btn w-8 h-8 rounded-full flex items-center justify-center text-xs shrink-0">
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-2.5 items-end flex-1 min-h-[168px] py-2">
+                            {% for d in habit_week_days %}
+                            <div class="flex flex-col items-center gap-2 h-full justify-end">
+                                <span class="text-[10px] font-bold tabular-nums {% if d.is_today %}pos-accent-text{% elif d.pct > 0 %}text-gray-300{% else %}text-gray-500{% endif %}">
+                                    {{ d.pct }}%
+                                </span>
+                                <div
+                                    class="w-full max-w-[28px] flex-1 rounded-full bg-slate-800/75 border border-slate-700/40 overflow-hidden flex items-end p-0.5">
+                                    <div class="w-full rounded-full transition-all duration-500 {% if d.is_today %}pos-accent-bg{% elif d.pct > 0 %}bg-indigo-400/80{% else %}bg-transparent{% endif %}"
+                                        data-height-pct="{{ d.pct }}"></div>
                                 </div>
+                                <span
+                                    class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md {% if d.is_today %}bg-slate-800 pos-accent-text{% else %}text-gray-400{% endif %}">
+                                    {{ d.day }}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="grid grid-cols-3 divide-x divide-slate-800/80 pt-3 border-t border-slate-800/70 text-center">
+                            <div class="px-2">
+                                <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Today</p>
+                                <p class="text-base font-extrabold text-white mt-0.5 tabular-nums">{{ today_habits_done }}/{{ total_habits }}</p>
+                            </div>
+                            <div class="px-2">
+                                <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">7-Day Avg</p>
+                                <p class="text-base font-extrabold pos-accent-text mt-0.5 tabular-nums">{{ week_consistency_avg }}%</p>
+                            </div>
+                            <div class="px-2">
+                                <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Habits</p>
+                                <p class="text-base font-extrabold text-white mt-0.5 tabular-nums">{{ total_habits }}</p>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- RIGHT (4 cols): Upcoming Reminders -->
+                    <div
+                        class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl p-5 dashboard-card flex flex-col gap-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-9 h-9 rounded-2xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center pos-accent-text text-xs shrink-0">
+                                    <i class="fa-solid fa-bell"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <h3 class="text-base font-bold text-white tracking-tight truncate">Upcoming Reminders</h3>
+                                    <p class="text-[11px] text-gray-400">{{ reminders_count }} scheduled</p>
+                                </div>
+                            </div>
+                            <a href="/reminder/"
+                                class="lime-arrow-btn w-8 h-8 rounded-full flex items-center justify-center text-xs shrink-0"
+                                title="Open Reminders">
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                        </div>
+
+                        <div class="space-y-2 flex-1" id="index-reminders-list"></div>
+                    </div>
+                </div>
+
+                <!-- ROW 4: JOB PIPELINE PULSE | MONEY CHECK -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5">
+                    <!-- LEFT (8 cols): Job Pipeline Pulse (Top Staking Assets style) -->
+                    <div
+                        class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 dashboard-card flex flex-col justify-between gap-5">
+                        <!-- Header -->
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span
+                                    class="w-10 h-10 rounded-2xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center pos-accent-text text-sm shrink-0">
+                                    <i class="fa-solid fa-briefcase"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <h3 class="text-base sm:text-lg font-bold text-white tracking-tight truncate">Job Pipeline Pulse</h3>
+                                    <p class="text-[11px] text-gray-400 truncate">
+                                        {{ selected_jobs_count }} shortlisted across {{ total_jobs }} saved role{{ total_jobs|pluralize }}
+                                    </p>
+                                </div>
+                            </div>
+                            <a href="/job-tracker/"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/70 text-xs font-semibold text-gray-200 hover:text-white transition-all shrink-0">
+                                <span>Open Tracker</span>
+                                <i class="fa-solid fa-chevron-right text-[9px] pos-accent-text"></i>
+                            </a>
+                        </div>
+
+                        <!-- 5 Sparkline Stage Cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 flex-1 items-stretch">
+                            {% for card in job_pipeline_cards %}
+                            <a href="/job-tracker/"
+                                class="relative overflow-hidden rounded-2xl bg-slate-950/55 border border-slate-800/80 hover:border-slate-600/80 p-3.5 flex flex-col justify-between gap-3 transition-all duration-300 group hover:-translate-y-0.5 {% if forloop.last %}col-span-2 sm:col-span-1{% endif %}">
+                                <!-- Subtle ambient bottom glow -->
+                                <span class="pointer-events-none absolute -bottom-8 -right-6 w-24 h-24 rounded-full blur-2xl opacity-45 group-hover:opacity-75 transition-opacity"
+                                    data-glow-bg="{{ card.glow }}"></span>
+
+                                <!-- Card Top Header -->
+                                <div class="relative z-10 flex items-start justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="w-7 h-7 rounded-full border flex items-center justify-center text-[10px] shrink-0 {{ card.icon_cls }}">
+                                            <i class="fa-solid {{ card.icon }}"></i>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="text-[9px] text-gray-400 leading-none truncate">{{ card.sub }}</p>
+                                            <p class="text-xs font-bold text-white leading-tight truncate mt-0.5">{{ card.label }}</p>
+                                        </div>
+                                    </div>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-gray-500 group-hover:text-white transition-colors shrink-0 mt-0.5"></i>
+                                </div>
+
+                                <!-- Metric Value + Share Pill -->
+                                <div class="relative z-10 space-y-1.5">
+                                    <p class="text-[10px] text-gray-400 font-medium leading-none">Count</p>
+                                    <div class="flex items-baseline justify-between gap-1.5">
+                                        <p class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight tabular-nums leading-none">{{ card.count }}</p>
+                                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border whitespace-nowrap tabular-nums {{ card.badge_cls }}">
+                                            {{ card.pct }}%
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Glowing Sparkline SVG -->
+                                <div class="relative z-10 -mx-1 -mb-1 pt-1">
+                                    <svg viewBox="0 0 144 44" class="w-full h-10 block overflow-visible" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="jp-grad-{{ card.key }}" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                <stop offset="0%" stop-color="{{ card.color }}" stop-opacity="0.34" />
+                                                <stop offset="100%" stop-color="{{ card.color }}" stop-opacity="0" />
+                                            </linearGradient>
+                                        </defs>
+                                        <path d="{{ card.path }} L 140,44 L 0,44 Z" fill="url(#jp-grad-{{ card.key }})" />
+                                        <path d="{{ card.path }}" fill="none" stroke="{{ card.color }}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                                        <circle cx="{{ card.end_x }}" cy="{{ card.end_y }}" r="5.5" fill="{{ card.color }}" opacity="0.25" />
+                                        <circle cx="{{ card.end_x }}" cy="{{ card.end_y }}" r="2.6" fill="{{ card.color }}" />
+                                    </svg>
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- RIGHT (4 cols): Money Check (Sales Overview Donut + Twin Mini KPIs) -->
+                    <div
+                        class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl p-5 dashboard-card flex flex-col justify-between gap-4">
+                        <!-- Header -->
+                        <div class="flex items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-white tracking-tight">Money Check</h3>
+                                <p class="text-[11px] text-gray-400 mt-0.5">Pending give &amp; get overview</p>
+                            </div>
+                            <a href="/money-check/" title="Open Money Check"
+                                class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/70 flex items-center justify-center text-gray-300 hover:text-white transition-colors shrink-0">
+                                <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
+                            </a>
+                        </div>
+
+                        <!-- Twin Compact Metric Cards -->
+                        <div class="grid grid-cols-2 gap-3 flex-1 items-stretch">
+                            <a href="/money-check/"
+                                class="p-4 rounded-2xl bg-slate-950/45 border border-slate-800/80 hover:border-rose-400/40 transition-all flex flex-col justify-between gap-4 group min-w-0">
+                                <span class="w-9 h-9 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-400 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-arrow-up rotate-45"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-[11px] text-gray-400 font-medium truncate">To Give</p>
+                                    <p class="text-2xl font-extrabold text-white tracking-tight tabular-nums truncate mt-1">
+                                        ₹{{ money_give_pending|floatformat:0 }}
+                                    </p>
+                                </div>
+                            </a>
+
+                            <a href="/money-check/"
+                                class="p-4 rounded-2xl bg-slate-950/45 border border-slate-800/80 hover:border-emerald-400/40 transition-all flex flex-col justify-between gap-4 group min-w-0">
+                                <span class="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-arrow-down rotate-45"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-[11px] text-gray-400 font-medium truncate">To Get</p>
+                                    <p class="text-2xl font-extrabold text-white tracking-tight tabular-nums truncate mt-1">
+                                        ₹{{ money_get_pending|floatformat:0 }}
+                                    </p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 5: NOTES | DIARY (ChatGPT glass tile + Recent Chats style) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+                    <!-- Notes Card -->
+                    <div
+                        class="relative overflow-hidden bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 dashboard-card flex flex-col gap-4">
+                        <span class="pointer-events-none absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"></span>
+
+                        <!-- Top Header -->
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <h3 class="text-base font-bold text-white tracking-tight truncate">Notes</h3>
+                                <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-950/60 border border-slate-700/80 text-gray-300 shrink-0">
+                                    {{ pinned_notes_count }} pinned
+                                </span>
+                            </div>
+                            <a href="/notes/" title="New Note"
+                                class="w-8 h-8 rounded-xl bg-slate-950/50 hover:bg-slate-800/80 border border-slate-700/70 flex items-center justify-center text-gray-300 hover:text-white transition-colors shrink-0">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </a>
+                        </div>
+
+                        <!-- Body: Edge-lit frosted tile (left) | Recent list + pill CTA (right) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch flex-1">
+                            <a href="/notes/"
+                                class="sm:col-span-5 relative overflow-hidden rounded-2xl bg-slate-950/45 border border-slate-700/70 hover:border-purple-400/50 p-4 flex flex-col justify-between min-h-[156px] transition-all group">
+                                <span class="pointer-events-none absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-purple-300/45 to-transparent"></span>
+                                <div>
+                                    <p class="text-3xl font-extrabold text-white tracking-tight tabular-nums leading-none">{{ notes_count }}</p>
+                                    <p class="text-xs font-semibold text-gray-200 mt-2">Saved Notes</p>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">Quick thoughts &amp; ideas</p>
+                                </div>
+                                <i class="fa-regular fa-note-sticky text-xl text-purple-300/90 group-hover:text-purple-200 transition-colors mt-4"></i>
+                            </a>
+
+                            <div class="sm:col-span-7 flex flex-col justify-between gap-3 min-w-0">
+                                <div class="space-y-2.5 flex-1">
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Recent Notes</p>
+                                    {% if recent_notes %}
+                                    <div class="space-y-2">
+                                        {% for n in recent_notes %}
+                                        <a href="/notes/" class="block group min-w-0">
+                                            <p class="text-xs font-semibold text-gray-200 group-hover:text-white truncate transition-colors">{{ n.title }}</p>
+                                            <p class="text-[10px] text-gray-500 mt-0.5 truncate">{{ n.time_ago }}</p>
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <p class="text-xs text-gray-500 py-3">No notes yet.</p>
+                                    {% endif %}
+                                </div>
+
                                 <a href="/notes/"
-                                    class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 cursor-pointer flex items-center justify-center text-blue-400 border border-slate-700/60 shadow transition-colors">
-                                    <i class="fa-solid fa-plus text-xs"></i>
+                                    class="w-full py-2 px-4 rounded-2xl bg-slate-950/45 hover:bg-slate-800/75 border border-slate-700/75 text-xs font-semibold text-gray-200 hover:text-white flex items-center justify-between transition-all">
+                                    <span>View all notes</span>
+                                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
                                 </a>
                             </div>
-
-                            <!-- Real Notes Cards from DB -->
-                            <div class="space-y-3.5">
-                                {% for note in recent_notes %}
-                                <a href="/notes/"
-                                    class="bg-slate-950/20 hover:bg-slate-800/25 border border-slate-800/60 hover:border-slate-700 rounded-2xl p-4 cursor-pointer transition-all duration-300 flex flex-col">
-                                    <div class="flex justify-between items-start mb-2">
-                                        {% if note.category == 'work' %}
-                                        <span
-                                            class="text-[10px] font-bold text-blue-400 uppercase tracking-widest bg-blue-500/10 px-2.5 py-0.5 rounded-full border border-blue-500/10">Work</span>
-                                        {% elif note.category == 'idea' %}
-                                        <span
-                                            class="text-[10px] font-bold text-amber-400 uppercase tracking-widest bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/10">Idea</span>
-                                        {% elif note.category == 'personal' %}
-                                        <span
-                                            class="text-[10px] font-bold text-purple-400 uppercase tracking-widest bg-purple-500/10 px-2.5 py-0.5 rounded-full border border-purple-500/10">Personal</span>
-                                        {% else %}
-                                        <span
-                                            class="text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-gray-500/10 px-2.5 py-0.5 rounded-full border border-gray-500/10">{{ note.category|default:'Note' }}</span>
-                                        {% endif %}
-                                        <span class="text-[10px] text-gray-500">{{ note.time_ago }}</span>
-                                    </div>
-                                    <h4 class="text-sm font-semibold text-gray-200 mt-1 line-clamp-1">{{ note.title }}
-                                    </h4>
-                                    <p class="text-xs text-gray-400 mt-1.5 leading-relaxed line-clamp-2">{{ note.content }}</p>
-                                </a>
-                                {% empty %}
-                                <div class="col-span-2 text-center py-8 text-gray-500">
-                                    <i class="fa-solid fa-sticky-note text-2xl mb-2 opacity-30"></i>
-                                    <p class="text-xs">No notes yet. <a href="/notes/"
-                                            class="text-blue-400 hover:underline">Create one →</a></p>
-                                </div>
-                                {% endfor %}
-                            </div>
                         </div>
-
-                        <a href="/notes/"
-                            class="w-full py-3.5 mt-6 bg-slate-800 hover:bg-slate-700/80 cursor-pointer text-center text-xs font-semibold text-gray-300 hover:text-white rounded-2xl border border-slate-700/80 transition-all flex items-center justify-center gap-x-2">
-                            <span>Open Notes Console</span>
-                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                        </a>
                     </div>
 
-                    <!-- DIARY TIMELINE WIDGET -->
+                    <!-- Diary Card -->
                     <div
-                        class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 dashboard-card flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-5">
+                        class="relative overflow-hidden bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 dashboard-card flex flex-col gap-4">
+                        <span class="pointer-events-none absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"></span>
+
+                        <!-- Top Header -->
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <h3 class="text-base font-bold text-white tracking-tight truncate">Diary</h3>
+                                <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-950/60 border border-slate-700/80 text-gray-300 shrink-0">
+                                    Reflections
+                                </span>
+                            </div>
+                            <a href="/diary/" title="New Diary Entry"
+                                class="w-8 h-8 rounded-xl bg-slate-950/50 hover:bg-slate-800/80 border border-slate-700/70 flex items-center justify-center text-gray-300 hover:text-white transition-colors shrink-0">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </a>
+                        </div>
+
+                        <!-- Body: Edge-lit frosted tile (left) | Recent list + pill CTA (right) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch flex-1">
+                            <a href="/diary/"
+                                class="sm:col-span-5 relative overflow-hidden rounded-2xl bg-slate-950/45 border border-slate-700/70 hover:border-pink-400/50 p-4 flex flex-col justify-between min-h-[156px] transition-all group">
+                                <span class="pointer-events-none absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-pink-300/45 to-transparent"></span>
                                 <div>
-                                    <h3 class="text-sm font-semibold uppercase tracking-widest text-gray-400">Diary
-                                        Highlights</h3>
-                                    <p class="text-xs text-gray-500">Recent logs and personal reviews</p>
+                                    <p class="text-3xl font-extrabold text-white tracking-tight tabular-nums leading-none">{{ diary_count }}</p>
+                                    <p class="text-xs font-semibold text-gray-200 mt-2">Diary Entries</p>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">Daily journal logs</p>
                                 </div>
-                                <div onclick="window.location.href='/diary/'"
-                                    class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 cursor-pointer flex items-center justify-center text-blue-400 border border-slate-700/60 shadow transition-colors">
-                                    <i class="fa-solid fa-plus text-xs"></i>
-                                </div>
-                            </div>
+                                <i class="fa-solid fa-book-open text-xl text-pink-300/90 group-hover:text-pink-200 transition-colors mt-4"></i>
+                            </a>
 
-                            <!-- Real Diary Timeline from DB -->
-                            <div class="space-y-4 relative pl-5 border-l-2 border-slate-800/80 ml-2">
-                                {% for entry in recent_diary %}
-                                <div onclick="window.location.href='/diary/'"
-                                    class="relative cursor-pointer transition-all hover:translate-x-1 duration-200">
-                                    <!-- node dot -->
-                                    <div
-                                        class="w-3.5 h-3.5 rounded-full {% if entry.is_latest %}bg-blue-500{% else %}bg-slate-700{% endif %} absolute -left-[27.5px] top-1 border-4 border-slate-900 shadow">
+                            <div class="sm:col-span-7 flex flex-col justify-between gap-3 min-w-0">
+                                <div class="space-y-2.5 flex-1">
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Recent Entries</p>
+                                    {% if recent_diary %}
+                                    <div class="space-y-2">
+                                        {% for entry in recent_diary %}
+                                        <a href="/diary/" class="block group min-w-0">
+                                            <p class="text-xs font-semibold text-gray-200 group-hover:text-white truncate transition-colors">{{ entry.title }}</p>
+                                            <p class="text-[10px] text-gray-500 mt-0.5 truncate">{{ entry.date_label }}</p>
+                                        </a>
+                                        {% endfor %}
                                     </div>
-                                    <span class="text-[10px] font-semibold {{ entry.date_color }} tracking-wider">{{ entry.date_label }}</span>
-                                    <h4 class="text-sm font-semibold text-gray-200 mt-1">{{ entry.title }}</h4>
-                                    {% if entry.content %}<p class="text-xs text-gray-400 mt-1 line-clamp-2">{{ entry.content }}</p>{% endif %}
-                                    {% if entry.mood %}<span
-                                        class="inline-block mt-1.5 text-[9px] text-gray-500 bg-slate-800/50 px-1.5 py-0.5 rounded-full">{{ entry.mood }}</span>{% endif %}
+                                    {% else %}
+                                    <p class="text-xs text-gray-500 py-3">No diary entries yet.</p>
+                                    {% endif %}
                                 </div>
-                                {% empty %}
-                                <div class="text-center py-6 text-gray-500">
-                                    <i class="fa-solid fa-book-open text-2xl mb-2 opacity-30"></i>
-                                    <p class="text-xs">No diary entries yet. <a href="/diary/"
-                                            class="text-blue-400 hover:underline">Start writing →</a></p>
-                                </div>
-                                {% endfor %}
+
+                                <a href="/diary/"
+                                    class="w-full py-2 px-4 rounded-2xl bg-slate-950/45 hover:bg-slate-800/75 border border-slate-700/75 text-xs font-semibold text-gray-200 hover:text-white flex items-center justify-between transition-all">
+                                    <span>View all entries</span>
+                                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                </a>
                             </div>
                         </div>
-
-                        <div onclick="window.location.href='/diary/'"
-                            class="w-full py-3.5 mt-6 bg-slate-800 hover:bg-slate-700/80 cursor-pointer text-center text-xs font-semibold text-gray-300 hover:text-white rounded-2xl border border-slate-700/80 transition-all flex items-center justify-center gap-x-2">
-                            <span>Open Personal Diary</span>
-                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                        </div>
                     </div>
                 </div>
 
@@ -806,109 +850,26 @@
         </div>
     </div>
 
-    <!-- COMING SOON MODAL -->
-    <div id="coming-soon-modal"
-        class="hidden fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
-        <div class="modal w-full max-w-sm rounded-3xl p-8 text-center">
-            <div
-                class="w-16 h-16 bg-blue-500/10 border border-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400 text-3xl mx-auto mb-6">
-                <i id="coming-soon-icon" class="fa-solid fa-code"></i>
-            </div>
-            <h3 class="text-xl font-bold text-white mb-2"><span id="coming-soon-feature">Feature</span> Module</h3>
-            <p class="text-gray-400 text-xs leading-relaxed mb-6">This tracking module is currently in beta status.
-                Complete local database and synchronization endpoints are coming in the next build update!</p>
-            <button onclick="closeComingSoon()"
-                class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 transition-all rounded-2xl font-semibold text-sm shadow-lg shadow-blue-500/20">
-                Awesome, got it!
-            </button>
-        </div>
-    </div>
+    <!-- Django Injected Data -->
+    <script id="trackers-data" type="application/json">{{ trackers_json|safe }}</script>
+    <script id="index-reminders-data" type="application/json">{{ index_reminders_json|safe }}</script>
+    <script id="dashboard-budget-data" type="application/json">{{ budget_items_json|safe }}</script>
+    <script id="today-year" type="application/json">{{ today_year }}</script>
+    <script id="today-month" type="application/json">{{ today_month }}</script>
+    <!-- Reliable CSRF token injected directly from Django -->
+    <script>const CSRF_TOKEN = '{{ csrf_token }}';</script>
 
-    <!-- LOGOUT MODAL -->
-    <div id="logout-modal"
-        class="hidden fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
-        <div class="modal w-full max-w-xs rounded-3xl p-6 text-center">
-            <div
-                class="w-14 h-14 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center justify-center text-red-500 text-2xl mx-auto mb-5">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-            </div>
-            <h3 class="text-lg font-bold text-white mb-1">Confirm Logout</h3>
-            <p class="text-gray-400 text-xs mb-6">Are you sure you want to log out of Finance OS?</p>
-            <div class="flex gap-x-3">
-                <button onclick="closeLogoutModal()"
-                    class="flex-1 py-3 border border-slate-700 hover:bg-slate-800 text-xs font-semibold text-gray-300 rounded-2xl transition-all">
-                    Cancel
-                </button>
-                <button onclick="performLogout()"
-                    class="flex-1 py-3 bg-red-600 hover:bg-red-700 text-xs font-semibold text-white rounded-2xl transition-all shadow-md shadow-red-600/10">
-                    Yes, Logout
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- SETTINGS MODAL -->
-    <div id="settings-modal"
-        class="hidden fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
-        <div class="modal w-full max-w-sm rounded-3xl p-8">
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="text-lg font-bold text-white flex items-center gap-x-2">
-                    <i class="fa-solid fa-circle-user text-blue-400"></i>
-                    Profile Console
-                </h3>
-                <button onclick="closeSettings()" class="text-gray-400 hover:text-white transition-colors">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <div class="space-y-4">
-                <div class="p-4 rounded-2xl bg-slate-950/40 border border-slate-800/60 flex items-center gap-x-3.5">
-                    <div
-                        class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center font-bold text-white text-lg">
-                        AD</div>
-                    <div>
-                        <p class="text-sm font-bold text-white leading-tight">Admin User</p>
-                        <p class="text-xs text-gray-400 mt-0.5">Role: Principal Developer</p>
-                    </div>
-                </div>
-
-                <div class="space-y-3">
-                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest px-1">Settings Overview</h4>
-                    <div
-                        class="p-3.5 rounded-2xl bg-slate-950/20 border border-slate-800/40 flex items-center justify-between text-xs">
-                        <span class="text-gray-300">Synchronize Logs</span>
-                        <span
-                            class="text-[10px] bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-semibold">Active</span>
-                    </div>
-                    <div
-                        class="p-3.5 rounded-2xl bg-slate-950/20 border border-slate-800/40 flex items-center justify-between text-xs">
-                        <span class="text-gray-300">Encryption Method</span>
-                        <span class="text-gray-400">AES-256 GCM</span>
-                    </div>
-                </div>
-            </div>
-
-            <button onclick="closeSettings()"
-                class="w-full py-3.5 mt-6 bg-slate-800 hover:bg-slate-700 transition-all border border-slate-700 rounded-2xl font-semibold text-xs text-gray-200">
-                Close Panel
-            </button>
-            <!-- Django Injected Data -->
-            <script id="trackers-data" type="application/json">{{ trackers_json|safe }}</script>
-            <script id="index-reminders-data" type="application/json">{{ index_reminders_json|safe }}</script>
-            <script id="chart-month-keys" type="application/json">{{ chart_month_keys|safe }}</script>
-            <script id="today-year" type="application/json">{{ today_year }}</script>
-            <script id="today-month" type="application/json">{{ today_month }}</script>
-            <!-- Reliable CSRF token injected directly from Django -->
-            <script>const CSRF_TOKEN = '{{ csrf_token }}';</script>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script>
-        // Injected backend data for the chart
-        const CHART_LABELS = {{ chart_labels| safe }};
-        const CHART_EXPENSES = {{ chart_expenses| safe }};
-        const CHART_INCOMES = {{ chart_incomes| safe }};
+        // Hydrate progress bar widths/heights/glows cleanly without CSS linter errors
+        document.querySelectorAll('[data-width-pct]').forEach(el => {
+            el.style.width = `${el.getAttribute('data-width-pct') || 0}%`;
+        });
+        document.querySelectorAll('[data-height-pct]').forEach(el => {
+            el.style.height = `${el.getAttribute('data-height-pct') || 0}%`;
+        });
+        document.querySelectorAll('[data-glow-bg]').forEach(el => {
+            el.style.background = el.getAttribute('data-glow-bg') || '';
+        });
 
         // Category/Tracker Filtering state & variables
         let trackers = {};
@@ -919,14 +880,6 @@
             }
         } catch (e) {
             console.error("Failed to parse trackers data", e);
-        }
-
-        let chartMonthKeys = [];
-        try {
-            const keysEl = document.getElementById('chart-month-keys');
-            if (keysEl) chartMonthKeys = JSON.parse(keysEl.textContent);
-        } catch (e) {
-            console.error("Failed to parse chart month keys", e);
         }
 
         let todayYear = new Date().getFullYear();
@@ -940,89 +893,28 @@
             console.error("Failed to parse today year/month", e);
         }
 
-        let expenseChartInstance = null;
-        let activeCategory = 'all';
-        let currentGraphStyle = 'line';
+        let activeCategory = 'personal';
+        const CF_MONTH_NAMES = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+        const CF_CURRENCY_SYMBOLS = { INR: '₹', USD: '$', AED: 'AED ', EUR: '€' };
 
-        function changeGraphStyle(style) {
-            currentGraphStyle = style;
-            updateChartStyle();
-        }
-
-        function updateChartStyle() {
-            if (!expenseChartInstance) return;
-
-            const datasets = expenseChartInstance.data.datasets;
-            if (currentGraphStyle === 'bar') {
-                // Income
-                datasets[0].type = 'bar';
-                datasets[0].backgroundColor = 'rgba(59,130,246,0.25)';
-                datasets[0].borderColor = '#3b82f6';
-                datasets[0].borderWidth = 1.5;
-                datasets[0].borderRadius = 6;
-                datasets[0].pointRadius = 0;
-                datasets[0].fill = false;
-
-                // Expense
-                datasets[1].type = 'bar';
-                datasets[1].backgroundColor = 'rgba(248,113,113,0.25)';
-                datasets[1].borderColor = '#f87171';
-                datasets[1].borderWidth = 1.5;
-                datasets[1].borderRadius = 6;
-                datasets[1].pointRadius = 0;
-                datasets[1].fill = false;
-            } else if (currentGraphStyle === 'line') {
-                // Income
-                datasets[0].type = 'line';
-                datasets[0].borderColor = '#3b82f6';
-                datasets[0].backgroundColor = 'rgba(59,130,246,0.12)';
-                datasets[0].borderWidth = 2;
-                datasets[0].pointRadius = 3;
-                datasets[0].pointBackgroundColor = '#3b82f6';
-                datasets[0].tension = 0.4;
-                datasets[0].fill = true;
-
-                // Expense
-                datasets[1].type = 'line';
-                datasets[1].borderColor = '#f87171';
-                datasets[1].backgroundColor = 'rgba(248,113,113,0.12)';
-                datasets[1].borderWidth = 2;
-                datasets[1].pointRadius = 3;
-                datasets[1].pointBackgroundColor = '#f87171';
-                datasets[1].tension = 0.4;
-                datasets[1].fill = true;
-            } else {
-                // Mixed: Income as Bar, Expense as Line
-                // Income
-                datasets[0].type = 'bar';
-                datasets[0].backgroundColor = 'rgba(59,130,246,0.25)';
-                datasets[0].borderColor = '#3b82f6';
-                datasets[0].borderWidth = 1.5;
-                datasets[0].borderRadius = 6;
-                datasets[0].pointRadius = 0;
-                datasets[0].fill = false;
-
-                // Expense
-                datasets[1].type = 'line';
-                datasets[1].borderColor = '#f87171';
-                datasets[1].backgroundColor = 'rgba(248,113,113,0.12)';
-                datasets[1].borderWidth = 2;
-                datasets[1].pointRadius = 3;
-                datasets[1].pointBackgroundColor = '#f87171';
-                datasets[1].tension = 0.4;
-                datasets[1].fill = true;
+        function getTrackerCurrencySymbol(trackerId) {
+            if (trackerId && trackerId !== 'all' && trackers[trackerId] && trackers[trackerId].currency) {
+                return CF_CURRENCY_SYMBOLS[String(trackers[trackerId].currency).toUpperCase()] || '₹';
             }
-            expenseChartInstance.update();
+            return '₹';
         }
 
-        function getEntryMonthKey(dateStr) {
-            const parts = dateStr.split('-');
-            if (parts.length < 2) return '';
-            const year = parseInt(parts[0], 10);
-            const month = parseInt(parts[1], 10) - 1; // 0-based index for Date
-            const date = new Date(year, month, 1);
-            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            return `${monthNames[month]} ${year}`;
+        function formatCashflowVal(amount, sym) {
+            const num = Number(amount) || 0;
+            const abs = Math.abs(num);
+            const str = abs.toLocaleString('en-IN', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
+            return num < 0 ? `-${sym}${str}` : `${sym}${str}`;
         }
 
         function getEntriesForSelection(trackerId) {
@@ -1037,217 +929,230 @@
             return entries;
         }
 
-        function filterDashboardCategory(trackerId) {
-            activeCategory = trackerId;
+        function buildSmoothSplinePath(pts) {
+            if (!pts || pts.length === 0) return '';
+            if (pts.length === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+            let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+            for (let i = 0; i < pts.length - 1; i++) {
+                const p0 = pts[i === 0 ? i : i - 1];
+                const p1 = pts[i];
+                const p2 = pts[i + 1];
+                const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+                const cp1x = p1.x + (p2.x - p0.x) / 6;
+                const cp1y = p1.y + (p2.y - p0.y) / 6;
+                const cp2x = p2.x - (p3.x - p1.x) / 6;
+                const cp2y = p2.y - (p3.y - p1.y) / 6;
+                d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+            }
+            return d;
+        }
 
-            // 1. Update filter pill classes
-            const container = document.getElementById('category-filter-pills');
-            if (container) {
-                const buttons = container.querySelectorAll('button');
-                buttons.forEach(btn => {
-                    const btnId = btn.getAttribute('data-tracker-id');
-                    if (btnId === trackerId) {
-                        btn.className = "px-3 py-1.5 text-xs rounded-lg font-medium transition-all duration-200 bg-blue-600 text-white border border-blue-500/20 shadow-sm shadow-blue-500/20";
-                    } else {
-                        btn.className = "px-3 py-1.5 text-xs rounded-lg font-medium transition-all duration-200 bg-transparent hover:bg-slate-800/40 text-gray-400 hover:text-white";
-                    }
-                });
+        function renderCashflowSplineChart(monthEntries, pct, monthIncome, monthExpense) {
+            const container = document.getElementById('cashflow-spline-chart');
+            if (!container) return;
+
+            const isDark = !document.body.classList.contains('light-mode');
+            const w = 320;
+            const h = 152;
+            const padX = 4;
+            const yTop = 26;
+            const yBottom = 132;
+            const incBuckets = [0, 0, 0, 0, 0, 0];
+            const expBuckets = [0, 0, 0, 0, 0, 0];
+
+            monthEntries.forEach(e => {
+                if (!e.date) return;
+                const parts = String(e.date).split('-');
+                const day = parseInt(parts[2], 10) || 1;
+                const idx = Math.min(5, Math.max(0, Math.floor((day - 1) / 5)));
+                const amt = parseFloat(e.amount) || 0;
+                if (e.type === 'income') incBuckets[idx] += amt;
+                else if (e.type === 'expense') expBuckets[idx] += amt;
+            });
+
+            const rawMax = Math.max(...incBuckets, ...expBuckets, 0);
+            let incVals = incBuckets.slice();
+            let expVals = expBuckets.slice();
+
+            if (rawMax <= 0) {
+                incVals = [18, 72, 12, 48, 24, 82, 58];
+                expVals = [32, 30, 70, 26, 94, 72, 52];
+            } else {
+                // Smoothly add anchor edges so dual waves enter/exit softly like the design
+                incVals = [incBuckets[0] * 0.45, ...incBuckets, incBuckets[5] * 0.65];
+                expVals = [expBuckets[0] * 0.55, ...expBuckets, expBuckets[5] * 0.55];
+                // Ensure both lines keep visual grace even when one series is sparse
+                const hasInc = incBuckets.some(v => v > 0);
+                const hasExp = expBuckets.some(v => v > 0);
+                if (!hasInc) incVals = [0.18, 0.45, 0.14, 0.34, 0.2, 0.52, 0.36].map(f => f * rawMax);
+                if (!hasExp) expVals = [0.22, 0.18, 0.38, 0.15, 0.46, 0.3, 0.22].map(f => f * rawMax);
             }
 
-            // 2. Fetch corresponding entries
-            const entries = getEntriesForSelection(trackerId);
+            const vMax = Math.max(...incVals, ...expVals, 1);
+            const mapPts = (arr) => arr.map((v, i) => {
+                const x = padX + (i / (arr.length - 1)) * (w - padX * 2);
+                const ratio = v / vMax;
+                const y = yBottom - ratio * (yBottom - yTop);
+                return { x, y };
+            });
 
-            // 3. Compute new metrics for the current month
+            const incPts = mapPts(incVals);
+            const expPts = mapPts(expVals);
+            const incPath = buildSmoothSplinePath(incPts);
+            const expPath = buildSmoothSplinePath(expPts);
+
+            // Highlight focal point on the Expense wave (inner peak index 1..length-2)
+            let peakIdx = 1;
+            for (let i = 2; i < expVals.length - 1; i++) {
+                if (expVals[i] > expVals[peakIdx]) peakIdx = i;
+            }
+            const focalPt = expPts[peakIdx];
+            const gridStroke = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.09)';
+
+            let vLines = '';
+            for (let i = 1; i <= 5; i++) {
+                const gx = ((w / 6) * i).toFixed(1);
+                vLines += `<line x1="${gx}" y1="14" x2="${gx}" y2="${h - 8}" stroke="${gridStroke}" stroke-width="1" />`;
+            }
+
+            const tooltipTxt = `Income: ${formatCashflowVal(monthIncome, getTrackerCurrencySymbol(activeCategory))} | Expense: ${formatCashflowVal(monthExpense, getTrackerCurrencySymbol(activeCategory))} (${Math.round(pct)}%)`;
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto block overflow-visible" role="img" aria-label="Monthly Cashflow Dual Wave Trend">
+                    <title>${escapeHTML(tooltipTxt)}</title>
+                    <defs>
+                        <linearGradient id="cf-income-wave" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0" />
+                            <stop offset="10%" stop-color="#8b5cf6" stop-opacity="0.95" />
+                            <stop offset="48%" stop-color="#6366f1" stop-opacity="1" />
+                            <stop offset="86%" stop-color="#2563eb" stop-opacity="1" />
+                            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+                        </linearGradient>
+                        <linearGradient id="cf-expense-wave" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#fb923c" stop-opacity="0" />
+                            <stop offset="12%" stop-color="#fb7159" stop-opacity="0.95" />
+                            <stop offset="52%" stop-color="#f43f8e" stop-opacity="1" />
+                            <stop offset="86%" stop-color="#f472b6" stop-opacity="0.95" />
+                            <stop offset="100%" stop-color="#fda4af" stop-opacity="0" />
+                        </linearGradient>
+                        <filter id="cf-focal-glow" x="-120%" y="-120%" width="340%" height="340%">
+                            <feGaussianBlur stdDeviation="3" result="blur" />
+                            <feMerge>
+                                <feMergeNode in="blur" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                    </defs>
+
+                    ${vLines}
+
+                    <path d="${expPath}" fill="none" stroke="url(#cf-expense-wave)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="${incPath}" fill="none" stroke="url(#cf-income-wave)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+                    <g filter="url(#cf-focal-glow)">
+                        <circle cx="${focalPt.x.toFixed(1)}" cy="${focalPt.y.toFixed(1)}" r="13" fill="#ff4f9a" opacity="0.18" />
+                        <circle cx="${focalPt.x.toFixed(1)}" cy="${focalPt.y.toFixed(1)}" r="8" fill="#ff4f9a" opacity="0.34" />
+                        <circle cx="${focalPt.x.toFixed(1)}" cy="${focalPt.y.toFixed(1)}" r="4" fill="#ff4f9a" />
+                    </g>
+                </svg>
+            `;
+        }
+
+        function filterDashboardCategory(trackerId) {
+            activeCategory = trackerId;
+            const sel = document.getElementById('cashflow-tracker-select');
+            if (sel && sel.value !== trackerId) sel.value = trackerId;
+
+            const monthName = CF_MONTH_NAMES[Math.max(0, Math.min(11, todayMonth - 1))] || 'This Month';
+            const pillEl = document.getElementById('cashflow-month-pill');
+            if (pillEl) pillEl.textContent = `${monthName} ${todayYear}`;
+
+            const entries = getEntriesForSelection(trackerId);
+            const monthEntries = [];
             let monthIncome = 0;
             let monthExpense = 0;
-
             entries.forEach(e => {
-                const parts = e.date.split('-');
+                if (!e.date) return;
+                const parts = String(e.date).split('-');
                 if (parts.length >= 2) {
                     const eYear = parseInt(parts[0], 10);
                     const eMonth = parseInt(parts[1], 10);
                     if (eYear === todayYear && eMonth === todayMonth) {
+                        monthEntries.push(e);
                         const amt = parseFloat(e.amount) || 0;
-                        if (e.type === 'income') {
-                            monthIncome += amt;
-                        } else if (e.type === 'expense') {
-                            monthExpense += amt;
-                        }
+                        if (e.type === 'income') monthIncome += amt;
+                        else if (e.type === 'expense') monthExpense += amt;
                     }
                 }
             });
 
-            const monthBalance = monthIncome - monthExpense;
+            const monthPending = monthIncome - monthExpense;
+            const pct = monthIncome > 0
+                ? (monthExpense / monthIncome) * 100
+                : (monthExpense > 0 ? 100 : 0);
+            const expPctRound = Math.round(pct);
+            const pendingPctRound = monthIncome > 0 ? Math.round((monthPending / monthIncome) * 100) : 0;
+            const sym = getTrackerCurrencySymbol(trackerId);
 
-            // 4. Update elements
-            const balEl = document.getElementById('metric-balance');
-            const incEl = document.getElementById('metric-income');
-            const expEl = document.getElementById('metric-expense');
-            const balContainer = document.getElementById('metric-balance-para');
+            const rowTotal = document.getElementById('cashflow-row-total');
+            const rowExpense = document.getElementById('cashflow-row-expense');
+            const rowExpensePct = document.getElementById('cashflow-row-expense-pct');
+            const rowPending = document.getElementById('cashflow-row-pending');
+            const rowPendingPct = document.getElementById('cashflow-row-pending-pct');
+            const rowPendingLabel = document.getElementById('cashflow-row-pending-label');
+            const rowPendingIcon = document.getElementById('cashflow-row-pending-icon');
 
-            if (balEl) balEl.textContent = monthBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            if (incEl) incEl.textContent = monthIncome.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            if (expEl) expEl.textContent = monthExpense.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (rowTotal) rowTotal.textContent = formatCashflowVal(monthIncome, sym);
+            if (rowExpense) {
+                rowExpense.textContent = formatCashflowVal(monthExpense, sym);
+                rowExpense.className = 'text-base sm:text-lg font-extrabold text-rose-400 tracking-tight';
+            }
+            if (rowExpensePct) rowExpensePct.textContent = `(${expPctRound}%)`;
 
-            if (balContainer) {
-                if (monthBalance >= 0) {
-                    balContainer.className = "text-lg font-bold text-emerald-400 mt-1";
-                } else {
-                    balContainer.className = "text-lg font-bold text-red-400 mt-1";
-                }
+            if (rowPendingLabel) rowPendingLabel.textContent = monthPending < 0 ? 'Over' : 'Pending';
+            if (rowPendingIcon) {
+                rowPendingIcon.className = monthPending < 0
+                    ? 'fa-solid fa-triangle-exclamation text-rose-400 text-lg w-6 text-center shrink-0'
+                    : 'fa-regular fa-clock text-sky-300 text-lg w-6 text-center shrink-0';
+            }
+            if (rowPending) {
+                rowPending.textContent = formatCashflowVal(Math.abs(monthPending), sym);
+                rowPending.className = monthPending < 0
+                    ? 'text-base sm:text-lg font-extrabold text-rose-400 tracking-tight'
+                    : 'text-base sm:text-lg font-extrabold text-white tracking-tight';
+            }
+            if (rowPendingPct) {
+                rowPendingPct.textContent = monthIncome > 0 ? `(${Math.abs(pendingPctRound)}%)` : '(0%)';
             }
 
-            // 5. Compute new chart data
-            const monthlyExpenses = {};
-            const monthlyIncomes = {};
-            chartMonthKeys.forEach(k => {
-                monthlyExpenses[k] = 0;
-                monthlyIncomes[k] = 0;
+            renderCashflowSplineChart(monthEntries, pct, monthIncome, monthExpense);
+        }
+
+        function renderCashflowTrackerDropdown() {
+            const sel = document.getElementById('cashflow-tracker-select');
+            if (!sel) return;
+            sel.innerHTML = '';
+
+            const keys = Object.keys(trackers || {});
+            keys.forEach(key => {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = trackers[key].name;
+                sel.appendChild(opt);
             });
 
-            entries.forEach(e => {
-                const k = getEntryMonthKey(e.date);
-                if (k && k in monthlyExpenses) {
-                    const amt = parseFloat(e.amount) || 0;
-                    if (e.type === 'expense') {
-                        monthlyExpenses[k] += amt;
-                    } else if (e.type === 'income') {
-                        monthlyIncomes[k] += amt;
-                    }
-                }
-            });
+            const allOpt = document.createElement('option');
+            allOpt.value = 'all';
+            allOpt.textContent = 'All Trackers';
+            sel.appendChild(allOpt);
 
-            const chartExpenses = chartMonthKeys.map(k => monthlyExpenses[k]);
-            const chartIncomes = chartMonthKeys.map(k => monthlyIncomes[k]);
-
-            // 6. Update chart
-            if (expenseChartInstance) {
-                expenseChartInstance.data.datasets[0].data = chartIncomes;
-                expenseChartInstance.data.datasets[1].data = chartExpenses;
-                updateChartStyle();
-            }
-        }
-
-        function renderCategoryFilterPills() {
-            const container = document.getElementById('category-filter-pills');
-            if (!container) return;
-            container.innerHTML = '';
-
-            // Add "All" option
-            const allBtn = document.createElement('button');
-            allBtn.setAttribute('data-tracker-id', 'all');
-            allBtn.textContent = 'All';
-            allBtn.onclick = () => filterDashboardCategory('all');
-            container.appendChild(allBtn);
-
-            // Add dynamic trackers
-            Object.keys(trackers).forEach(key => {
-                if (key === 'personal') {
-                    const btn = document.createElement('button');
-                    btn.setAttribute('data-tracker-id', key);
-                    btn.textContent = trackers[key].name;
-                    btn.onclick = () => filterDashboardCategory(key);
-                    container.appendChild(btn);
-                }
-            });
-
-            // Set initial active state
-            if (trackers['personal']) {
-                filterDashboardCategory('personal');
-            } else {
-                filterDashboardCategory('all');
-            }
-        }
-
-        // Interactive check-lists
-        function toggleTodoState(checkbox) {
-            const labelSpan = checkbox.nextElementSibling;
-            if (checkbox.checked) {
-                labelSpan.classList.add('line-through', 'text-gray-500');
-                labelSpan.classList.remove('text-gray-300');
-            } else {
-                labelSpan.classList.remove('line-through', 'text-gray-500');
-                labelSpan.classList.add('text-gray-300');
-            }
-        }
-
-        // Modals Management
-        function showComingSoon(feature) {
-            document.getElementById('coming-soon-feature').textContent = feature;
-            const iconElement = document.getElementById('coming-soon-icon');
-
-            // Set respective icons
-            if (feature === 'Notes') {
-                iconElement.className = 'fa-solid fa-sticky-note';
-            } else if (feature === 'Diary') {
-                iconElement.className = 'fa-solid fa-book-open';
-            } else if (feature === 'Todo') {
-                iconElement.className = 'fa-solid fa-square-check';
-            }
-
-            document.getElementById('coming-soon-modal').classList.remove('hidden');
-        }
-
-        function closeComingSoon() {
-            document.getElementById('coming-soon-modal').classList.add('hidden');
-        }
-
-        function showLogoutModal() {
-            document.getElementById('logout-modal').classList.remove('hidden');
-        }
-
-        function closeLogoutModal() {
-            document.getElementById('logout-modal').classList.add('hidden');
-        }
-
-        function performLogout() {
-            window.location.href = '/logout/';
-        }
-
-        function showSettings() {
-            document.getElementById('settings-modal').classList.remove('hidden');
-        }
-
-        function closeSettings() {
-            document.getElementById('settings-modal').classList.add('hidden');
-        }
-
-        // Theme switching routine (Synchronized with Expense pages)
-        let isDarkMode = true;
-
-        function applyTheme(dark) {
-            const body = document.body;
-            const icon = document.getElementById('theme-icon');
-            const label = document.getElementById('theme-label');
-
-            if (dark) {
-                body.classList.remove('light-mode');
-                if (icon) { icon.className = 'fa-solid fa-moon text-amber-400'; }
-                if (label) label.textContent = 'Dark Mode';
-            } else {
-                body.classList.add('light-mode');
-                if (icon) { icon.className = 'fa-solid fa-sun text-amber-400'; }
-                if (label) label.textContent = 'Light Mode';
-            }
-        }
-
-        function toggleTheme() {
-            isDarkMode = !isDarkMode;
-            applyTheme(isDarkMode);
-            localStorage.setItem('expenseFlowTheme', isDarkMode ? 'dark' : 'light');
-        }
-
-        function loadTheme() {
-            const saved = localStorage.getItem('expenseFlowTheme');
-            isDarkMode = saved !== 'light';
-            applyTheme(isDarkMode);
+            const defaultId = trackers['personal'] ? 'personal' : (keys[0] || 'all');
+            sel.value = defaultId;
+            filterDashboardCategory(defaultId);
         }
 
         // Bootstrap App
         window.onload = function () {
-            loadTheme();
-
-            // Close modals when clicking backdrop
             const modals = document.querySelectorAll('.fixed');
             modals.forEach(modal => {
                 modal.addEventListener('click', function (e) {
@@ -1257,84 +1162,36 @@
                 });
             });
 
-            // ESC shortcut for modals
             document.addEventListener('keydown', function (e) {
                 if (e.key === "Escape") {
                     modals.forEach(m => m.classList.add('hidden'));
                 }
             });
 
-            // ── Draw Expense Chart ────────────────────────────────────────────
-            const canvas = document.getElementById('expense-chart');
-            if (canvas && typeof Chart !== 'undefined') {
-                const isDark = !document.body.classList.contains('light-mode');
-                const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
-                const textColor = isDark ? '#6b7280' : '#94a3b8';
-
-                expenseChartInstance = new Chart(canvas, {
-                    type: 'line',
-                    data: {
-                        labels: CHART_LABELS,
-                        datasets: [
-                            {
-                                label: 'Income',
-                                data: CHART_INCOMES,
-                                type: 'line',
-                                borderColor: '#3b82f6',
-                                backgroundColor: 'rgba(59,130,246,0.12)',
-                                borderWidth: 2,
-                                pointRadius: 3,
-                                pointBackgroundColor: '#3b82f6',
-                                tension: 0.4,
-                                fill: true,
-                                order: 2
-                            },
-                            {
-                                label: 'Expense',
-                                data: CHART_EXPENSES,
-                                type: 'line',
-                                borderColor: '#f87171',
-                                backgroundColor: 'rgba(248,113,113,0.12)',
-                                borderWidth: 2,
-                                pointRadius: 3,
-                                pointBackgroundColor: '#f87171',
-                                tension: 0.4,
-                                fill: true,
-                                order: 1
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        interaction: { mode: 'index', intersect: false },
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                backgroundColor: isDark ? 'rgba(15,23,42,0.9)' : 'rgba(255,255,255,0.95)',
-                                titleColor: isDark ? '#f3f4f6' : '#0f172a',
-                                bodyColor: isDark ? '#9ca3af' : '#475569',
-                                borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
-                                borderWidth: 1,
-                                padding: 10,
-                                callbacks: {
-                                    label: ctx => ` ₹${ctx.parsed.y.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
-                                }
-                            }
-                        },
-                        scales: {
-                            x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 } } },
-                            y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 }, callback: v => '₹' + (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v) } }
-                        }
-                    }
-                });
-            }
-            // Populate category filter pills (which also updates metrics/chart for current state)
-            renderCategoryFilterPills();
-            // Render upcoming reminders mini widget
+            renderCashflowTrackerDropdown();
             renderIndexReminders();
             setInterval(renderIndexReminders, 1000);
+            applyDashboardBudgetCurrency();
+            renderDashboardBudgetChart();
         };
+
+        function applyDashboardBudgetCurrency() {
+            let code = 'INR';
+            try {
+                const saved = localStorage.getItem('pos_budget_kpi_currency');
+                if (saved && CF_CURRENCY_SYMBOLS[saved]) code = saved;
+            } catch (e) {}
+            const sym = CF_CURRENCY_SYMBOLS[code] || '₹';
+            document.querySelectorAll('.js-budget-kpi-symbol').forEach(el => {
+                el.textContent = sym;
+            });
+        }
+
+        window.addEventListener('storage', function (e) {
+            if (e.key === 'pos_budget_kpi_currency') {
+                applyDashboardBudgetCurrency();
+            }
+        });
 
         // Reminders countdown widget logic
         let indexReminders = [];
@@ -1398,17 +1255,17 @@
                 }
 
                 const item = document.createElement('div');
-                item.className = "flex items-center justify-between p-3.5 rounded-2xl bg-slate-950/20 border border-slate-800/40 hover:bg-slate-800/25 hover:border-slate-700 transition-all cursor-pointer select-none text-left";
+                item.className = "flex items-center justify-between p-2.5 rounded-2xl bg-slate-950/35 border border-slate-800/70 pos-accent-hover-row transition-all cursor-pointer select-none text-left";
                 item.onclick = () => window.location.href = '/reminder/';
 
                 item.innerHTML = `
                     <div class="flex items-center gap-x-2.5 min-w-0 flex-1">
-                        <div class="w-8 h-8 rounded-xl bg-slate-800/40 border border-slate-750 flex items-center justify-center text-blue-400 shrink-0">
-                            <i class="fa-solid fa-bell text-xs ${diffMs > 0 && diffMs < 24 * 60 * 60 * 1000 ? 'animate-bounce' : ''}"></i>
+                        <div class="w-7 h-7 rounded-xl bg-slate-800/60 flex items-center justify-center pos-accent-text shrink-0">
+                            <i class="fa-solid fa-bell text-[11px] ${diffMs > 0 && diffMs < 24 * 60 * 60 * 1000 ? 'animate-bounce' : ''}"></i>
                         </div>
                         <div class="truncate flex flex-col min-w-0">
-                            <span class="text-xs text-gray-300 font-semibold truncate">${escapeHTML(r.title)}</span>
-                            <span class="text-[9px] text-gray-505 font-bold uppercase tracking-wider mt-0.5">${r.date} ${r.time}</span>
+                            <span class="text-xs text-gray-200 font-semibold truncate">${escapeHTML(r.title)}</span>
+                            <span class="text-[9px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">${r.date} ${r.time}</span>
                         </div>
                     </div>
                     <span class="ml-2 px-2 py-0.5 text-[9px] font-bold border rounded-full shrink-0 ${colorClass}">${text}</span>
@@ -1418,7 +1275,7 @@
 
             if (indexReminders.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-6 text-gray-505 border border-dashed border-slate-800/60 rounded-2xl p-4 bg-slate-950/10">
+                    <div class="text-center py-6 text-gray-500 border border-dashed border-slate-800/60 rounded-2xl p-4 bg-slate-950/10">
                         <i class="fa-solid fa-bell-slash text-xl mb-1.5 opacity-30 text-gray-400"></i>
                         <p class="text-[10px]">No upcoming reminders.</p>
                         <a href="/reminder/" class="text-[10px] text-blue-400 hover:underline mt-1 block">Schedule one →</a>
@@ -1427,34 +1284,619 @@
             }
         }
 
-        function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g,
-                tag => ({
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    "'": '&#39;',
-                    '"': '&quot;'
-                }[tag] || tag)
-            );
+        // Budget Tracking Nightingale Radial Petal Chart
+        let dashboardBudgetItems = [];
+        try {
+            const bData = document.getElementById('dashboard-budget-data');
+            if (bData && bData.textContent.trim()) {
+                dashboardBudgetItems = JSON.parse(bData.textContent);
+            }
+        } catch (e) {
+            dashboardBudgetItems = [];
         }
 
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            if (sidebar && overlay) {
-                const isHidden = sidebar.classList.contains('-translate-x-full');
-                if (isHidden) {
-                    sidebar.classList.remove('-translate-x-full');
-                    overlay.classList.remove('hidden');
-                } else {
-                    sidebar.classList.add('-translate-x-full');
-                    overlay.classList.add('hidden');
+        function polarPoint(cx, cy, r, deg) {
+            const rad = (deg * Math.PI) / 180;
+            return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+        }
+
+        function buildRoundedWedgePath(cx, cy, rIn, rOut, startDeg, endDeg, cornerR) {
+            const span = endDeg - startDeg;
+            const c = Math.max(0, Math.min(cornerR, (rOut - rIn) * 0.42));
+            const angPadOut = Math.min(span * 0.22, ((c / Math.max(rOut, 1)) * 180) / Math.PI);
+            const angPadIn = Math.min(span * 0.28, ((c / Math.max(rIn, 1)) * 180) / Math.PI);
+
+            const p1 = polarPoint(cx, cy, rIn + c, startDeg);
+            const p2 = polarPoint(cx, cy, rOut - c, startDeg);
+            const p3 = polarPoint(cx, cy, rOut, startDeg + angPadOut);
+            const p4 = polarPoint(cx, cy, rOut, endDeg - angPadOut);
+            const p5 = polarPoint(cx, cy, rOut - c, endDeg);
+            const p6 = polarPoint(cx, cy, rIn + c, endDeg);
+            const p7 = polarPoint(cx, cy, rIn, endDeg - angPadIn);
+            const p8 = polarPoint(cx, cy, rIn, startDeg + angPadIn);
+
+            const q1 = polarPoint(cx, cy, rOut, startDeg);
+            const q2 = polarPoint(cx, cy, rOut, endDeg);
+            const q3 = polarPoint(cx, cy, rIn, endDeg);
+            const q4 = polarPoint(cx, cy, rIn, startDeg);
+
+            const largeArc = span - angPadOut * 2 > 180 ? 1 : 0;
+            const largeArcIn = span - angPadIn * 2 > 180 ? 1 : 0;
+            const f = n => n.toFixed(2);
+
+            return [
+                `M ${f(p1.x)} ${f(p1.y)}`,
+                `L ${f(p2.x)} ${f(p2.y)}`,
+                `Q ${f(q1.x)} ${f(q1.y)} ${f(p3.x)} ${f(p3.y)}`,
+                `A ${f(rOut)} ${f(rOut)} 0 ${largeArc} 1 ${f(p4.x)} ${f(p4.y)}`,
+                `Q ${f(q2.x)} ${f(q2.y)} ${f(p5.x)} ${f(p5.y)}`,
+                `L ${f(p6.x)} ${f(p6.y)}`,
+                `Q ${f(q3.x)} ${f(q3.y)} ${f(p7.x)} ${f(p7.y)}`,
+                `A ${f(rIn)} ${f(rIn)} 0 ${largeArcIn} 0 ${f(p8.x)} ${f(p8.y)}`,
+                `Q ${f(q4.x)} ${f(q4.y)} ${f(p1.x)} ${f(p1.y)}`,
+                'Z'
+            ].join(' ');
+        }
+
+        function highlightBudgetItem(idx) {
+            document.querySelectorAll('[data-budget-petal-idx]').forEach(el => {
+                const match = el.getAttribute('data-budget-petal-idx') === String(idx);
+                el.style.opacity = (idx === null || match) ? '1' : '0.45';
+            });
+        }
+
+        function formatPlainAmount(val) {
+            const num = Number(val) || 0;
+            return num.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+        }
+
+        function formatCompactAmount(val) {
+            const num = Number(val) || 0;
+            const abs = Math.abs(num);
+            if (abs >= 100000) return (num / 100000).toFixed(1).replace(/\.0$/, '') + 'L';
+            if (abs >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+            return String(Math.round(num));
+        }
+
+        function orbitArcPath(cx, cy, r, startDeg, endDeg) {
+            const s = polarPoint(cx, cy, r, startDeg);
+            const e = polarPoint(cx, cy, r, endDeg);
+            return `M ${s.x.toFixed(2)} ${s.y.toFixed(2)} A ${r} ${r} 0 0 1 ${e.x.toFixed(2)} ${e.y.toFixed(2)}`;
+        }
+
+        function getCategoryVectorIcon(name, color) {
+            const n = String(name || '').toLowerCase();
+            if (/food|eat|grocer|meal|cafe|coffee|dinner|lunch|snack|tea|restaurant/.test(n)) {
+                return `<g stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <path d="M-5 -7v5a2 2 0 0 0 4 0v-5M-3 -7v14" />
+                    <path d="M3 -7c2.2 0 3 2.5 3 4.5s-1 3-3 3V7" />
+                </g>`;
+            }
+            if (/rent|home|house|flat|stay|room/.test(n)) {
+                return `<g stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <path d="M-7 0L0 -6.5L7 0" />
+                    <path d="M-5 -1v7h10v-7" />
+                </g>`;
+            }
+            if (/travel|trip|flight|taxi|uber|fuel|petrol|bus|train|car|bike/.test(n)) {
+                return `<g stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <path d="M-6 2l12 -7l-3.5 13l-3 -4.5l-5.5 -1.5z" />
+                    <path d="M-0.5 3.5l6.5 -8.5" />
+                </g>`;
+            }
+            if (/bill|sub|util|emi|plan|month|cal|date|^\d+$/.test(n)) {
+                return `<g stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <rect x="-6" y="-5" width="12" height="11" rx="2" />
+                    <path d="M-6 -1.5h12M-3 -7v3M3 -7v3" />
+                </g>`;
+            }
+            if (/shop|cloth|buy|gift|tag|sale|misc/.test(n)) {
+                return `<g stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <path d="M-6 -1l5.5 -5.5h5.5v5.5l-5.5 5.5z" />
+                    <circle cx="2" cy="-3" r="1" fill="${color}" stroke="none" />
+                </g>`;
+            }
+            return `<g stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                <path d="M0 -6l6.5 3.5L0 1l-6.5 -3.5z" />
+                <path d="M-6.5 1L0 4.5L6.5 1" />
+                <path d="M-6.5 4L0 7.5L6.5 4" />
+            </g>`;
+        }
+
+        function renderDashboardBudgetChart() {
+            const chartWrap = document.getElementById('dashboard-budget-petal-chart');
+            if (!chartWrap || !dashboardBudgetItems.length) return;
+
+            const isDark = !document.body.classList.contains('light-mode');
+            const items = dashboardBudgetItems;
+            const n = items.length;
+            const cx = 210;
+            const cy = 210;
+            const rInner = 64;
+            const rMax = 172;
+            const rHub = 55;
+            const step = 360 / n;
+            const gap = n === 1 ? 0 : Math.min(8.5, Math.max(4.5, 42 / Math.max(n, 3)));
+
+            const totalSpent = items.reduce((s, it) => s + (Number(it.spent) || 0), 0);
+            const orbitStroke = isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(71, 85, 105, 0.22)';
+            const hubBg1 = isDark ? '#23174d' : '#eef2ff';
+            const hubBg2 = isDark ? '#0b0c22' : '#ffffff';
+            const hubTextMain = isDark ? '#ffffff' : '#0f172a';
+            const hubTextSub = isDark ? 'rgba(226, 232, 240, 0.72)' : '#475569';
+
+            let defs = `
+                <filter id="neon-bloom-soft" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+                <filter id="neon-dot-glow" x="-120%" y="-120%" width="340%" height="340%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+                <radialGradient id="budget-hub-fill" cx="50%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="${hubBg1}" />
+                    <stop offset="100%" stop-color="${hubBg2}" />
+                </radialGradient>
+                <linearGradient id="budget-hub-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#c084fc" />
+                    <stop offset="50%" stop-color="#8b5cf6" />
+                    <stop offset="100%" stop-color="#6366f1" />
+                </linearGradient>
+                <linearGradient id="orbit-pink" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f472b6" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.1" />
+                </linearGradient>
+                <linearGradient id="orbit-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.08" />
+                </linearGradient>
+            `;
+
+            let wedges = '';
+
+            items.forEach((item, idx) => {
+                const expected = Number(item.expected) || 0;
+                const spent = Number(item.spent) || 0;
+                const ratio = expected > 0 ? Math.min(1, Math.max(0, spent / expected)) : (spent > 0 ? 1 : 0);
+                const isOverOrFull = expected > 0 && spent >= expected;
+                const isSteady = spent > 0 && !isOverOrFull && ratio >= 0.4;
+                const isLow = spent > 0 && !isOverOrFull && ratio < 0.4;
+
+                const centerDeg = -90 + idx * step;
+                const startDeg = centerDeg - step / 2 + gap / 2;
+                const endDeg = centerDeg + step / 2 - gap / 2;
+                const gradId = `bpetal-grad-${idx}`;
+                const subGradId = `bpetal-sub-${idx}`;
+
+                let outerFill1 = isDark ? '#273156' : '#e2e8f0';
+                let outerFill2 = isDark ? '#0e1326' : '#f1f5f9';
+                let outerStroke = isDark ? 'rgba(148, 163, 184, 0.28)' : 'rgba(100, 116, 139, 0.26)';
+                let outerGlow = '';
+                let labelColor = isDark ? '#f8fafc' : '#0f172a';
+                let subColor = isDark ? 'rgba(226, 232, 240, 0.72)' : '#475569';
+                let iconColor = isDark ? 'rgba(226, 232, 240, 0.88)' : '#334155';
+
+                if (isOverOrFull) {
+                    outerFill1 = '#fb7185';
+                    outerFill2 = '#ec4899';
+                    outerStroke = 'rgba(255, 228, 230, 0.55)';
+                    outerGlow = 'filter="url(#neon-bloom-soft)"';
+                    labelColor = '#ffffff';
+                    subColor = 'rgba(255, 241, 242, 0.9)';
+                    iconColor = '#ffffff';
+                } else if (isSteady) {
+                    outerFill1 = '#2dd4bf';
+                    outerFill2 = '#0e7490';
+                    outerStroke = 'rgba(165, 243, 252, 0.48)';
+                    outerGlow = 'filter="url(#neon-bloom-soft)"';
+                    labelColor = '#ffffff';
+                    subColor = 'rgba(236, 254, 255, 0.88)';
+                    iconColor = '#ffffff';
+                } else if (isLow) {
+                    outerFill1 = isDark ? '#1a365d' : '#dbeafe';
+                    outerFill2 = isDark ? '#0c162c' : '#eff6ff';
+                    outerStroke = isDark ? 'rgba(56, 189, 248, 0.32)' : 'rgba(14, 165, 233, 0.35)';
                 }
+
+                defs += `
+                    <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${outerFill1}" stop-opacity="${isDark || isOverOrFull || isSteady ? '0.96' : '0.95'}" />
+                        <stop offset="100%" stop-color="${outerFill2}" stop-opacity="${isDark || isOverOrFull || isSteady ? '0.92' : '0.95'}" />
+                    </linearGradient>
+                    <linearGradient id="${subGradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#38bdf8" />
+                        <stop offset="100%" stop-color="#0284c7" />
+                    </linearGradient>
+                `;
+
+                const tooltipText = `${escapeHTML(item.name)}: ${formatPlainAmount(spent)} / ${formatPlainAmount(expected)}`;
+                let outerShape = '';
+                let innerSubShape = '';
+
+                if (n === 1) {
+                    outerShape = `<circle cx="${cx}" cy="${cy}" r="${rMax}" fill="url(#${gradId})" stroke="${outerStroke}" stroke-width="1.4" ${outerGlow} />`;
+                } else {
+                    const outerD = buildRoundedWedgePath(cx, cy, rInner, rMax, startDeg, endDeg, 13);
+                    outerShape = `<path d="${outerD}" fill="url(#${gradId})" stroke="${outerStroke}" stroke-width="1.2" ${outerGlow} />`;
+                    if (isLow) {
+                        const rSubOut = rInner + Math.max(0.28, ratio) * (rMax - rInner);
+                        const subD = buildRoundedWedgePath(cx, cy, rInner, rSubOut, startDeg + 1, endDeg - 1, 10);
+                        const subValPos = polarPoint(cx, cy, (rInner + rSubOut) / 2, centerDeg);
+                        innerSubShape = `
+                            <path d="${subD}" fill="url(#${subGradId})" stroke="rgba(186,230,253,0.55)" stroke-width="1" />
+                            <text x="${subValPos.x.toFixed(1)}" y="${subValPos.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central"
+                                fill="#ffffff" font-size="11" font-weight="800">${formatCompactAmount(spent)}</text>
+                        `;
+                    }
+                }
+
+                const midR = isLow ? (rInner + rMax) * 0.61 : (rInner + rMax) * 0.51;
+                const centerPos = polarPoint(cx, cy, midR, centerDeg);
+                const shortName = item.name.length > 11 ? item.name.slice(0, 10) + '…' : item.name;
+                const budgetText = expected > 0 ? formatPlainAmount(expected) : '0';
+                const showBigSpent = isOverOrFull || isSteady;
+                const iconY = showBigSpent ? -20 : -14;
+                const nameY = showBigSpent ? -3 : 3;
+                const budgetY = showBigSpent ? 10 : 16;
+
+                wedges += `
+                    <g data-budget-petal-idx="${idx}" class="cursor-pointer transition-opacity duration-200"
+                        onmouseenter="highlightBudgetItem(${idx})" onmouseleave="highlightBudgetItem(null)"
+                        onclick="window.location.href='/budget-tracker/'">
+                        <title>${tooltipText}</title>
+                        ${outerShape}
+                        ${innerSubShape}
+                        <g transform="translate(${centerPos.x.toFixed(1)}, ${(centerPos.y + iconY).toFixed(1)}) scale(0.95)">
+                            ${getCategoryVectorIcon(item.name, iconColor)}
+                        </g>
+                        <text x="${centerPos.x.toFixed(1)}" y="${(centerPos.y + nameY).toFixed(1)}" text-anchor="middle" dominant-baseline="central"
+                            fill="${labelColor}" font-size="${n > 7 ? '10' : '11.5'}" font-weight="800">${escapeHTML(shortName)}</text>
+                        <text x="${centerPos.x.toFixed(1)}" y="${(centerPos.y + budgetY).toFixed(1)}" text-anchor="middle" dominant-baseline="central"
+                            fill="${subColor}" font-size="${n > 7 ? '9' : '10'}" font-weight="600">${budgetText}</text>
+                        ${showBigSpent ? `<text x="${centerPos.x.toFixed(1)}" y="${(centerPos.y + 26).toFixed(1)}" text-anchor="middle" dominant-baseline="central"
+                            fill="#ffffff" font-size="${n > 7 ? '12' : '15'}" font-weight="900">${formatCompactAmount(spent)}</text>` : ''}
+                    </g>
+                `;
+            });
+
+            const dot1 = polarPoint(cx, cy, 186, -42);
+            const dot2 = polarPoint(cx, cy, 186, 48);
+            const dot3 = polarPoint(cx, cy, 186, 152);
+            const dot4 = polarPoint(cx, cy, 186, 212);
+
+            chartWrap.innerHTML = `
+                <svg viewBox="0 0 420 420" class="w-full h-auto block overflow-visible" role="img" aria-label="Budget Tracking Radial Chart">
+                    <defs>${defs}</defs>
+                    <circle cx="${cx}" cy="${cy}" r="186" fill="none" stroke="${orbitStroke}" stroke-width="1.2" stroke-dasharray="2.5 5.5" />
+                    <path d="${orbitArcPath(cx, cy, 186, -42, -5)}" fill="none" stroke="url(#orbit-pink)" stroke-width="1.6" />
+                    <path d="${orbitArcPath(cx, cy, 186, 18, 48)}" fill="none" stroke="url(#orbit-cyan)" stroke-width="1.6" />
+                    <path d="${orbitArcPath(cx, cy, 186, 128, 152)}" fill="none" stroke="url(#orbit-pink)" stroke-width="1.4" />
+                    <path d="${orbitArcPath(cx, cy, 186, 182, 212)}" fill="none" stroke="url(#orbit-cyan)" stroke-width="1.4" />
+                    <circle cx="${dot1.x.toFixed(1)}" cy="${dot1.y.toFixed(1)}" r="3.2" fill="#f472b6" filter="url(#neon-dot-glow)" />
+                    <circle cx="${dot2.x.toFixed(1)}" cy="${dot2.y.toFixed(1)}" r="3" fill="#38bdf8" filter="url(#neon-dot-glow)" />
+                    <circle cx="${dot3.x.toFixed(1)}" cy="${dot3.y.toFixed(1)}" r="2.8" fill="#c084fc" filter="url(#neon-dot-glow)" />
+                    <circle cx="${dot4.x.toFixed(1)}" cy="${dot4.y.toFixed(1)}" r="3" fill="#22d3ee" filter="url(#neon-dot-glow)" />
+
+                    ${wedges}
+
+                    <circle cx="${cx}" cy="${cy}" r="${rHub + 2}" fill="none" stroke="url(#budget-hub-ring)" stroke-width="2.6" filter="url(#neon-bloom-soft)" />
+                    <circle cx="${cx}" cy="${cy}" r="${rHub}" fill="url(#budget-hub-fill)" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+                    <g transform="translate(${cx}, ${cy - 27})" fill="${hubTextSub}">
+                        <rect x="-5.5" y="-2" width="2.4" height="6" rx="1" />
+                        <rect x="-1.2" y="-6" width="2.4" height="10" rx="1" />
+                        <rect x="3.1" y="-4" width="2.4" height="8" rx="1" />
+                    </g>
+                    <text x="${cx}" y="${cy - 12}" text-anchor="middle" dominant-baseline="central" fill="${hubTextSub}" font-size="9.5" font-weight="600">Total</text>
+                    <text x="${cx}" y="${cy + 6}" text-anchor="middle" dominant-baseline="central" fill="${hubTextMain}" font-size="22" font-weight="900" style="font-variant-numeric: tabular-nums;">${formatCompactAmount(totalSpent)}</text>
+                    <text x="${cx}" y="${cy + 24}" text-anchor="middle" dominant-baseline="central" fill="${hubTextSub}" font-size="9" font-weight="600">Expenses</text>
+                </svg>
+            `;
+        }
+
+        window.addEventListener('accentchange', function () {
+            filterDashboardCategory(activeCategory);
+            renderDashboardBudgetChart();
+        });
+        window.addEventListener('themechange', function () {
+            filterDashboardCategory(activeCategory);
+            renderDashboardBudgetChart();
+        });
+
+        let cfEntryType = 'expense';
+        let cfToastTimer = null;
+
+        async function toggleDashboardTodo(btn) {
+            if (!btn || btn.disabled) return;
+            const taskId = btn.getAttribute('data-task-id');
+            if (!taskId) return;
+            const currentlyDone = btn.getAttribute('data-completed') === '1';
+            const nextDone = !currentlyDone;
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/todo/toggle/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                    body: JSON.stringify({ id: taskId, completed: nextDone })
+                });
+                const data = await res.json();
+                if (!res.ok || data.status !== 'success') {
+                    showCashflowToast(data.message || 'Unable to update task.', true);
+                    return;
+                }
+                const done = !!data.completed;
+                btn.setAttribute('data-completed', done ? '1' : '0');
+                btn.setAttribute('title', done ? 'Mark as incomplete' : 'Mark as done');
+                const titleEl = btn.querySelector('.js-todo-title');
+                const checkEl = btn.querySelector('.js-todo-check');
+                if (titleEl) {
+                    titleEl.className = `js-todo-title text-sm font-medium truncate ${done ? 'line-through text-gray-500' : 'text-gray-100'}`;
+                }
+                if (checkEl) {
+                    checkEl.className = `js-todo-check w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${done ? 'pos-accent-bg' : 'border border-slate-600 group-hover:border-[var(--pos-accent-border)]'}`;
+                    checkEl.innerHTML = done ? '<i class="fa-solid fa-check text-[9px]"></i>' : '';
+                }
+                const barEl = document.getElementById('dashboard-todo-progress-bar');
+                const countEl = document.getElementById('dashboard-todo-count');
+                const pctEl = document.getElementById('dashboard-todo-pct');
+                if (barEl) barEl.style.width = `${data.todo_progress}%`;
+                if (countEl) countEl.textContent = `Completed (${data.completed_todos}/${data.total_todos})`;
+                if (pctEl) pctEl.textContent = `${data.todo_progress}%`;
+            } catch (err) {
+                showCashflowToast('Network error while updating task.', true);
+            } finally {
+                btn.disabled = false;
             }
         }
-        window.toggleSidebar = toggleSidebar;
+
+        function setCfEntryType(type) {
+            cfEntryType = type === 'income' ? 'income' : 'expense';
+            const incBtn = document.getElementById('cf-entry-type-income');
+            const expBtn = document.getElementById('cf-entry-type-expense');
+            if (incBtn) {
+                incBtn.className = cfEntryType === 'income'
+                    ? 'flex-1 text-xs font-semibold cursor-pointer transition-colors bg-emerald-600 text-white'
+                    : 'flex-1 text-xs font-semibold cursor-pointer transition-colors text-gray-400 hover:text-white';
+            }
+            if (expBtn) {
+                expBtn.className = cfEntryType === 'expense'
+                    ? 'flex-1 text-xs font-semibold cursor-pointer transition-colors bg-rose-500 text-white'
+                    : 'flex-1 text-xs font-semibold cursor-pointer transition-colors text-gray-400 hover:text-white';
+            }
+        }
+
+        function updateCfEntryCurrencyLabel() {
+            const sel = document.getElementById('cf-entry-tracker-select');
+            const label = document.getElementById('cf-entry-amount-label');
+            if (!sel || !label) return;
+            const sym = getTrackerCurrencySymbol(sel.value).trim();
+            label.textContent = `Amount (${sym})`;
+        }
+
+        function openCashflowEntryModal() {
+            const errEl = document.getElementById('cf-entry-error');
+            if (errEl) errEl.classList.add('hidden');
+            const sel = document.getElementById('cf-entry-tracker-select');
+            const keys = Object.keys(trackers || {});
+            if (sel) {
+                sel.innerHTML = '';
+                keys.forEach(key => {
+                    const opt = document.createElement('option');
+                    opt.value = key;
+                    opt.textContent = trackers[key].name;
+                    sel.appendChild(opt);
+                });
+                const defaultTracker = (activeCategory && activeCategory !== 'all' && trackers[activeCategory])
+                    ? activeCategory
+                    : (trackers['personal'] ? 'personal' : (keys[0] || ''));
+                sel.value = defaultTracker;
+            }
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const dateInput = document.getElementById('cf-entry-date-input');
+            if (dateInput) dateInput.value = `${yyyy}-${mm}-${dd}`;
+            const descInput = document.getElementById('cf-entry-desc-input');
+            if (descInput) descInput.value = '';
+            const amtInput = document.getElementById('cf-entry-amount-input');
+            if (amtInput) amtInput.value = '';
+            const remInput = document.getElementById('cf-entry-remarks-input');
+            if (remInput) remInput.value = '';
+            setCfEntryType('expense');
+            updateCfEntryCurrencyLabel();
+            const modal = document.getElementById('cashflow-entry-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeCashflowEntryModal() {
+            const modal = document.getElementById('cashflow-entry-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function showCashflowToast(msg, isError) {
+            const toast = document.getElementById('cashflow-toast');
+            const textEl = document.getElementById('cashflow-toast-text');
+            if (!toast || !textEl) return;
+            textEl.textContent = msg;
+            toast.className = isError
+                ? 'fixed bottom-6 right-6 z-[60] px-4 py-3 rounded-2xl border border-red-500/30 bg-slate-900/95 backdrop-blur-md text-xs font-semibold text-red-400 shadow-2xl flex items-center gap-2'
+                : 'fixed bottom-6 right-6 z-[60] px-4 py-3 rounded-2xl border border-emerald-500/30 bg-slate-900/95 backdrop-blur-md text-xs font-semibold text-emerald-400 shadow-2xl flex items-center gap-2';
+            const icon = toast.querySelector('i');
+            if (icon) icon.className = isError ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
+            clearTimeout(cfToastTimer);
+            cfToastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        async function submitCashflowEntryForm(event) {
+            event.preventDefault();
+            const errEl = document.getElementById('cf-entry-error');
+            const submitBtn = document.getElementById('cf-entry-submit-btn');
+            if (errEl) errEl.classList.add('hidden');
+
+            const trackerId = document.getElementById('cf-entry-tracker-select').value;
+            const dateVal = document.getElementById('cf-entry-date-input').value;
+            const desc = document.getElementById('cf-entry-desc-input').value.trim();
+            const amount = parseFloat(document.getElementById('cf-entry-amount-input').value);
+            const remarks = document.getElementById('cf-entry-remarks-input').value.trim();
+
+            if (!trackerId) {
+                if (errEl) { errEl.textContent = 'Create a tracker first on the Expense Tracking page.'; errEl.classList.remove('hidden'); }
+                return;
+            }
+            if (!dateVal || !desc || isNaN(amount) || amount <= 0) {
+                if (errEl) { errEl.textContent = 'Please enter a valid date, description, and amount.'; errEl.classList.remove('hidden'); }
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                const res = await fetch('/api/entry/save/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                    body: JSON.stringify({
+                        id: null,
+                        tracker_id: trackerId,
+                        date: dateVal,
+                        type: cfEntryType,
+                        description: desc,
+                        amount: amount,
+                        remarks: remarks
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || data.status !== 'success') {
+                    if (errEl) { errEl.textContent = data.message || 'Failed to save entry.'; errEl.classList.remove('hidden'); }
+                    return;
+                }
+                if (trackers[trackerId]) {
+                    trackers[trackerId].entries = trackers[trackerId].entries || [];
+                    trackers[trackerId].entries.push({
+                        id: data.entry_id,
+                        date: dateVal,
+                        type: cfEntryType,
+                        description: desc,
+                        amount: amount,
+                        remarks: remarks
+                    });
+                }
+                closeCashflowEntryModal();
+                filterDashboardCategory(activeCategory);
+                showCashflowToast(`Saved "${desc}" (${cfEntryType === 'income' ? 'Income' : 'Expense'})!`, false);
+            } catch (err) {
+                if (errEl) { errEl.textContent = 'Network error while saving entry.'; errEl.classList.remove('hidden'); }
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
     </script>
+
+    <!-- QUICK ADD EXPENSE / INCOME MODAL -->
+    <div id="cashflow-entry-modal"
+        class="hidden fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="modal w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl p-6 sm:p-7 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-white">Add Cashflow Entry</h3>
+                    <p class="text-[11px] text-gray-400 mt-0.5">Quickly record an expense or income without leaving the dashboard.</p>
+                </div>
+                <button type="button" onclick="closeCashflowEntryModal()"
+                    class="text-gray-400 hover:text-white p-1 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="cf-entry-error"
+                class="hidden px-3.5 py-2.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-xs">
+            </div>
+
+            <form id="cashflow-entry-form" onsubmit="submitCashflowEntryForm(event)" class="space-y-4">
+                <div>
+                    <label for="cf-entry-tracker-select"
+                        class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1.5">
+                        Tracker
+                    </label>
+                    <select id="cf-entry-tracker-select" required onchange="updateCfEntryCurrencyLabel()"
+                        class="w-full rounded-2xl py-3 px-4 text-sm outline-none cursor-pointer"></select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="cf-entry-date-input"
+                            class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1.5">
+                            Date
+                        </label>
+                        <input type="date" id="cf-entry-date-input" required
+                            class="w-full rounded-2xl py-3 px-4 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1.5">
+                            Type
+                        </label>
+                        <div class="flex h-[46px] rounded-2xl overflow-hidden border border-slate-700">
+                            <button type="button" id="cf-entry-type-income" onclick="setCfEntryType('income')"
+                                class="flex-1 text-xs font-semibold cursor-pointer transition-colors">INCOME</button>
+                            <button type="button" id="cf-entry-type-expense" onclick="setCfEntryType('expense')"
+                                class="flex-1 text-xs font-semibold cursor-pointer transition-colors">EXPENSE</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="cf-entry-desc-input"
+                        class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1.5">
+                        Description
+                    </label>
+                    <input type="text" id="cf-entry-desc-input" required placeholder="e.g., Groceries, Salary, Cab"
+                        class="w-full rounded-2xl py-3 px-4 text-sm outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="cf-entry-amount-label" for="cf-entry-amount-input"
+                            class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1.5">
+                            Amount (₹)
+                        </label>
+                        <input type="number" id="cf-entry-amount-input" required min="0.01" step="0.01" placeholder="0.00"
+                            class="w-full rounded-2xl py-3 px-4 text-sm outline-none tabular-nums">
+                    </div>
+                    <div>
+                        <label for="cf-entry-remarks-input"
+                            class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1.5">
+                            Remarks
+                        </label>
+                        <input type="text" id="cf-entry-remarks-input" placeholder="Optional"
+                            class="w-full rounded-2xl py-3 px-4 text-sm outline-none">
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeCashflowEntryModal()"
+                        class="flex-1 py-2.5 rounded-2xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-gray-200 cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" id="cf-entry-submit-btn"
+                        class="flex-1 py-2.5 rounded-2xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">
+                        Save Entry
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="cashflow-toast"
+        class="hidden fixed bottom-6 right-6 z-[60] px-4 py-3 rounded-2xl border border-emerald-500/30 bg-slate-900/95 backdrop-blur-md text-xs font-semibold text-emerald-400 shadow-2xl flex items-center gap-2">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="cashflow-toast-text"></span>
+    </div>
+    {% include "partials/profile_modals.html" %}
 </body>
 
 </html>

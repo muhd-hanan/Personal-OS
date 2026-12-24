@@ -6,8 +6,13 @@ class SimplePasswordAuthMiddleware:
 
     def __call__(self, request):
         path = request.path
-        # Allow access to login, admin panel, and static assets
-        if path.startswith('/admin/') or path == '/login/' or path.startswith('/static/'):
+        # Allow access to login, admin panel, static assets, and uploaded background media
+        if (
+            path.startswith('/admin/')
+            or path == '/login/'
+            or path.startswith('/static/')
+            or path.startswith('/media/backgrounds/')
+        ):
             return self.get_response(request)
 
         # Check for authentication flag in session

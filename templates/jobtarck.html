@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Tracker - Personal-OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    {% include "partials/base_styles.html" %}
+    <style>
+        /* Modal glass */
+        .job-modal-card {
+            backdrop-filter: blur(26px) saturate(200%);
+            -webkit-backdrop-filter: blur(26px) saturate(200%);
+        }
+
+        body:not(.light-mode) .job-modal-card {
+            background: rgba(15, 22, 38, 0.88) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.65);
+        }
+
+        body.light-mode .job-modal-card {
+            background: rgba(255, 255, 255, 0.94) !important;
+            border: 1px solid rgba(15, 23, 42, 0.1) !important;
+            box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.16);
+        }
+
+        /* Selected row highlight */
+        body:not(.light-mode) tr.job-row-selected {
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        body.light-mode tr.job-row-selected {
+            background: rgba(16, 185, 129, 0.09);
+        }
+
+        /* Table row hover */
+        body:not(.light-mode) .job-table-row:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        body.light-mode .job-table-row:hover {
+            background: rgba(15, 23, 42, 0.03);
+        }
+
+        /* Status select badges */
+        .status-select {
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .status-not-applied {
+            background: rgba(100, 116, 139, 0.16) !important;
+            border-color: rgba(100, 116, 139, 0.35) !important;
+            color: #94a3b8 !important;
+        }
+        body.light-mode .status-not-applied {
+            color: #475569 !important;
+        }
+        .status-applied {
+            background: rgba(59, 130, 246, 0.16) !important;
+            border-color: rgba(59, 130, 246, 0.4) !important;
+            color: #60a5fa !important;
+        }
+        body.light-mode .status-applied {
+            color: #1d4ed8 !important;
+        }
+        .status-called {
+            background: rgba(245, 158, 11, 0.16) !important;
+            border-color: rgba(245, 158, 11, 0.4) !important;
+            color: #fbbf24 !important;
+        }
+        body.light-mode .status-called {
+            color: #b45309 !important;
+        }
+        .status-interview {
+            background: rgba(168, 85, 247, 0.18) !important;
+            border-color: rgba(168, 85, 247, 0.45) !important;
+            color: #c084fc !important;
+        }
+        body.light-mode .status-interview {
+            color: #7e22ce !important;
+        }
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.16) !important;
+            border-color: rgba(239, 68, 68, 0.4) !important;
+            color: #f87171 !important;
+        }
+        body.light-mode .status-rejected {
+            color: #b91c1c !important;
+        }
+    </style>
+</head>
+
+<body class="tail-container bg-slate-950 text-gray-100 min-h-screen relative overflow-hidden">
+    <div class="glass-bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="flex h-[100dvh] overflow-hidden relative z-10">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()"
+            class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-30 md:hidden transition-all duration-300"></div>
+
+        <!-- SIDEBAR -->
+        <div id="sidebar"
+            class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 ease-in-out">
+            <div class="flex flex-col flex-1 overflow-y-auto">
+                <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-x-3">
+                        <div
+                            class="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/35">
+                            <i class="fa-solid fa-briefcase text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="logo-font text-2xl font-semibold tracking-tighter text-white">Job Tracker</h1>
+                            <p class="text-[10px] text-gray-400 tracking-widest uppercase">Personal-OS</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar()"
+                        class="md:hidden text-gray-400 hover:text-white p-1 cursor-pointer">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <div class="p-6 flex-1 space-y-6">
+                    <div class="space-y-1.5">
+                        <a href="/"
+                            class="flex items-center gap-x-3.5 px-4 py-3 rounded-2xl cursor-pointer text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium text-sm">
+                            <i class="fa-solid fa-gauge text-base"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </div>
+
+                    <!-- Quick Location Overview -->
+                    <div class="pt-4 border-t border-slate-800/60 space-y-2">
+                        <div class="flex items-center justify-between px-2">
+                            <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-widest">Locations</h2>
+                            <button type="button" onclick="openLocationModal()" title="Manage / Add Location"
+                                class="text-xs text-blue-400 hover:text-blue-300 font-semibold cursor-pointer flex items-center gap-1">
+                                <i class="fa-solid fa-plus text-[10px]"></i> Add
+                            </button>
+                        </div>
+                        <div id="sidebar-locations-list" class="space-y-1 max-h-72 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- HEADER -->
+            <header
+                class="relative z-[25] bg-slate-900 border-b border-slate-800 px-4 md:px-8 py-4 md:py-5 flex items-center justify-between gap-x-4 shrink-0">
+                <div class="flex items-center gap-x-3 shrink-0">
+                    <button onclick="toggleSidebar()"
+                        class="md:hidden text-gray-400 hover:text-white p-2 cursor-pointer focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-x-2.5">
+                            <h2 class="text-lg md:text-2xl font-bold text-white tracking-tight logo-font">Job Tracker</h2>
+                            <span
+                                class="hidden sm:inline-block px-2.5 py-0.5 text-[10px] font-bold bg-emerald-500/10 text-emerald-400 rounded-full border border-emerald-500/20 uppercase tracking-wider">
+                                Hiring Console
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center Search Bar (Desktop) -->
+                <div class="flex-1 max-w-md hidden md:block">
+                    <div class="relative">
+                        <input id="search-input" oninput="renderActiveSection()" type="text"
+                            placeholder="Search job title, company, salary, location..."
+                            class="w-full bg-slate-800 border border-slate-700 focus:border-blue-500 rounded-3xl py-2.5 px-5 pl-11 text-sm outline-none transition-all">
+                        <div class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Controls -->
+                <div class="flex items-center gap-x-2.5 sm:gap-x-3 shrink-0">
+                    <button type="button" onclick="openJobModal()"
+                        class="flex items-center gap-x-2 bg-blue-600 hover:bg-blue-700 transition-colors text-white px-3.5 sm:px-5 py-2.5 rounded-2xl font-semibold text-xs sm:text-sm shadow-lg shadow-blue-500/25 cursor-pointer">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Add Job</span>
+                    </button>
+                    {% include "partials/profile_menu.html" %}
+                </div>
+            </header>
+
+            <!-- SCROLLABLE MAIN CONTENT -->
+            <div class="flex-1 overflow-y-auto bg-slate-950 p-4 md:p-8 space-y-6">
+                <div class="max-w-7xl mx-auto space-y-6">
+
+                    <!-- Mobile Search Bar -->
+                    <div class="md:hidden relative">
+                        <input id="search-input-mobile" oninput="syncMobileSearch()" type="text"
+                            placeholder="Search job title, company, location..."
+                            class="w-full bg-slate-800 border border-slate-700 rounded-2xl py-2.5 px-4 pl-10 text-xs outline-none">
+                        <i class="fa-solid fa-magnifying-glass text-xs text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    </div>
+
+                    <!-- Top Tabs + Summary Strip -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 w-full sm:w-fit">
+                            <button type="button" id="top-tab-all" onclick="switchSection('all')"
+                                class="flex-1 sm:flex-none flex items-center justify-center gap-x-2 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white cursor-pointer transition-all">
+                                <i class="fa-solid fa-briefcase"></i>
+                                <span>All Jobs</span>
+                                <span id="top-all-count" class="px-1.5 py-0.5 rounded-full bg-black/20 text-[10px]">0</span>
+                            </button>
+                            <button type="button" id="top-tab-selected" onclick="switchSection('selected')"
+                                class="flex-1 sm:flex-none flex items-center justify-center gap-x-2 px-4 py-2 rounded-xl text-xs font-semibold text-gray-400 hover:text-white cursor-pointer transition-all">
+                                <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                <span>Selected Jobs</span>
+                                <span id="top-selected-count" class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px]">0</span>
+                            </button>
+                        </div>
+
+                        <!-- Filter Controls -->
+                        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full sm:w-auto">
+                            <!-- Location Filter -->
+                            <div class="flex items-center gap-2 w-full sm:w-auto">
+                                <select id="location-filter" onchange="onLocationFilterChange(this.value)"
+                                    class="job-select flex-1 sm:flex-none min-w-0 rounded-2xl px-3.5 py-2 text-xs font-medium outline-none cursor-pointer">
+                                    <option value="all">All Locations</option>
+                                </select>
+                                <button type="button" onclick="openLocationModal()" title="Add New Location"
+                                    class="px-3 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-gray-200 cursor-pointer flex items-center gap-1.5 transition-all shrink-0">
+                                    <i class="fa-solid fa-location-dot text-blue-400"></i>
+                                    <span>Add Location</span>
+                                </button>
+                            </div>
+
+                            <!-- Status Filter (Visible in Selected Jobs) -->
+                            <select id="status-filter" onchange="renderSelectedJobs()"
+                                class="hidden job-select w-full sm:w-auto rounded-2xl px-3.5 py-2 text-xs font-medium outline-none cursor-pointer">
+                                <option value="all">All Statuses</option>
+                                <option value="Not Applied">Not Applied</option>
+                                <option value="Applied">Applied</option>
+                                <option value="Called">Called</option>
+                                <option value="Interview">Interview</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 1: ALL JOBS TABLE -->
+                    <section id="section-all-jobs" class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
+                        <div class="px-4 sm:px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-4 flex-wrap">
+                            <div>
+                                <h3 class="text-sm font-bold text-white uppercase tracking-wider">All Job Opportunities</h3>
+                                <p class="text-xs text-gray-400 mt-0.5">Click the check icon to select jobs for your application pipeline.</p>
+                            </div>
+                            <span id="all-showing-label" class="text-xs text-gray-400 font-medium">0 jobs</span>
+                        </div>
+
+                        <!-- Mobile Card List -->
+                        <div id="all-jobs-mobile" class="md:hidden divide-y divide-slate-800/60"></div>
+
+                        <!-- Desktop / Tablet Table -->
+                        <div class="hidden md:block overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                                        <th class="py-3.5 px-5">Job Title</th>
+                                        <th class="py-3.5 px-5">Company</th>
+                                        <th class="py-3.5 px-5">Experience</th>
+                                        <th class="py-3.5 px-5">Salary</th>
+                                        <th class="py-3.5 px-5">Location</th>
+                                        <th class="py-3.5 px-5 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="all-jobs-tbody" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- SECTION 2: SELECTED JOBS TABLE -->
+                    <section id="section-selected-jobs" class="hidden bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
+                        <div class="px-4 sm:px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-4 flex-wrap">
+                            <div>
+                                <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                    <span>Selected Jobs</span>
+                                </h3>
+                                <p class="text-xs text-gray-400 mt-0.5">Track application progress and update hiring status for shortlisted jobs.</p>
+                            </div>
+                            <span id="selected-showing-label" class="text-xs text-gray-400 font-medium">0 selected</span>
+                        </div>
+
+                        <!-- Mobile Card List -->
+                        <div id="selected-jobs-mobile" class="md:hidden divide-y divide-slate-800/60"></div>
+
+                        <!-- Desktop / Tablet Table -->
+                        <div class="hidden md:block overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                                        <th class="py-3.5 px-5">Job Title</th>
+                                        <th class="py-3.5 px-5">Company</th>
+                                        <th class="py-3.5 px-5">Experience</th>
+                                        <th class="py-3.5 px-5">Salary</th>
+                                        <th class="py-3.5 px-5">Location</th>
+                                        <th class="py-3.5 px-5">Application Status</th>
+                                        <th class="py-3.5 px-5 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="selected-jobs-tbody" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT JOB MODAL -->
+    <div id="job-modal"
+        class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="job-modal-card w-full max-w-lg rounded-3xl p-6 md:p-8 max-h-[90vh] overflow-y-auto space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="job-modal-title" class="text-lg font-bold text-white flex items-center gap-x-2.5">
+                    <i class="fa-solid fa-briefcase text-blue-400"></i>
+                    <span>Add New Job</span>
+                </h3>
+                <button type="button" onclick="closeJobModal()" class="text-gray-400 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="job-form-error"
+                class="hidden px-4 py-2.5 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-400 text-xs font-medium"></div>
+
+            <form id="job-form" onsubmit="handleSaveJob(event)" class="space-y-4">
+                <input type="hidden" id="edit-job-id" value="">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="job-title" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                            Job Title *
+                        </label>
+                        <input type="text" id="job-title" required placeholder="e.g. Backend Developer"
+                            class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
+                    </div>
+
+                    <div>
+                        <label for="job-company" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                            Company Name *
+                        </label>
+                        <input type="text" id="job-company" required placeholder="e.g. Acme Tech"
+                            class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="job-experience" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                            Experience Required *
+                        </label>
+                        <input type="text" id="job-experience" required placeholder="e.g. 2-4 Years"
+                            class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
+                    </div>
+
+                    <div>
+                        <label for="job-salary" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                            Salary *
+                        </label>
+                        <input type="text" id="job-salary" required placeholder="e.g. ₹12 LPA / 15,000 AED"
+                            class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="job-location-select" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                            Location / Area *
+                        </label>
+                        <button type="button" onclick="toggleInlineLocationInput()"
+                            class="text-[11px] font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">
+                            + Add New Location
+                        </button>
+                    </div>
+                    <select id="job-location-select" required
+                        class="job-select w-full rounded-2xl px-4 py-2.5 text-sm outline-none cursor-pointer"></select>
+
+                    <!-- Quick inline add location inside job modal -->
+                    <div id="inline-location-box" class="hidden mt-2.5 flex items-center gap-2">
+                        <input type="text" id="inline-location-input" placeholder="New location name (e.g. Dubai, Remote)..."
+                            class="job-input flex-1 rounded-xl px-3.5 py-2 text-xs outline-none">
+                        <button type="button" onclick="addInlineLocation()"
+                            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+                            Add
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="job-link" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                        Job Application Link (Optional)
+                    </label>
+                    <input type="url" id="job-link" placeholder="https://company.com/careers/role"
+                        class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
+                </div>
+
+                <div>
+                    <label for="job-description" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                        Job Description (Optional)
+                    </label>
+                    <textarea id="job-description" rows="3" placeholder="Key skills, notes, or requirements..."
+                        class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none resize-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="closeJobModal()"
+                        class="px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-gray-300 cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" id="save-job-submit-btn"
+                        class="px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white shadow-lg shadow-blue-500/25 cursor-pointer">
+                        Save Job
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD / MANAGE LOCATION MODAL -->
+    <div id="location-modal"
+        class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="job-modal-card w-full max-w-md rounded-3xl p-6 space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-location-dot text-blue-400"></i>
+                    <span>Manage Locations / Areas</span>
+                </h3>
+                <button type="button" onclick="closeLocationModal()" class="text-gray-400 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="location-form-error"
+                class="hidden px-3.5 py-2 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-xs font-medium shrink-0"></div>
+
+            <form onsubmit="handleAddLocation(event)" class="flex gap-2 shrink-0">
+                <input type="text" id="new-location-name" required placeholder="New location (e.g. Kochi, Remote)..."
+                    class="job-input flex-1 rounded-2xl px-4 py-2.5 text-sm outline-none">
+                <button type="submit"
+                    class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white cursor-pointer shrink-0">
+                    Add
+                </button>
+            </form>
+
+            <div class="space-y-2 overflow-y-auto pr-1 flex-1">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 px-1">Saved Locations</p>
+                <div id="modal-locations-list" class="space-y-1.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JOB DETAILS MODAL -->
+    <div id="job-detail-modal"
+        class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="job-modal-card w-full max-w-lg rounded-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+                <div class="min-w-0">
+                    <h3 id="detail-job-title" class="text-lg font-bold text-white"></h3>
+                    <p id="detail-job-company" class="text-xs text-blue-400 font-medium mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeDetailModal()" class="text-gray-400 hover:text-white cursor-pointer shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span id="detail-job-selected-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold"></span>
+                <span id="detail-job-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border"></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-3 rounded-2xl bg-slate-950/40 border border-slate-800">
+                    <p class="text-[10px] text-gray-400 uppercase">Experience</p>
+                    <p id="detail-job-exp" class="font-semibold text-white mt-0.5"></p>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950/40 border border-slate-800">
+                    <p class="text-[10px] text-gray-400 uppercase">Salary</p>
+                    <p id="detail-job-salary" class="font-semibold text-emerald-400 mt-0.5"></p>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950/40 border border-slate-800">
+                    <p class="text-[10px] text-gray-400 uppercase">Location</p>
+                    <p id="detail-job-loc" class="font-semibold text-white mt-0.5"></p>
+                </div>
+            </div>
+
+            <div class="space-y-1.5 p-3.5 rounded-2xl bg-slate-950/30 border border-slate-800">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Job Description</p>
+                <p id="detail-job-desc" class="text-xs text-gray-300 leading-relaxed whitespace-pre-line"></p>
+            </div>
+
+            <div class="space-y-1.5 p-3.5 rounded-2xl bg-slate-950/30 border border-slate-800">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Job Application Link</p>
+                <p id="detail-job-link-text" class="text-xs text-gray-400 break-all"></p>
+            </div>
+
+            <div id="detail-job-link-wrap" class="hidden pt-1">
+                <a id="detail-job-link" href="#" target="_blank" rel="noopener noreferrer"
+                    class="w-full py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>Open Job Post Link</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE LOCATION CONFIRMATION MODAL -->
+    <div id="delete-location-modal"
+        class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="job-modal-card w-full max-w-xs rounded-3xl p-6 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500 text-2xl">
+                <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-white">Delete Location?</h3>
+                <p id="delete-location-subtitle" class="text-xs text-gray-400 mt-1"></p>
+            </div>
+            <div id="delete-location-error"
+                class="hidden px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-xs font-medium text-left"></div>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeDeleteLocationModal()"
+                    class="flex-1 py-2.5 rounded-2xl bg-slate-800 text-xs font-semibold text-gray-300 cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmDeleteLocation()"
+                    class="flex-1 py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 text-xs font-semibold text-white cursor-pointer">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE JOB CONFIRMATION MODAL -->
+    <div id="delete-job-modal"
+        class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="job-modal-card w-full max-w-xs rounded-3xl p-6 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500 text-2xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-white">Delete Job?</h3>
+                <p id="delete-job-subtitle" class="text-xs text-gray-400 mt-1">This will remove the job permanently from both All Jobs and Selected Jobs.</p>
+            </div>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeDeleteModal()"
+                    class="flex-1 py-2.5 rounded-2xl bg-slate-800 text-xs font-semibold text-gray-300 cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmDeleteJob()"
+                    class="flex-1 py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 text-xs font-semibold text-white cursor-pointer">
+                    Yes, Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script id="locations-data" type="application/json">{{ locations_json|safe }}</script>
+    <script id="jobs-data" type="application/json">{{ jobs_json|safe }}</script>
+    <script>const CSRF_TOKEN = '{{ csrf_token }}';</script>
+
+    <script>
+        let locations = [];
+        let jobs = [];
+        let activeSection = 'all';
+        let activeLocationFilter = 'all';
+        let jobToDeleteId = null;
+        let locationToDeleteId = null;
+
+        function getStatusClass(status) {
+            switch (status) {
+                case 'Applied': return 'status-applied';
+                case 'Called': return 'status-called';
+                case 'Interview': return 'status-interview';
+                case 'Rejected': return 'status-rejected';
+                default: return 'status-not-applied';
+            }
+        }
+
+        function loadInitialData() {
+            try {
+                locations = JSON.parse(document.getElementById('locations-data').textContent) || [];
+            } catch (e) { locations = []; }
+            try {
+                jobs = JSON.parse(document.getElementById('jobs-data').textContent) || [];
+            } catch (e) { jobs = []; }
+        }
+
+        function populateLocationSelects() {
+            const filterSelect = document.getElementById('location-filter');
+            const modalSelect = document.getElementById('job-location-select');
+            const sidebarList = document.getElementById('sidebar-locations-list');
+
+            if (filterSelect) {
+                const prev = activeLocationFilter;
+                filterSelect.innerHTML = '<option value="all">All Locations</option>' +
+                    locations.map(l => `<option value="${escapeHTML(l.name)}">${escapeHTML(l.name)}</option>`).join('');
+                filterSelect.value = locations.some(l => l.name === prev) ? prev : 'all';
+                activeLocationFilter = filterSelect.value;
+            }
+
+            if (modalSelect) {
+                const prevModal = modalSelect.value;
+                modalSelect.innerHTML = locations.map(l => `<option value="${l.id}">${escapeHTML(l.name)}</option>`).join('');
+                if (prevModal && locations.some(l => String(l.id) === String(prevModal))) {
+                    modalSelect.value = prevModal;
+                }
+            }
+
+            if (sidebarList) {
+                const allActive = activeLocationFilter === 'all';
+                let html = `
+                    <button type="button" onclick="onLocationFilterChange('all')"
+                        class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs cursor-pointer transition-all ${allActive ? 'bg-blue-600/20 text-blue-400 font-semibold' : 'text-gray-400 hover:bg-slate-800/40 hover:text-white'}">
+                        <span>All Locations</span>
+                        <span class="text-[10px]">${jobs.length}</span>
+                    </button>
+                `;
+                html += locations.map(l => {
+                    const count = jobs.filter(j => j.location === l.name).length;
+                    const isActive = activeLocationFilter === l.name;
+                    return `
+                        <div class="flex items-center gap-1 rounded-xl transition-all ${isActive ? 'bg-blue-600/20 text-blue-400 font-semibold' : 'text-gray-400 hover:bg-slate-800/40 hover:text-white'}">
+                            <button type="button" onclick="onLocationFilterChange('${escapeHTML(l.name)}')"
+                                class="flex-1 flex items-center justify-between px-3 py-2 text-xs cursor-pointer min-w-0 text-left">
+                                <span class="truncate">${escapeHTML(l.name)}</span>
+                                <span class="text-[10px] ml-2 shrink-0">${count}</span>
+                            </button>
+                            <button type="button" onclick="event.stopPropagation(); openDeleteLocationModal(${l.id}, '${escapeHTML(l.name)}')"
+                                title="Delete location"
+                                class="p-1.5 mr-1 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 cursor-pointer shrink-0 transition-colors">
+                                <i class="fa-solid fa-trash-can text-[11px]"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+                sidebarList.innerHTML = html;
+            }
+
+            const modalLocationsList = document.getElementById('modal-locations-list');
+            if (modalLocationsList) {
+                modalLocationsList.innerHTML = locations.map(l => {
+                    const count = jobs.filter(j => j.location === l.name).length;
+                    return `
+                        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-slate-950/35 border border-slate-800 text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <i class="fa-solid fa-location-dot text-blue-400 text-[11px] shrink-0"></i>
+                                <span class="font-medium text-gray-200 truncate">${escapeHTML(l.name)}</span>
+                                <span class="text-[10px] text-gray-500">(${count} job${count === 1 ? '' : 's'})</span>
+                            </div>
+                            <button type="button" onclick="openDeleteLocationModal(${l.id}, '${escapeHTML(l.name)}')"
+                                title="Delete location"
+                                class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer transition-colors">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function onLocationFilterChange(locName) {
+            activeLocationFilter = locName || 'all';
+            const filterSelect = document.getElementById('location-filter');
+            if (filterSelect) filterSelect.value = activeLocationFilter;
+            populateLocationSelects();
+            renderActiveSection();
+        }
+
+        function updateCounts() {
+            const totalCount = jobs.length;
+            const selectedCount = jobs.filter(j => j.is_selected).length;
+            const topAllCount = document.getElementById('top-all-count');
+            const topSelCount = document.getElementById('top-selected-count');
+            if (topAllCount) topAllCount.textContent = totalCount;
+            if (topSelCount) topSelCount.textContent = selectedCount;
+        }
+
+        function switchSection(section) {
+            activeSection = section;
+            const allSec = document.getElementById('section-all-jobs');
+            const selSec = document.getElementById('section-selected-jobs');
+            const statusFilter = document.getElementById('status-filter');
+
+            const topAll = document.getElementById('top-tab-all');
+            const topSel = document.getElementById('top-tab-selected');
+
+            if (section === 'selected') {
+                allSec.classList.add('hidden');
+                selSec.classList.remove('hidden');
+                statusFilter.classList.remove('hidden');
+
+                topSel.className = 'flex-1 sm:flex-none flex items-center justify-center gap-x-2 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white cursor-pointer transition-all';
+                topAll.className = 'flex-1 sm:flex-none flex items-center justify-center gap-x-2 px-4 py-2 rounded-xl text-xs font-semibold text-gray-400 hover:text-white cursor-pointer transition-all';
+            } else {
+                selSec.classList.add('hidden');
+                allSec.classList.remove('hidden');
+                statusFilter.classList.add('hidden');
+
+                topAll.className = 'flex-1 sm:flex-none flex items-center justify-center gap-x-2 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white cursor-pointer transition-all';
+                topSel.className = 'flex-1 sm:flex-none flex items-center justify-center gap-x-2 px-4 py-2 rounded-xl text-xs font-semibold text-gray-400 hover:text-white cursor-pointer transition-all';
+            }
+
+            renderActiveSection();
+        }
+
+        function syncMobileSearch() {
+            const mobile = document.getElementById('search-input-mobile');
+            const desktop = document.getElementById('search-input');
+            if (mobile && desktop) desktop.value = mobile.value;
+            renderActiveSection();
+        }
+
+        function getSearchQuery() {
+            return (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+        }
+
+        function matchesCommonFilters(job) {
+            if (activeLocationFilter !== 'all' && job.location !== activeLocationFilter) return false;
+            const q = getSearchQuery();
+            if (!q) return true;
+            return (
+                (job.title || '').toLowerCase().includes(q) ||
+                (job.company || '').toLowerCase().includes(q) ||
+                (job.experience || '').toLowerCase().includes(q) ||
+                (job.salary || '').toLowerCase().includes(q) ||
+                (job.location || '').toLowerCase().includes(q) ||
+                (job.description || '').toLowerCase().includes(q)
+            );
+        }
+
+        function renderActiveSection() {
+            updateCounts();
+            if (activeSection === 'selected') {
+                renderSelectedJobs();
+            } else {
+                renderAllJobs();
+            }
+        }
+
+        function renderLinkActionButton(job) {
+            if (job.application_link) {
+                return `
+                    <a href="${escapeHTML(job.application_link)}" target="_blank" rel="noopener noreferrer" title="Open Job Post Link"
+                        class="w-8 h-8 rounded-xl border border-blue-500/25 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 flex items-center justify-center transition-all">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                `;
+            }
+            return `
+                <button type="button" disabled title="No job post link added"
+                    class="w-8 h-8 rounded-xl border border-slate-800 bg-slate-800/40 text-gray-600 flex items-center justify-center opacity-40 cursor-not-allowed">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                </button>
+            `;
+        }
+
+        function renderJobTitleCell(job) {
+            const selectedDot = job.is_selected
+                ? `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Selected"></span>`
+                : '';
+            return `
+                <div class="flex items-center gap-2 min-w-[160px]">
+                    ${selectedDot}
+                    <button type="button" onclick="openDetailModal('${escapeHTML(job.id)}')"
+                        class="font-semibold text-white hover:text-blue-400 text-left transition-colors cursor-pointer">
+                        ${escapeHTML(job.title)}
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderAllJobs() {
+            const tbody = document.getElementById('all-jobs-tbody');
+            const mobileContainer = document.getElementById('all-jobs-mobile');
+            const label = document.getElementById('all-showing-label');
+            const filtered = jobs.filter(matchesCommonFilters);
+            if (label) label.textContent = `${filtered.length} job${filtered.length === 1 ? '' : 's'}`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-14 px-6 text-center text-xs text-gray-400">
+                            <i class="fa-solid fa-briefcase text-3xl mb-3 block opacity-30"></i>
+                            No jobs found. Click <strong>Add Job</strong> to add your first opportunity.
+                        </td>
+                    </tr>
+                `;
+                if (mobileContainer) {
+                    mobileContainer.innerHTML = `
+                        <div class="py-12 px-5 text-center text-xs text-gray-400">
+                            <i class="fa-solid fa-briefcase text-3xl mb-3 block opacity-30"></i>
+                            No jobs found. Tap <strong>Add Job</strong> to add your first opportunity.
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(job => {
+                const selectedBtnClass = job.is_selected
+                    ? 'bg-emerald-500 text-white border-emerald-400 shadow-md shadow-emerald-500/25'
+                    : 'bg-slate-800 text-gray-400 border-slate-700 hover:text-emerald-400 hover:border-emerald-500/40';
+                const rowClass = job.is_selected ? 'job-row-selected job-table-row' : 'job-table-row';
+
+                return `
+                    <tr class="${rowClass} transition-colors">
+                        <td class="py-3.5 px-5">${renderJobTitleCell(job)}</td>
+                        <td class="py-3.5 px-5 text-gray-200 font-medium">${escapeHTML(job.company)}</td>
+                        <td class="py-3.5 px-5 text-gray-300 text-xs">${escapeHTML(job.experience)}</td>
+                        <td class="py-3.5 px-5 text-emerald-400 font-semibold text-xs">${escapeHTML(job.salary)}</td>
+                        <td class="py-3.5 px-5">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                ${escapeHTML(job.location)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-5">
+                            <div class="flex items-center justify-end gap-2">
+                                <button type="button" onclick="toggleJobSelection('${escapeHTML(job.id)}')"
+                                    title="${job.is_selected ? 'Selected (click to unselect)' : 'Choose / Select job'}"
+                                    class="w-8 h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${selectedBtnClass}">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </button>
+                                <button type="button" onclick="openDetailModal('${escapeHTML(job.id)}')" title="View Job Details"
+                                    class="w-8 h-8 rounded-xl border border-slate-700 bg-slate-800 hover:border-cyan-500/40 text-gray-300 hover:text-cyan-400 flex items-center justify-center transition-all cursor-pointer">
+                                    <i class="fa-solid fa-eye text-xs"></i>
+                                </button>
+                                ${renderLinkActionButton(job)}
+                                <button type="button" onclick="openJobModal('${escapeHTML(job.id)}')" title="Edit Job"
+                                    class="w-8 h-8 rounded-xl border border-slate-700 bg-slate-800 hover:border-blue-500/40 text-gray-300 hover:text-blue-400 flex items-center justify-center transition-all cursor-pointer">
+                                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                </button>
+                                <button type="button" onclick="openDeleteModal('${escapeHTML(job.id)}')" title="Delete Job"
+                                    class="w-8 h-8 rounded-xl border border-red-500/20 bg-red-500/10 hover:bg-red-500/20 text-red-400 flex items-center justify-center transition-all cursor-pointer">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (mobileContainer) {
+                mobileContainer.innerHTML = filtered.map(job => {
+                    const selectedBtnClass = job.is_selected
+                        ? 'bg-emerald-500 text-white border-emerald-400'
+                        : 'bg-slate-800 text-gray-400 border-slate-700';
+                    const cardBg = job.is_selected ? 'bg-emerald-500/5' : '';
+                    return `
+                        <div class="p-4 space-y-3 ${cardBg}">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    ${renderJobTitleCell(job)}
+                                    <p class="text-xs text-gray-400 mt-1">${escapeHTML(job.company)}</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 shrink-0">
+                                    ${escapeHTML(job.location)}
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                                <span class="text-gray-300"><i class="fa-solid fa-clock text-[10px] text-gray-500 mr-1"></i>${escapeHTML(job.experience)}</span>
+                                <span class="text-emerald-400 font-semibold">${escapeHTML(job.salary)}</span>
+                            </div>
+                            <div class="flex items-center justify-end gap-2 pt-1">
+                                <button type="button" onclick="toggleJobSelection('${escapeHTML(job.id)}')"
+                                    title="${job.is_selected ? 'Selected (click to unselect)' : 'Choose / Select job'}"
+                                    class="w-9 h-9 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${selectedBtnClass}">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </button>
+                                <button type="button" onclick="openDetailModal('${escapeHTML(job.id)}')" title="View Job Details"
+                                    class="w-9 h-9 rounded-xl border border-slate-700 bg-slate-800 text-gray-300 flex items-center justify-center cursor-pointer">
+                                    <i class="fa-solid fa-eye text-xs"></i>
+                                </button>
+                                ${renderLinkActionButton(job)}
+                                <button type="button" onclick="openJobModal('${escapeHTML(job.id)}')" title="Edit Job"
+                                    class="w-9 h-9 rounded-xl border border-slate-700 bg-slate-800 text-gray-300 flex items-center justify-center cursor-pointer">
+                                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                </button>
+                                <button type="button" onclick="openDeleteModal('${escapeHTML(job.id)}')" title="Delete Job"
+                                    class="w-9 h-9 rounded-xl border border-red-500/20 bg-red-500/10 text-red-400 flex items-center justify-center cursor-pointer">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderSelectedJobs() {
+            const tbody = document.getElementById('selected-jobs-tbody');
+            const mobileContainer = document.getElementById('selected-jobs-mobile');
+            const label = document.getElementById('selected-showing-label');
+            const statusFilterVal = document.getElementById('status-filter')?.value || 'all';
+
+            const filtered = jobs
+                .filter(j => j.is_selected)
+                .filter(matchesCommonFilters)
+                .filter(j => statusFilterVal === 'all' || j.status === statusFilterVal);
+
+            if (label) label.textContent = `${filtered.length} selected`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-14 px-6 text-center text-xs text-gray-400">
+                            <i class="fa-solid fa-circle-check text-3xl mb-3 block opacity-30"></i>
+                            No selected jobs match your filters. Select jobs from the <strong>All Jobs</strong> section using the tick icon.
+                        </td>
+                    </tr>
+                `;
+                if (mobileContainer) {
+                    mobileContainer.innerHTML = `
+                        <div class="py-12 px-5 text-center text-xs text-gray-400">
+                            <i class="fa-solid fa-circle-check text-3xl mb-3 block opacity-30"></i>
+                            No selected jobs match your filters. Select jobs from <strong>All Jobs</strong>.
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            const statuses = ['Not Applied', 'Applied', 'Called', 'Interview', 'Rejected'];
+
+            tbody.innerHTML = filtered.map(job => {
+                const statusClass = getStatusClass(job.status);
+                const optionsHtml = statuses.map(s =>
+                    `<option value="${s}" ${job.status === s ? 'selected' : ''}>${s}</option>`
+                ).join('');
+
+                return `
+                    <tr class="job-table-row transition-colors">
+                        <td class="py-3.5 px-5">${renderJobTitleCell(job)}</td>
+                        <td class="py-3.5 px-5 text-gray-200 font-medium">${escapeHTML(job.company)}</td>
+                        <td class="py-3.5 px-5 text-gray-300 text-xs">${escapeHTML(job.experience)}</td>
+                        <td class="py-3.5 px-5 text-emerald-400 font-semibold text-xs">${escapeHTML(job.salary)}</td>
+                        <td class="py-3.5 px-5">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                ${escapeHTML(job.location)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-5">
+                            <select onchange="updateJobStatus('${escapeHTML(job.id)}', this.value, this)"
+                                class="status-select ${statusClass} rounded-xl border px-3 py-1.5 text-xs outline-none cursor-pointer">
+                                ${optionsHtml}
+                            </select>
+                        </td>
+                        <td class="py-3.5 px-5">
+                            <div class="flex items-center justify-end gap-2">
+                                <button type="button" onclick="openDetailModal('${escapeHTML(job.id)}')" title="View Job Details"
+                                    class="w-8 h-8 rounded-xl border border-slate-700 bg-slate-800 hover:border-cyan-500/40 text-gray-300 hover:text-cyan-400 flex items-center justify-center transition-all cursor-pointer">
+                                    <i class="fa-solid fa-eye text-xs"></i>
+                                </button>
+                                ${renderLinkActionButton(job)}
+                                <button type="button" onclick="openJobModal('${escapeHTML(job.id)}')" title="Edit Job"
+                                    class="w-8 h-8 rounded-xl border border-slate-700 bg-slate-800 hover:border-blue-500/40 text-gray-300 hover:text-blue-400 flex items-center justify-center transition-all cursor-pointer">
+                                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                </button>
+                                <button type="button" onclick="toggleJobSelection('${escapeHTML(job.id)}', false)"
+                                    title="Remove from Selected Jobs (keeps job in All Jobs)"
+                                    class="w-8 h-8 rounded-xl border border-amber-500/25 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 flex items-center justify-center transition-all cursor-pointer">
+                                    <i class="fa-solid fa-circle-minus text-xs"></i>
+                                </button>
+                                <button type="button" onclick="openDeleteModal('${escapeHTML(job.id)}')" title="Delete Job Permanently"
+                                    class="w-8 h-8 rounded-xl border border-red-500/20 bg-red-500/10 hover:bg-red-500/20 text-red-400 flex items-center justify-center transition-all cursor-pointer">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (mobileContainer) {
+                mobileContainer.innerHTML = filtered.map(job => {
+                    const statusClass = getStatusClass(job.status);
+                    const optionsHtml = statuses.map(s =>
+                        `<option value="${s}" ${job.status === s ? 'selected' : ''}>${s}</option>`
+                    ).join('');
+
+                    return `
+                        <div class="p-4 space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    ${renderJobTitleCell(job)}
+                                    <p class="text-xs text-gray-400 mt-1">${escapeHTML(job.company)}</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 shrink-0">
+                                    ${escapeHTML(job.location)}
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                                <span class="text-gray-300"><i class="fa-solid fa-clock text-[10px] text-gray-500 mr-1"></i>${escapeHTML(job.experience)}</span>
+                                <span class="text-emerald-400 font-semibold">${escapeHTML(job.salary)}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <select onchange="updateJobStatus('${escapeHTML(job.id)}', this.value, this)"
+                                    class="status-select ${statusClass} rounded-xl border px-3 py-1.5 text-xs outline-none cursor-pointer">
+                                    ${optionsHtml}
+                                </select>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="openDetailModal('${escapeHTML(job.id)}')" title="View Job Details"
+                                        class="w-9 h-9 rounded-xl border border-slate-700 bg-slate-800 text-gray-300 flex items-center justify-center cursor-pointer">
+                                        <i class="fa-solid fa-eye text-xs"></i>
+                                    </button>
+                                    ${renderLinkActionButton(job)}
+                                    <button type="button" onclick="openJobModal('${escapeHTML(job.id)}')" title="Edit Job"
+                                        class="w-9 h-9 rounded-xl border border-slate-700 bg-slate-800 text-gray-300 flex items-center justify-center cursor-pointer">
+                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                    </button>
+                                    <button type="button" onclick="toggleJobSelection('${escapeHTML(job.id)}', false)"
+                                        title="Remove from Selected Jobs (keeps job in All Jobs)"
+                                        class="w-9 h-9 rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-400 flex items-center justify-center cursor-pointer">
+                                        <i class="fa-solid fa-circle-minus text-xs"></i>
+                                    </button>
+                                    <button type="button" onclick="openDeleteModal('${escapeHTML(job.id)}')" title="Delete Job Permanently"
+                                        class="w-9 h-9 rounded-xl border border-red-500/20 bg-red-500/10 text-red-400 flex items-center justify-center cursor-pointer">
+                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        async function toggleJobSelection(jobId, explicitState) {
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) return;
+            const nextState = typeof explicitState === 'boolean' ? explicitState : !job.is_selected;
+
+            const res = await fetch('/api/jobs/toggle-select/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify({ id: jobId, is_selected: nextState })
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                job.is_selected = data.is_selected;
+                populateLocationSelects();
+                renderActiveSection();
+            }
+        }
+
+        async function updateJobStatus(jobId, newStatus, selectEl) {
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) return;
+
+            const res = await fetch('/api/jobs/update-status/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify({ id: jobId, status: newStatus })
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                job.status = data.application_status;
+                if (selectEl) {
+                    selectEl.className = `status-select ${getStatusClass(job.status)} rounded-xl border px-3 py-1.5 text-xs outline-none cursor-pointer`;
+                }
+                const statusFilterVal = document.getElementById('status-filter')?.value || 'all';
+                if (statusFilterVal !== 'all') renderSelectedJobs();
+            }
+        }
+
+        function openJobModal(jobId = null) {
+            const modal = document.getElementById('job-modal');
+            const errEl = document.getElementById('job-form-error');
+            errEl.classList.add('hidden');
+            document.getElementById('inline-location-box').classList.add('hidden');
+            populateLocationSelects();
+
+            if (jobId) {
+                const job = jobs.find(j => j.id === jobId);
+                if (!job) return;
+                document.getElementById('job-modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-blue-400"></i><span>Edit Job</span>';
+                document.getElementById('edit-job-id').value = job.id;
+                document.getElementById('job-title').value = job.title;
+                document.getElementById('job-company').value = job.company;
+                document.getElementById('job-experience').value = job.experience;
+                document.getElementById('job-salary').value = job.salary;
+                document.getElementById('job-location-select').value = job.location_id;
+                document.getElementById('job-link').value = job.application_link || '';
+                document.getElementById('job-description').value = job.description || '';
+            } else {
+                document.getElementById('job-modal-title').innerHTML = '<i class="fa-solid fa-briefcase text-blue-400"></i><span>Add New Job</span>';
+                document.getElementById('edit-job-id').value = '';
+                document.getElementById('job-form').reset();
+                if (activeLocationFilter !== 'all') {
+                    const matchedLoc = locations.find(l => l.name === activeLocationFilter);
+                    if (matchedLoc) document.getElementById('job-location-select').value = matchedLoc.id;
+                }
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeJobModal() {
+            document.getElementById('job-modal').classList.add('hidden');
+        }
+
+        function toggleInlineLocationInput() {
+            const box = document.getElementById('inline-location-box');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                document.getElementById('inline-location-input').focus();
+            }
+        }
+
+        async function addInlineLocation() {
+            const input = document.getElementById('inline-location-input');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const errEl = document.getElementById('job-form-error');
+            errEl.classList.add('hidden');
+
+            const res = await fetch('/api/jobs/location/add/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify({ name })
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                locations.push(data.location);
+                locations.sort((a, b) => a.name.localeCompare(b.name));
+                populateLocationSelects();
+                document.getElementById('job-location-select').value = data.location.id;
+                input.value = '';
+                document.getElementById('inline-location-box').classList.add('hidden');
+            } else {
+                errEl.textContent = data.message || 'Could not add location.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        async function handleSaveJob(e) {
+            e.preventDefault();
+            const errEl = document.getElementById('job-form-error');
+            errEl.classList.add('hidden');
+
+            const payload = {
+                id: document.getElementById('edit-job-id').value,
+                title: document.getElementById('job-title').value.trim(),
+                company: document.getElementById('job-company').value.trim(),
+                experience: document.getElementById('job-experience').value.trim(),
+                salary: document.getElementById('job-salary').value.trim(),
+                location_id: document.getElementById('job-location-select').value,
+                application_link: document.getElementById('job-link').value.trim(),
+                description: document.getElementById('job-description').value.trim()
+            };
+
+            const res = await fetch('/api/jobs/save/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                const idx = jobs.findIndex(j => j.id === data.job.id);
+                if (idx >= 0) {
+                    jobs[idx] = data.job;
+                } else {
+                    jobs.unshift(data.job);
+                }
+                closeJobModal();
+                populateLocationSelects();
+                renderActiveSection();
+            } else {
+                errEl.textContent = data.message || 'Failed to save job.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function openLocationModal() {
+            document.getElementById('location-form-error').classList.add('hidden');
+            document.getElementById('new-location-name').value = '';
+            document.getElementById('location-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('new-location-name').focus(), 50);
+        }
+
+        function closeLocationModal() {
+            document.getElementById('location-modal').classList.add('hidden');
+        }
+
+        async function handleAddLocation(e) {
+            e.preventDefault();
+            const errEl = document.getElementById('location-form-error');
+            errEl.classList.add('hidden');
+            const name = document.getElementById('new-location-name').value.trim();
+            if (!name) return;
+
+            const res = await fetch('/api/jobs/location/add/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify({ name })
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                locations.push(data.location);
+                locations.sort((a, b) => a.name.localeCompare(b.name));
+                populateLocationSelects();
+                closeLocationModal();
+            } else {
+                errEl.textContent = data.message || 'Could not add location.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function openDetailModal(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) return;
+            document.getElementById('detail-job-title').textContent = job.title;
+            document.getElementById('detail-job-company').textContent = job.company;
+            document.getElementById('detail-job-exp').textContent = job.experience;
+            document.getElementById('detail-job-salary').textContent = job.salary;
+            document.getElementById('detail-job-loc').textContent = job.location;
+            document.getElementById('detail-job-desc').textContent = job.description || 'No description provided.';
+
+            const selBadge = document.getElementById('detail-job-selected-badge');
+            if (selBadge) {
+                if (job.is_selected) {
+                    selBadge.textContent = 'Selected';
+                    selBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                } else {
+                    selBadge.textContent = 'Not Selected';
+                    selBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-gray-400 border border-slate-700';
+                }
+            }
+
+            const statusBadge = document.getElementById('detail-job-status-badge');
+            if (statusBadge) {
+                statusBadge.textContent = `Status: ${job.status || 'Not Applied'}`;
+                statusBadge.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold border ${getStatusClass(job.status)}`;
+            }
+
+            const linkText = document.getElementById('detail-job-link-text');
+            const linkWrap = document.getElementById('detail-job-link-wrap');
+            const linkEl = document.getElementById('detail-job-link');
+            if (job.application_link) {
+                if (linkText) linkText.textContent = job.application_link;
+                linkEl.href = job.application_link;
+                linkWrap.classList.remove('hidden');
+            } else {
+                if (linkText) linkText.textContent = 'No application link provided.';
+                linkWrap.classList.add('hidden');
+            }
+
+            document.getElementById('job-detail-modal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('job-detail-modal').classList.add('hidden');
+        }
+
+        function openDeleteLocationModal(locId, locName) {
+            locationToDeleteId = locId;
+            document.getElementById('delete-location-error').classList.add('hidden');
+            document.getElementById('delete-location-subtitle').textContent =
+                `Are you sure you want to delete location "${locName}"?`;
+            document.getElementById('delete-location-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteLocationModal() {
+            locationToDeleteId = null;
+            document.getElementById('delete-location-modal').classList.add('hidden');
+        }
+
+        async function confirmDeleteLocation() {
+            if (!locationToDeleteId) return;
+            const errEl = document.getElementById('delete-location-error');
+            errEl.classList.add('hidden');
+
+            const res = await fetch('/api/jobs/location/delete/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify({ id: locationToDeleteId })
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                const deletedLoc = locations.find(l => l.id === locationToDeleteId);
+                locations = locations.filter(l => l.id !== locationToDeleteId);
+                if (deletedLoc && activeLocationFilter === deletedLoc.name) {
+                    activeLocationFilter = 'all';
+                }
+                closeDeleteLocationModal();
+                populateLocationSelects();
+                renderActiveSection();
+            } else {
+                errEl.textContent = data.message || 'Cannot delete this location.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function openDeleteModal(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) return;
+            jobToDeleteId = jobId;
+            document.getElementById('delete-job-subtitle').textContent =
+                `Permanently delete "${job.title}" at ${job.company}? This removes it from both All Jobs and Selected Jobs.`;
+            document.getElementById('delete-job-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            jobToDeleteId = null;
+            document.getElementById('delete-job-modal').classList.add('hidden');
+        }
+
+        async function confirmDeleteJob() {
+            if (!jobToDeleteId) return;
+            const idToRemove = jobToDeleteId;
+            const res = await fetch('/api/jobs/delete/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify({ id: idToRemove })
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                jobs = jobs.filter(j => j.id !== idToRemove);
+                closeDeleteModal();
+                populateLocationSelects();
+                renderActiveSection();
+            }
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeJobModal();
+                closeLocationModal();
+                closeDetailModal();
+                closeDeleteModal();
+                closeDeleteLocationModal();
+            }
+        });
+
+        ['job-modal', 'location-modal', 'job-detail-modal', 'delete-job-modal', 'delete-location-modal'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('click', function (e) {
+                    if (e.target === el) el.classList.add('hidden');
+                });
+            }
+        });
+
+        window.onload = function () {
+            loadInitialData();
+            populateLocationSelects();
+            updateCounts();
+            renderAllJobs();
+        };
+    </script>
+    {% include "partials/profile_modals.html" %}
+</body>
+
+</html>

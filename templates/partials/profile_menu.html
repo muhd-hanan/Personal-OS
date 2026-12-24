@@ -1,0 +1,57 @@
+<!-- Common Header Profile Menu Trigger & Dropdown -->
+<div class="relative shrink-0" id="pos-profile-wrapper">
+    <button id="pos-profile-btn" type="button" onclick="toggleProfileMenu(event)"
+        aria-haspopup="true" aria-expanded="false" title="Profile & Settings"
+        class="pos-profile-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center cursor-pointer focus:outline-none transition-all">
+        <i class="fa-solid fa-user text-sm sm:text-base"></i>
+    </button>
+
+    <!-- Profile Dropdown Panel -->
+    <div id="pos-profile-dropdown" role="menu" aria-labelledby="pos-profile-btn"
+        class="hidden pos-profile-dropdown absolute right-0 mt-3 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl p-2 z-50">
+        <!-- User Info Header -->
+        <div class="pos-dropdown-user flex items-center gap-x-3 px-3 py-2.5 rounded-xl mb-1.5">
+            <div class="pos-avatar-badge w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0">
+                AD
+            </div>
+            <div class="min-w-0">
+                <p class="pos-dropdown-title text-xs font-bold truncate">Admin User</p>
+                <p class="pos-dropdown-subtitle text-[11px] truncate">Personal-OS Console</p>
+            </div>
+        </div>
+
+        <div class="pos-dropdown-divider my-1.5"></div>
+
+        <!-- Settings Option -->
+        <a href="/settings/" role="menuitem"
+            class="pos-menu-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium cursor-pointer transition-all">
+            <span class="flex items-center gap-x-2.5">
+                <i class="fa-solid fa-gear text-blue-400 w-4 text-center"></i>
+                <span>Settings</span>
+            </span>
+            <i class="fa-solid fa-chevron-right text-[10px] opacity-50"></i>
+        </a>
+
+        <!-- Dark/Light Theme Toggle Option -->
+        <button type="button" role="menuitem" onclick="toggleTheme()" id="pos-theme-toggle-btn"
+            class="pos-menu-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium cursor-pointer transition-all mt-0.5">
+            <span class="flex items-center gap-x-2.5">
+                <i class="fa-solid fa-moon text-amber-400 w-4 text-center" id="theme-icon"></i>
+                <span id="theme-label">Dark Mode</span>
+            </span>
+            <div id="pos-theme-toggle-track" class="w-9 h-5 rounded-full relative transition-colors shrink-0">
+                <div id="pos-theme-toggle-dot"
+                    class="w-4 h-4 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform shadow-sm"></div>
+            </div>
+        </button>
+
+        <div class="pos-dropdown-divider my-1.5"></div>
+
+        <!-- Logout Option -->
+        <button type="button" role="menuitem" onclick="openLogoutFromMenu()"
+            class="pos-menu-item-danger w-full flex items-center gap-x-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all">
+            <i class="fa-solid fa-arrow-right-from-bracket w-4 text-center"></i>
+            <span>Logout</span>
+        </button>
+    </div>
+</div>

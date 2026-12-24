@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finance OS — Unlock Console</title>
+    <title>Personal-OS — Unlock Console</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -26,10 +26,7 @@
         /* Ambient floating background blobs */
         .glass-bg-blobs {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             overflow: hidden;
@@ -41,14 +38,13 @@
             position: absolute;
             border-radius: 50%;
             filter: blur(100px);
-            opacity: 0.45;
-            mix-blend-mode: plus-lighter;
+            opacity: 0.18;
+            mix-blend-mode: normal;
             animation: float 25s infinite alternate ease-in-out;
-            transition: all 0.8s ease-in-out;
         }
 
         .blob-1 {
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.45) 0%, rgba(99, 102, 241, 0) 70%);
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(99, 102, 241, 0) 70%);
             width: 600px;
             height: 600px;
             top: -10%;
@@ -57,7 +53,7 @@
         }
 
         .blob-2 {
-            background: radial-gradient(circle, rgba(168, 85, 247, 0.4) 0%, rgba(168, 85, 247, 0) 70%);
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.18) 0%, rgba(168, 85, 247, 0) 70%);
             width: 700px;
             height: 700px;
             bottom: -10%;
@@ -70,15 +66,12 @@
             0% {
                 transform: translate(0px, 0px) scale(1) rotate(0deg);
             }
-
             33% {
                 transform: translate(40px, -60px) scale(1.05) rotate(120deg);
             }
-
             66% {
                 transform: translate(-30px, 40px) scale(0.95) rotate(240deg);
             }
-
             100% {
                 transform: translate(0px, 0px) scale(1) rotate(360deg);
             }
@@ -89,67 +82,101 @@
             color: #f3f4f6 !important;
         }
 
-        /* Glassmorphic card pop animation */
+        :root {
+            --pos-accent: #8b5cf6;
+            --pos-accent-strong: #6366f1;
+            --pos-accent-ink: #ffffff;
+            --pos-accent-soft: rgba(139, 92, 246, 0.24);
+            --pos-accent-border: rgba(196, 181, 253, 0.36);
+            --pos-accent-glow: rgba(124, 58, 237, 0.45);
+            --pos-bg-top: rgba(124, 58, 237, 0.16);
+            --pos-bg-mid: #1c1644;
+            --pos-bg-deep: #090818;
+            --pos-card-top: rgba(64, 54, 128, 0.32);
+            --pos-card-bottom: rgba(14, 13, 34, 0.72);
+            --pos-card-border: rgba(196, 181, 253, 0.22);
+            --pos-card-sheen: rgba(167, 139, 250, 0.16);
+        }
+
+        body {
+            background-color: var(--pos-bg-deep) !important;
+            background-image: radial-gradient(ellipse at 26% -4%, var(--pos-bg-top) 0%, rgba(0, 0, 0, 0) 56%), linear-gradient(180deg, var(--pos-bg-mid) 0%, var(--pos-bg-deep) 100%) !important;
+        }
+
+        .glass-bg-blobs .blob-1 {
+            background: radial-gradient(circle, var(--pos-accent-soft) 0%, rgba(0, 0, 0, 0) 70%) !important;
+        }
+
         .glass-card {
-            background: rgba(15, 22, 38, 0.6) !important;
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+            background: linear-gradient(155deg, var(--pos-card-top) 0%, var(--pos-card-bottom) 100%) !important;
+            border: 1px solid var(--pos-card-border) !important;
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 14px 32px -14px var(--pos-card-sheen), 0 32px 64px -18px rgba(4, 3, 18, 0.78);
             animation: cardPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         @keyframes cardPop {
             0% {
                 opacity: 0;
-                transform: scale(0.9) translateY(30px);
+                transform: scale(0.92) translateY(24px);
             }
-
             100% {
                 opacity: 1;
                 transform: scale(1) translateY(0);
             }
         }
 
-        /* Tactile numpad keypress effects */
-        .key-btn {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        body.has-bg-image {
+            background-color: #090818 !important;
+            background-image: linear-gradient(135deg, rgba(10, 9, 24, 0.34), rgba(10, 9, 24, 0.42)), var(--pos-bg-image) !important;
+            background-size: cover !important;
+            background-position: center center !important;
+            background-repeat: no-repeat !important;
+            background-attachment: fixed !important;
         }
 
-        .key-btn:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.15);
-            transform: scale(1.05);
+        body.has-bg-image .glass-bg-blobs {
+            opacity: 0.05 !important;
         }
 
-        .key-btn:active {
-            background: rgba(59, 130, 246, 0.15);
-            border-color: #3b82f6;
-            transform: scale(0.95);
-            box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
+        body.has-bg-image .glass-card {
+            background: linear-gradient(155deg, rgba(22, 20, 44, 0.34) 0%, rgba(12, 11, 28, 0.44) 100%) !important;
+            backdrop-filter: blur(10px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(10px) saturate(165%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
         }
 
-        /* Pass-code input field dots style */
-        .dot-indicator {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        .login-input {
+            background: rgba(12, 14, 13, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #f8fafc;
+            transition: all 0.2s ease;
         }
 
-        .dot-indicator.filled {
-            background: #3b82f6;
-            border-color: #3b82f6;
-            box-shadow: 0 0 12px #3b82f6;
-            transform: scale(1.15);
+        .login-input:focus {
+            border-color: var(--pos-accent);
+            box-shadow: 0 0 0 4px var(--pos-accent-soft);
+            background: rgba(12, 14, 13, 0.85);
+        }
+
+        .login-accent-btn {
+            background: var(--pos-accent) !important;
+            color: var(--pos-accent-ink) !important;
+            box-shadow: 0 12px 28px -8px var(--pos-accent-glow) !important;
+        }
+
+        .login-accent-btn:hover {
+            background: var(--pos-accent-strong) !important;
+        }
+
+        .login-accent-btn * {
+            color: var(--pos-accent-ink) !important;
         }
     </style>
 </head>
 
-<body class="tail-container min-h-screen relative flex items-center justify-center p-4 overflow-hidden select-none">
+<body class="tail-container min-h-[100dvh] relative flex items-center justify-center p-4 overflow-y-auto overflow-x-hidden">
     <!-- Glowing background mesh -->
     <div class="glass-bg-blobs">
         <div class="blob blob-1"></div>
@@ -157,152 +184,151 @@
     </div>
 
     <!-- Login Container -->
-    <div class="glass-card w-full max-w-sm rounded-3xl p-8 z-10 text-center flex flex-col items-center">
+    <div class="glass-card w-full max-w-sm rounded-3xl p-6 sm:p-8 z-10 text-center flex flex-col items-center my-auto">
         <!-- Logo Icon -->
         <div
-            class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/35 mb-4 border border-white/10">
-            <i class="fa-solid fa-lock text-white text-3xl"></i>
+            class="login-accent-btn w-16 h-16 rounded-2xl flex items-center justify-center mb-4 border border-white/10">
+            <i class="fa-solid fa-lock text-2xl"></i>
         </div>
-        <h1 class="logo-font text-3xl font-semibold tracking-tight text-white">Finance OS</h1>
+        <h1 class="logo-font text-3xl font-semibold tracking-tight text-white">Personal-OS</h1>
         <p class="text-xs text-gray-400 tracking-widest uppercase mt-1">Unlock Console Access</p>
 
         <!-- Django error output -->
         {% if error %}
         <div
-            class="mt-4 px-4 py-2.5 bg-red-500/10 border border-red-500/20 rounded-2xl text-red-400 text-xs font-medium flex items-center gap-x-2 animate-bounce">
+            class="w-full mt-5 px-4 py-2.5 bg-red-500/10 border border-red-500/25 rounded-2xl text-red-400 text-xs font-medium flex items-center justify-center gap-x-2">
             <i class="fa-solid fa-circle-exclamation"></i>
             <span>{{ error }}</span>
         </div>
         {% endif %}
 
-        <!-- Passcode Display Panel -->
-        <form id="passcode-form" method="POST" class="w-full mt-6 space-y-6">
+        <!-- Password Form -->
+        <form id="password-form" method="POST" class="w-full mt-7 space-y-5 text-left">
             {% csrf_token %}
-            <!-- Hidden input field that accepts only numeric input -->
-            <input type="password" name="password" id="password-input" autocomplete="off" required pattern="[0-9]*"
-                inputmode="numeric" maxlength="8" class="sr-only">
-
-            <!-- Custom Dot Indicators representing passcode character entry -->
-            <div class="flex justify-center gap-x-4 py-2" id="dots-container">
-                <div class="dot-indicator"></div>
-                <div class="dot-indicator"></div>
-                <div class="dot-indicator"></div>
-                <div class="dot-indicator"></div>
-                <div class="dot-indicator"></div>
-
+            <div>
+                <label for="password-input"
+                    class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-2 px-1">
+                    Password
+                </label>
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                        <i class="fa-solid fa-key text-sm"></i>
+                    </span>
+                    <input type="password" name="password" id="password-input" autocomplete="current-password"
+                        placeholder="Enter password" required autofocus
+                        class="login-input w-full rounded-2xl py-3.5 pl-11 pr-12 text-sm outline-none">
+                    <button type="button" id="toggle-login-password" onclick="toggleLoginPassword()"
+                        aria-label="Show password"
+                        class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1.5 rounded-lg transition-colors cursor-pointer">
+                        <i class="fa-solid fa-eye text-sm" id="login-eye-icon"></i>
+                    </button>
+                </div>
             </div>
 
-            <!-- Custom Styled Tactile Keyboard Numpad -->
-            <div class="grid grid-cols-3 gap-3 w-full max-w-[240px] mx-auto pt-2">
-                <button type="button" onclick="pressKey('1')"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-semibold text-lg text-white">1</button>
-                <button type="button" onclick="pressKey('2')"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-semibold text-lg text-white">2</button>
-                <button type="button" onclick="pressKey('3')"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-semibold text-lg text-white">3</button>
-
-                <button type="button" onclick="pressKey('4')"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-semibold text-lg text-white">4</button>
-                <button type="button" onclick="pressKey('5')"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-semibold text-lg text-white">5</button>
-                <button type="button" onclick="pressKey('6')"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-semibold text-lg text-white">6</button>
-
-                <button type="button" onclick="pressKey('7')"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-semibold text-lg text-white">7</button>
-                <button type="button" onclick="pressKey('8')"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-semibold text-lg text-white">8</button>
-                <button type="button" onclick="pressKey('9')"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-semibold text-lg text-white">9</button>
-
-                <button type="button" onclick="clearKeys()"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-medium text-xs text-red-400 hover:text-red-300">CLEAR</button>
-                <button type="button" onclick="pressKey('0')"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-semibold text-lg text-white">0</button>
-                <button type="button" onclick="backspaceKey()"
-                    class="key-btn w-14 h-14 rounded-full flex items-center justify-center font-semibold text-white">
-                    <i class="fa-solid fa-delete-left text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Submit trigger -->
             <button type="submit"
-                class="w-full py-4 mt-4 bg-blue-600 hover:bg-blue-700 transition-all rounded-2xl font-semibold text-sm shadow-lg shadow-blue-500/35 border border-white/10 hover:translate-y-[-2px] active:translate-y-0">
+                class="login-accent-btn w-full py-3.5 transition-all rounded-2xl font-semibold text-sm border border-white/10 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
                 Unlock OS Console
             </button>
         </form>
     </div>
 
     <script>
-        const inputField = document.getElementById('password-input');
-        const dots = document.querySelectorAll('.dot-indicator');
-        const form = document.getElementById('passcode-form');
-
-        // Focus the hidden field so standard keyboard input works too
-        document.addEventListener('click', () => {
-            inputField.focus();
-        });
-
-        // Trigger focus initially
-        window.addEventListener('DOMContentLoaded', () => {
-            inputField.focus();
-            updateDots();
-        });
-
-        // Intercept physical keyboard entries to filter numeric only
-        inputField.addEventListener('input', (e) => {
-            const val = inputField.value.replace(/[^0-9]/g, '');
-            if (inputField.value !== val) {
-                inputField.value = val;
-            }
-            updateDots();
-        });
-
-        // Keep field focused when blurred
-        inputField.addEventListener('blur', () => {
-            setTimeout(() => inputField.focus(), 10);
-        });
-
-        // Update active dots visual status
-        function updateDots() {
-            const len = inputField.value.length;
-            dots.forEach((dot, idx) => {
-                if (idx < len) {
-                    dot.filled = true;
-                    dot.classList.add('filled');
-                } else {
-                    dot.filled = false;
-                    dot.classList.remove('filled');
+        (function () {
+            const palettes = {
+                velvet_twilight: {
+                    accent: '#6B3F7C', strong: '#3A2257', ink: '#ffffff', soft: 'rgba(107, 63, 124, 0.28)', glow: 'rgba(107, 63, 124, 0.42)',
+                    bgTop: 'rgba(107, 63, 124, 0.16)', bgMid: '#1A1331', bgDeep: '#0B0817',
+                    cardTop: 'rgba(58, 34, 87, 0.34)', cardBottom: 'rgba(14, 10, 28, 0.76)', cardBorder: 'rgba(214, 203, 230, 0.2)', cardSheen: 'rgba(154, 123, 166, 0.14)'
+                },
+                emerald_forest: {
+                    accent: '#235347', strong: '#163832', ink: '#DAF1DE', soft: 'rgba(35, 83, 71, 0.34)', glow: 'rgba(35, 83, 71, 0.42)',
+                    bgTop: 'rgba(35, 83, 71, 0.18)', bgMid: '#0B2B26', bgDeep: '#051F20',
+                    cardTop: 'rgba(22, 56, 50, 0.38)', cardBottom: 'rgba(6, 26, 24, 0.76)', cardBorder: 'rgba(142, 182, 155, 0.2)', cardSheen: 'rgba(142, 182, 155, 0.12)'
+                },
+                deep_ivy: {
+                    accent: '#6A7F61', strong: '#2F4A2E', ink: '#f2f7f0', soft: 'rgba(106, 127, 97, 0.26)', glow: 'rgba(106, 127, 97, 0.38)',
+                    bgTop: 'rgba(47, 74, 46, 0.18)', bgMid: '#1D2B1E', bgDeep: '#0E160F',
+                    cardTop: 'rgba(47, 74, 46, 0.32)', cardBottom: 'rgba(14, 22, 15, 0.78)', cardBorder: 'rgba(167, 188, 160, 0.2)', cardSheen: 'rgba(106, 127, 97, 0.12)'
+                },
+                crimson_leaf: {
+                    accent: '#7A0F1F', strong: '#5B3A4A', ink: '#fcedef', soft: 'rgba(122, 15, 31, 0.28)', glow: 'rgba(122, 15, 31, 0.42)',
+                    bgTop: 'rgba(122, 15, 31, 0.16)', bgMid: '#281A24', bgDeep: '#120B10',
+                    cardTop: 'rgba(58, 42, 53, 0.4)', cardBottom: 'rgba(18, 11, 16, 0.78)', cardBorder: 'rgba(224, 154, 170, 0.18)', cardSheen: 'rgba(122, 15, 31, 0.12)'
+                },
+                ocean_navy: {
+                    accent: '#3E5F82', strong: '#244061', ink: '#f0f5fa', soft: 'rgba(62, 95, 130, 0.3)', glow: 'rgba(62, 95, 130, 0.42)',
+                    bgTop: 'rgba(36, 64, 97, 0.18)', bgMid: '#102038', bgDeep: '#08101C',
+                    cardTop: 'rgba(36, 64, 97, 0.32)', cardBottom: 'rgba(9, 19, 34, 0.78)', cardBorder: 'rgba(143, 169, 194, 0.2)', cardSheen: 'rgba(108, 132, 154, 0.12)'
+                },
+                golden_sand: {
+                    accent: '#CEAA7D', strong: '#A6784E', ink: '#1e160f', soft: 'rgba(206, 170, 125, 0.22)', glow: 'rgba(166, 120, 78, 0.36)',
+                    bgTop: 'rgba(166, 120, 78, 0.16)', bgMid: '#261D15', bgDeep: '#120E0A',
+                    cardTop: 'rgba(166, 120, 78, 0.2)', cardBottom: 'rgba(18, 14, 10, 0.78)', cardBorder: 'rgba(222, 196, 163, 0.2)', cardSheen: 'rgba(206, 170, 125, 0.1)'
+                },
+                espresso: {
+                    accent: '#C48A5A', strong: '#6B4A3A', ink: '#1d120c', soft: 'rgba(196, 138, 90, 0.24)', glow: 'rgba(196, 138, 90, 0.34)',
+                    bgTop: 'rgba(107, 74, 58, 0.18)', bgMid: '#2B1D17', bgDeep: '#140D0A',
+                    cardTop: 'rgba(107, 74, 58, 0.28)', cardBottom: 'rgba(20, 13, 10, 0.8)', cardBorder: 'rgba(231, 214, 193, 0.18)', cardSheen: 'rgba(196, 138, 90, 0.1)'
+                },
+                jade_whisper: {
+                    accent: '#33685C', strong: '#1B2E2B', ink: '#ECF8EB', soft: 'rgba(51, 104, 92, 0.32)', glow: 'rgba(51, 104, 92, 0.4)',
+                    bgTop: 'rgba(51, 104, 92, 0.16)', bgMid: '#132622', bgDeep: '#091311',
+                    cardTop: 'rgba(51, 104, 92, 0.28)', cardBottom: 'rgba(9, 19, 17, 0.78)', cardBorder: 'rgba(182, 219, 199, 0.18)', cardSheen: 'rgba(113, 168, 151, 0.12)'
+                },
+                amber_mirage: {
+                    accent: '#D99A4E', strong: '#A35C1E', ink: '#1f1208', soft: 'rgba(217, 154, 78, 0.24)', glow: 'rgba(163, 92, 30, 0.38)',
+                    bgTop: 'rgba(163, 92, 30, 0.16)', bgMid: '#2C1A10', bgDeep: '#140C07',
+                    cardTop: 'rgba(79, 44, 26, 0.38)', cardBottom: 'rgba(20, 12, 7, 0.8)', cardBorder: 'rgba(235, 200, 156, 0.2)', cardSheen: 'rgba(217, 154, 78, 0.12)'
+                },
+                midnight_sakura: {
+                    accent: '#9B567C', strong: '#4A2B46', ink: '#ffffff', soft: 'rgba(155, 86, 124, 0.26)', glow: 'rgba(155, 86, 124, 0.38)',
+                    bgTop: 'rgba(155, 86, 124, 0.14)', bgMid: '#221828', bgDeep: '#0F0C14',
+                    cardTop: 'rgba(74, 43, 70, 0.34)', cardBottom: 'rgba(15, 12, 20, 0.8)', cardBorder: 'rgba(199, 142, 176, 0.2)', cardSheen: 'rgba(155, 86, 124, 0.12)'
                 }
-            });
-        }
+            };
+            const aliases = {
+                violet: 'velvet_twilight',
+                frost: 'ocean_navy',
+                heaven: 'ocean_navy',
+                mountains: 'ocean_navy',
+                the_gorge: 'emerald_forest',
+                snowflake: 'golden_sand'
+            };
+            const rawId = localStorage.getItem('posAccentColor') || 'velvet_twilight';
+            const id = aliases[rawId] || rawId;
+            const p = palettes[id] || palettes.velvet_twilight;
+            const root = document.documentElement;
+            root.style.setProperty('--pos-accent', p.accent);
+            root.style.setProperty('--pos-accent-strong', p.strong);
+            root.style.setProperty('--pos-accent-ink', p.ink);
+            root.style.setProperty('--pos-accent-soft', p.soft);
+            root.style.setProperty('--pos-accent-glow', p.glow);
+            root.style.setProperty('--pos-bg-top', p.bgTop);
+            root.style.setProperty('--pos-bg-mid', p.bgMid);
+            root.style.setProperty('--pos-bg-deep', p.bgDeep);
+            root.style.setProperty('--pos-card-top', p.cardTop);
+            root.style.setProperty('--pos-card-bottom', p.cardBottom);
+            root.style.setProperty('--pos-card-border', p.cardBorder);
+            root.style.setProperty('--pos-card-sheen', p.cardSheen);
 
-        // Tactile key controllers
-        function pressKey(num) {
-            if (inputField.value.length < 8) {
-                inputField.value += num;
-                updateDots();
+            const bgUrl = '{{ custom_bg_url|default:""|escapejs }}';
+            if (bgUrl) {
+                root.style.setProperty('--pos-bg-image', `url("${bgUrl}")`);
+                document.body.classList.add('has-bg-image');
             }
-        }
+        })();
 
-        // Clear all input
-        function clearKeys() {
-            inputField.value = '';
-            updateDots();
-        }
+        function toggleLoginPassword() {
+            const input = document.getElementById('password-input');
+            const icon = document.getElementById('login-eye-icon');
+            const btn = document.getElementById('toggle-login-password');
+            if (!input || !icon) return;
 
-        // Delete last character
-        function backspaceKey() {
-            inputField.value = inputField.value.slice(0, -1);
-            updateDots();
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            icon.className = isPassword ? 'fa-solid fa-eye-slash text-sm' : 'fa-solid fa-eye text-sm';
+            if (btn) btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
         }
-
-        // Catch form submit keypress
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                form.submit();
-            }
-        });
     </script>
 </body>
 

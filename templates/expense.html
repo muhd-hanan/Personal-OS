@@ -7,38 +7,8 @@
     <title>ExpenseFlow</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" rel="stylesheet">
+    {% include "partials/base_styles.html" %}
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
-
-        :root {
-            --primary: 234 179 8;
-        }
-
-        .tail-container {
-            font-family: 'Inter', system_ui, sans-serif;
-        }
-
-        .logo-font {
-            font-family: 'Space Grotesk', sans-serif;
-        }
-
-        .modal {
-            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        @keyframes modalPop {
-            0% {
-                opacity: 0;
-                transform: scale(0.8) translateY(20px);
-            }
-
-            100% {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-
         .entry-card {
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -48,205 +18,18 @@
             box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
         }
 
-        .sidebar-link {
-            transition: all 0.2s ease;
-        }
-
-        .amount-positive {
-            color: #4ade80;
-        }
-
-        .amount-negative {
-            color: #f87171;
-        }
-
         .table-row {
             transition: background-color 0.15s ease;
-        }
-
-        /* ── LIQUID GLASS SYSTEM & THEME OVERRIDES ── */
-        :root {
-            --glass-blur: 20px;
-            --glass-saturate: 180%;
-        }
-
-        /* Animated background glowing blobs */
-        .glass-bg-blobs {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .blob {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.45;
-            mix-blend-mode: plus-lighter;
-            animation: float 25s infinite alternate ease-in-out;
-            transition: all 0.8s ease-in-out;
-        }
-
-        /* Dark mode blobs: vibrant cyan, violet, indigo */
-        body:not(.light-mode) .blob-1 {
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, rgba(99, 102, 241, 0) 70%);
-            width: 600px;
-            height: 600px;
-            top: -10%;
-            left: 10%;
-            animation-duration: 20s;
-        }
-
-        body:not(.light-mode) .blob-2 {
-            background: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, rgba(168, 85, 247, 0) 70%);
-            width: 700px;
-            height: 700px;
-            bottom: -10%;
-            right: 15%;
-            animation-duration: 28s;
-            animation-delay: -5s;
-        }
-
-        body:not(.light-mode) .blob-3 {
-            background: radial-gradient(circle, rgba(14, 165, 233, 0.3) 0%, rgba(14, 165, 233, 0) 70%);
-            width: 550px;
-            height: 550px;
-            top: 40%;
-            left: 50%;
-            animation-duration: 24s;
-            animation-delay: -10s;
-        }
-
-        /* Light mode blobs: soft pastel blue, pink, peach */
-        body.light-mode .blob-1 {
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0) 70%);
-            width: 700px;
-            height: 700px;
-            top: -5%;
-            left: 5%;
-            animation-duration: 22s;
-        }
-
-        body.light-mode .blob-2 {
-            background: radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, rgba(236, 72, 153, 0) 70%);
-            width: 800px;
-            height: 800px;
-            bottom: -5%;
-            right: 10%;
-            animation-duration: 32s;
-            animation-delay: -4s;
-        }
-
-        body.light-mode .blob-3 {
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0) 70%);
-            width: 600px;
-            height: 600px;
-            top: 35%;
-            left: 45%;
-            animation-duration: 26s;
-            animation-delay: -8s;
-        }
-
-        @keyframes float {
-            0% {
-                transform: translate(0px, 0px) scale(1) rotate(0deg);
-            }
-
-            33% {
-                transform: translate(40px, -60px) scale(1.1) rotate(120deg);
-            }
-
-            66% {
-                transform: translate(-30px, 40px) scale(0.95) rotate(240deg);
-            }
-
-            100% {
-                transform: translate(0px, 0px) scale(1) rotate(360deg);
-            }
-        }
-
-        /* ── DARK THEME GLASS ── */
-        body:not(.light-mode) {
-            background: radial-gradient(circle at 50% 50%, #080b16 0%, #02040a 100%) !important;
-            color: #f3f4f6 !important;
-        }
-
-        body:not(.light-mode) .bg-slate-950 {
-            background-color: transparent !important;
-        }
-
-        body:not(.light-mode) .bg-slate-900 {
-            background: rgba(10, 15, 30, 0.5) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border-color: rgba(255, 255, 255, 0.08) !important;
-        }
-
-        body:not(.light-mode) header.bg-slate-900 {
-            background: rgba(10, 15, 30, 0.3) !important;
-            backdrop-filter: blur(var(--glass-blur));
-            -webkit-backdrop-filter: blur(var(--glass-blur));
-            border-color: rgba(255, 255, 255, 0.08) !important;
-        }
-
-        body:not(.light-mode) .bg-slate-900:not(.w-72):not(header) {
-            background: rgba(15, 23, 42, 0.4) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border: 1px solid rgba(255, 255, 255, 0.09) !important;
-            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
-        }
-
-        body:not(.light-mode) .bg-slate-800 {
-            background: rgba(255, 255, 255, 0.06) !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
-            color: #f3f4f6 !important;
-        }
-
-        body:not(.light-mode) .bg-slate-800:hover {
-            background: rgba(255, 255, 255, 0.12) !important;
-            border-color: rgba(255, 255, 255, 0.15) !important;
-        }
-
-        body:not(.light-mode) .border-slate-800 {
-            border-color: rgba(255, 255, 255, 0.08) !important;
-        }
-
-        body:not(.light-mode) .border-slate-700 {
-            border-color: rgba(255, 255, 255, 0.12) !important;
-        }
-
-        body:not(.light-mode) input,
-        body:not(.light-mode) textarea,
-        body:not(.light-mode) select {
-            background: rgba(10, 15, 30, 0.4) !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
-            color: #ffffff !important;
-            backdrop-filter: blur(10px);
-        }
-
-        body:not(.light-mode) input:focus,
-        body:not(.light-mode) textarea:focus,
-        body:not(.light-mode) select:focus {
-            border-color: #3b82f6 !important;
-            box-shadow: 0 0 12px rgba(59, 130, 246, 0.25) !important;
-        }
-
-        body:not(.light-mode) select option {
-            background-color: #0c0f1d !important;
-            color: #ffffff !important;
         }
 
         body:not(.light-mode) .chart-container-bg {
             background: rgba(2, 6, 23, 0.2) !important;
             border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+
+        body.light-mode .chart-container-bg {
+            background: rgba(255, 255, 255, 0.6) !important;
+            border: 1px solid rgba(0, 0, 0, 0.06) !important;
         }
 
         body:not(.light-mode) .amount-positive {
@@ -257,163 +40,12 @@
             color: #f87171 !important;
         }
 
-        /* ── LIGHT THEME GLASS ── */
-        body.light-mode {
-            background: radial-gradient(circle at 50% 50%, #f3f4f6 0%, #e2e8f0 100%) !important;
-            color: #0f172a !important;
-        }
-
-        body.light-mode .bg-slate-950 {
-            background-color: transparent !important;
-        }
-
-        body.light-mode .bg-slate-900 {
-            background: rgba(255, 255, 255, 0.5) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border-color: rgba(0, 0, 0, 0.06) !important;
-            color: #0f172a !important;
-        }
-
-        body.light-mode header.bg-slate-900 {
-            background: rgba(255, 255, 255, 0.3) !important;
-            backdrop-filter: blur(var(--glass-blur));
-            -webkit-backdrop-filter: blur(var(--glass-blur));
-            border-color: rgba(0, 0, 0, 0.06) !important;
-        }
-
-        body.light-mode .bg-slate-900:not(.w-72):not(header) {
-            background: rgba(255, 255, 255, 0.45) !important;
-            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-            border: 1px solid rgba(255, 255, 255, 0.7) !important;
-            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.8);
-        }
-
-        body.light-mode .bg-slate-800 {
-            background: rgba(0, 0, 0, 0.04) !important;
-            border: 1px solid rgba(0, 0, 0, 0.06) !important;
-            color: #0f172a !important;
-        }
-
-        body.light-mode .bg-slate-800:hover {
-            background: rgba(0, 0, 0, 0.08) !important;
-            border-color: rgba(0, 0, 0, 0.12) !important;
-        }
-
-        body.light-mode .border-slate-800 {
-            border-color: rgba(0, 0, 0, 0.06) !important;
-        }
-
-        body.light-mode .border-slate-700 {
-            border-color: rgba(0, 0, 0, 0.08) !important;
-        }
-
-        body.light-mode input,
-        body.light-mode textarea,
-        body.light-mode select {
-            background: rgba(255, 255, 255, 0.55) !important;
-            border: 1px solid rgba(0, 0, 0, 0.08) !important;
-            color: #0f172a !important;
-            backdrop-filter: blur(10px);
-        }
-
-        body.light-mode input:focus,
-        body.light-mode textarea:focus,
-        body.light-mode select:focus {
-            border-color: #3b82f6 !important;
-            box-shadow: 0 0 12px rgba(59, 130, 246, 0.18) !important;
-        }
-
-        body.light-mode select option {
-            background-color: #ffffff !important;
-            color: #0f172a !important;
-        }
-
-        body.light-mode .chart-container-bg {
-            background: rgba(255, 255, 255, 0.6) !important;
-            border: 1px solid rgba(0, 0, 0, 0.06) !important;
-        }
-
-        body.light-mode .text-white {
-            color: #0f172a !important;
-        }
-
-        body.light-mode .text-gray-100 {
-            color: #1e293b !important;
-        }
-
-        body.light-mode .text-gray-400 {
-            color: #475569 !important;
-        }
-
         body.light-mode .amount-positive {
             color: #059669 !important;
         }
 
         body.light-mode .amount-negative {
             color: #dc2626 !important;
-        }
-
-        /* ── ACTIVE BUTTONS & CONTROLS GLASS ── */
-        body:not(.light-mode) .sidebar-link.bg-blue-600 {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.75) 0%, rgba(37, 99, 235, 0.75) 100%) !important;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-        }
-
-        body.light-mode .sidebar-link.bg-blue-600 {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            color: #ffffff !important;
-        }
-
-        body.light-mode .sidebar-link.bg-blue-600 i,
-        body.light-mode .sidebar-link.bg-blue-600 span {
-            color: #ffffff !important;
-        }
-
-        /* Premium CTA Buttons */
-        .bg-blue-600 {
-            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.15) !important;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        }
-
-        .bg-blue-600:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.45) !important;
-            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
-        }
-
-        body.light-mode .bg-blue-600 {
-            color: #ffffff !important;
-        }
-
-        /* ── MODALS GLASSMORPHISM ── */
-        .modal {
-            backdrop-filter: blur(25px) saturate(200%);
-            -webkit-backdrop-filter: blur(25px) saturate(200%);
-        }
-
-        body:not(.light-mode) .modal {
-            background: rgba(15, 22, 38, 0.65) !important;
-            border: 1px solid rgba(255, 255, 255, 0.12) !important;
-            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        }
-
-        body.light-mode .modal {
-            background: rgba(255, 255, 255, 0.75) !important;
-            border: 1px solid rgba(255, 255, 255, 0.8) !important;
-            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-            color: #0f172a !important;
-        }
-
-        body.light-mode .modal h3,
-        body.light-mode .modal label {
-            color: #0f172a !important;
         }
 
         /* Active Modal Type Buttons */
@@ -441,20 +73,7 @@
             color: #ffffff !important;
         }
 
-        /* toggle dot position */
-        body:not(.light-mode) #theme-toggle-dot {
-            transform: translateX(0px);
-        }
-
-        body.light-mode #theme-toggle-dot {
-            transform: translateX(16px);
-        }
-
-        body.light-mode #theme-toggle-track {
-            background-color: #3b82f6 !important;
-        }
-
-        /* ── DYNAMIC ELEMENTS & ROW HOVER GLASS ── */
+        /* Row hover & Filter buttons */
         body:not(.light-mode) .hover\:bg-slate-800\/70:hover {
             background-color: rgba(255, 255, 255, 0.04) !important;
         }
@@ -493,21 +112,21 @@
     </style>
 </head>
 
-<body class="tail-container bg-slate-950 text-gray-100 min-h-screen relative">
+<body class="tail-container bg-slate-950 text-gray-100 min-h-screen relative overflow-hidden">
     <!-- Animated background glowing blobs -->
     <div class="glass-bg-blobs">
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
         <div class="blob blob-3"></div>
     </div>
-    <div class="flex h-screen overflow-hidden relative z-10">
+    <div class="flex h-[100dvh] overflow-hidden relative z-10">
         <!-- SIDEBAR OVERLAY -->
         <div id="sidebar-overlay" onclick="toggleSidebar()"
             class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-30 md:hidden transition-all duration-300"></div>
 
         <!-- SIDEBAR -->
         <div id="sidebar"
-            class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 ease-in-out">
+            class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 ease-in-out">
             <!-- Logo & Title -->
             <div class="p-6 border-b border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-x-3">
@@ -539,24 +158,28 @@
                     <a href="/money-check/"
                         class="flex items-center justify-between bg-gradient-to-r from-rose-500/10 via-slate-800/80 to-emerald-500/10 hover:from-rose-500/20 hover:to-emerald-500/20 px-4 py-3 rounded-2xl text-sm font-medium transition-all border border-slate-700/80 hover:border-amber-400/50 text-gray-200 group">
                         <div class="flex items-center gap-x-2.5">
-                            <div class="w-7 h-7 rounded-xl bg-amber-400/15 text-amber-400 flex items-center justify-center text-xs">
+                            <div
+                                class="w-7 h-7 rounded-xl bg-amber-400/15 text-amber-400 flex items-center justify-center text-xs">
                                 <i class="fa-solid fa-money-bill-transfer"></i>
                             </div>
                             <div class="text-left">
-                                <div class="text-xs font-semibold text-gray-200 group-hover:text-amber-300 transition-colors">Money Check</div>
+                                <div
+                                    class="text-xs font-semibold text-gray-200 group-hover:text-amber-300 transition-colors">
+                                    Money Check</div>
                                 <div class="text-[10px] text-gray-400">Give & Get Checklist</div>
                             </div>
                         </div>
-                        <i class="fa-solid fa-chevron-right text-[11px] text-gray-500 group-hover:text-amber-400 transition-transform group-hover:translate-x-0.5"></i>
+                        <i
+                            class="fa-solid fa-chevron-right text-[11px] text-gray-500 group-hover:text-amber-400 transition-transform group-hover:translate-x-0.5"></i>
                     </a>
                 </div>
 
                 <!-- Trackers Section -->
                 <div class="pt-4 border-t border-slate-800/60">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-widest px-4">Trackers</h2>
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-widest">Trackers</h2>
                         <button onclick="showNewTrackerModal()"
-                            class="flex items-center gap-x-1.5 text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-blue-400 transition-colors">
+                            class="flex items-center gap-x-1.5 text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-blue-400 transition-colors cursor-pointer">
                             <i class="fa-solid fa-plus text-xs"></i>
                             <span>New</span>
                         </button>
@@ -570,19 +193,6 @@
 
             <!-- Sidebar Footer -->
             <div class="p-6 border-t border-slate-800 space-y-3 shrink-0">
-                <!-- Theme Toggle -->
-                <button onclick="toggleTheme()"
-                    class="w-full flex items-center justify-between bg-slate-800 hover:bg-slate-700 px-4 py-3 rounded-2xl text-sm transition-all border border-slate-700/60">
-                    <div class="flex items-center gap-x-3">
-                        <i class="fa-solid fa-moon text-amber-400" id="theme-icon"></i>
-                        <span id="theme-label" class="font-medium text-gray-200">Dark Mode</span>
-                    </div>
-                    <div id="theme-toggle-track" class="w-9 h-5 bg-slate-700 rounded-full relative transition-colors">
-                        <div id="theme-toggle-dot"
-                            class="w-4 h-4 bg-white rounded-full absolute top-0.5 left-0.5 transition-all"></div>
-                    </div>
-                </button>
-
                 <!-- Export Button -->
                 <button onclick="exportCSV()"
                     class="w-full flex items-center justify-center gap-x-2 bg-slate-800 hover:bg-slate-700 px-4 py-3 rounded-2xl text-sm font-medium transition-colors border border-slate-700/60 text-gray-200">
@@ -603,36 +213,37 @@
         <div class="flex-1 flex flex-col overflow-hidden">
             <!-- HEADER -->
             <header
-                class="bg-slate-900 border-b border-slate-800 px-4 md:px-8 py-5 flex items-center justify-between gap-x-4">
-                <div class="flex items-center gap-x-3 shrink-0">
+                class="relative z-[25] bg-slate-900 border-b border-slate-800 px-4 md:px-8 py-4 flex items-center justify-between gap-x-4 shrink-0">
+                <div class="flex items-center gap-x-3 min-w-0">
                     <!-- Hamburger menu button -->
                     <button onclick="toggleSidebar()"
-                        class="md:hidden text-gray-400 hover:text-white p-2 cursor-pointer focus:outline-none">
+                        class="md:hidden text-gray-400 hover:text-white p-2 cursor-pointer focus:outline-none shrink-0">
                         <i class="fa-solid fa-bars text-xl"></i>
                     </button>
-                    <h2 id="current-tracker-name" class="text-xl md:text-2xl font-semibold text-white">Personal</h2>
+                    <h2 id="current-tracker-name" class="text-xl md:text-2xl font-semibold text-white truncate">Personal</h2>
                     <span id="tracker-status"
-                        class="hidden sm:inline-block px-3 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-400 rounded-2xl">Active</span>
+                        class="hidden sm:inline-block px-3 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-400 rounded-2xl shrink-0">Active</span>
                 </div>
 
                 <div class="flex-1 max-w-md hidden md:block">
                     <div class="relative">
                         <input id="search-input" onkeyup="filterEntries()" type="text"
                             placeholder="Search description, remarks, or amount..."
-                            class="w-full bg-slate-800 border border-slate-700 focus:border-blue-500 rounded-3xl py-3 px-5 pl-12 text-sm outline-none transition-all">
-                        <div class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400">
+                            class="w-full bg-slate-800 border border-slate-700 focus:border-blue-500 rounded-3xl py-2.5 px-5 pl-12 text-sm outline-none transition-all">
+                        <div class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-x-3 shrink-0">
+                <div class="flex items-center gap-x-2.5 sm:gap-x-3 shrink-0">
                     <button onclick="showNewEntryModal()"
-                        class="flex items-center gap-x-2 bg-blue-600 hover:bg-blue-700 transition-colors text-white px-4 md:px-6 py-2.5 md:py-3 rounded-3xl font-medium text-xs md:text-sm shadow-lg shadow-blue-500/30">
+                        class="flex items-center gap-x-2 bg-blue-600 hover:bg-blue-700 transition-colors text-white px-4 md:px-5 py-2.5 rounded-3xl font-medium text-xs md:text-sm shadow-lg shadow-blue-500/30 whitespace-nowrap cursor-pointer">
                         <i class="fa-solid fa-plus text-sm"></i>
                         <span class="hidden sm:inline">New Entry</span>
                         <span class="sm:hidden">New</span>
                     </button>
+                    {% include "partials/profile_menu.html" %}
                 </div>
             </header>
 
@@ -653,24 +264,25 @@
 
 
                 <!-- SUMMARY CARDS -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 p-4 md:p-8 bg-slate-950 shrink-0"
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 px-4 md:px-8 pt-4 md:pt-6 pb-4 bg-slate-950 shrink-0"
                     id="summary-cards">
                     <!-- Populated by JS -->
                 </div>
+
                 <!-- EXPENSE SNAPSHOT CARD -->
-                <div class="px-4 md:px-8 pt-4 md:pt-8 mb-5 bg-slate-950 shrink-0">
+                <div class="px-4 md:px-8 pb-5 bg-slate-950 shrink-0">
                     <div
                         class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 dashboard-card flex flex-col justify-between">
                         <div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-                                <div>
+                            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-4">
+                                <div class="min-w-0">
                                     <h3 class="text-sm font-semibold uppercase tracking-widest text-gray-400">Expense
                                         Snapshot</h3>
-                                    <p class="text-xs text-gray-500">Overview of recent monthly analytics</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">Overview of recent monthly analytics</p>
                                 </div>
-                                <div class="flex flex-wrap items-center gap-2 max-w-full">
+                                <div class="flex flex-wrap items-center gap-2.5 max-w-full">
                                     <!-- Dynamic Category Pills -->
-                                    <div class="flex items-center gap-1.5 bg-slate-950/40 p-1 rounded-xl border border-slate-800/80 overflow-x-auto max-w-xs sm:max-w-md"
+                                    <div class="flex items-center gap-1 bg-slate-950/40 p-1 rounded-xl border border-slate-800/80 overflow-x-auto max-w-full sm:max-w-md min-h-[36px]"
                                         id="category-filter-pills">
                                         <!-- Dynamic pill buttons injected by JS -->
                                     </div>
@@ -680,7 +292,7 @@
                                         <span
                                             class="hidden sm:inline text-[10px] font-bold text-gray-500 uppercase tracking-wider">Range:</span>
                                         <select id="graph-range-select" onchange="changeGraphRange(this.value)"
-                                            class="bg-slate-800 border border-slate-700 text-gray-300 focus:border-blue-500 rounded-xl py-1.5 px-3 text-[11px] outline-none transition-all cursor-pointer">
+                                            class="h-9 bg-slate-800 border border-slate-700 text-gray-300 focus:border-blue-500 rounded-xl px-3 text-[11px] outline-none transition-all cursor-pointer">
                                             <option value="this-month">This Month</option>
                                             <option value="6-months" selected>Last 6 Months</option>
                                             <option value="this-year">This Year</option>
@@ -694,10 +306,10 @@
                                         <span
                                             class="hidden sm:inline text-[10px] font-bold text-gray-500 uppercase tracking-wider">Style:</span>
                                         <select id="graph-style-select" onchange="changeGraphStyle(this.value)"
-                                            class="bg-slate-800 border border-slate-700 text-gray-300 focus:border-blue-500 rounded-xl py-1.5 px-3 text-[11px] outline-none transition-all cursor-pointer">
+                                            class="h-9 bg-slate-800 border border-slate-700 text-gray-300 focus:border-blue-500 rounded-xl px-3 text-[11px] outline-none transition-all cursor-pointer">
+                                            <option value="line" selected>Line Chart</option>
                                             <option value="mixed">Mixed (Bar + Line)</option>
                                             <option value="bar">Bar Chart</option>
-                                            <option value="line">Line Chart</option>
                                         </select>
                                     </div>
                                 </div>
@@ -705,7 +317,7 @@
 
                             <!-- Real Expense Chart (Chart.js) -->
                             <div
-                                class="h-48 w-full relative overflow-hidden mt-6 mb-2 rounded-2xl chart-container-bg p-2">
+                                class="h-52 w-full relative overflow-hidden mt-3 rounded-2xl chart-container-bg p-3">
                                 <canvas id="expense-chart" class="w-full h-full"></canvas>
                             </div>
                         </div>
@@ -713,36 +325,38 @@
                 </div>
 
                 <!-- FILTERS -->
-                <div class="px-4 md:px-8 pb-4 bg-slate-950 border-b border-slate-800 shrink-0">
+                <div class="px-4 md:px-8 py-3.5 bg-slate-950 border-y border-slate-800/70 shrink-0">
                     <div class="flex items-center gap-2 flex-wrap" id="filter-buttons">
                         <!-- Populated by JS -->
                     </div>
                 </div>
 
                 <!-- ENTRIES CONTAINER -->
-                <div class="px-4 md:px-8 py-4 md:py-6 bg-slate-950 flex-1" id="entries-container">
+                <div class="px-4 md:px-8 py-5 bg-slate-950 flex-1" id="entries-container">
                     <!-- Responsive Table View -->
                     <div
                         class="bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 overflow-x-auto w-full shadow-sm">
-                        <table class="w-full min-w-[500px] sm:min-w-full">
+                        <table class="w-full min-w-[560px]">
                             <thead>
                                 <tr class="border-b border-slate-800 bg-slate-950">
                                     <th
-                                        class="text-left py-4 px-4 md:py-5 md:px-8 text-xs font-medium text-gray-400 uppercase tracking-wider">
+                                        class="text-left py-4 px-4 md:px-6 text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">
                                         Date</th>
                                     <th
-                                        class="text-left py-4 px-4 md:py-5 md:px-8 text-xs font-medium text-gray-400 uppercase tracking-wider">
+                                        class="text-left py-4 px-4 md:px-6 text-xs font-medium text-gray-400 uppercase tracking-wider">
                                         Description</th>
                                     <th
-                                        class="text-left py-4 px-4 md:py-5 md:px-8 text-xs font-medium text-gray-400 uppercase tracking-wider">
+                                        class="text-left py-4 px-4 md:px-6 text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">
                                         Type</th>
                                     <th
-                                        class="text-right py-4 px-4 md:py-5 md:px-8 text-xs font-medium text-gray-400 uppercase tracking-wider">
+                                        class="text-right py-4 px-4 md:px-6 text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">
                                         Amount</th>
                                     <th
-                                        class="hidden sm:table-cell text-left py-4 px-4 md:py-5 md:px-8 text-xs font-medium text-gray-400 uppercase tracking-wider">
+                                        class="hidden sm:table-cell text-left py-4 px-4 md:px-6 text-xs font-medium text-gray-400 uppercase tracking-wider">
                                         Remarks</th>
-                                    <th class="w-20 py-4 px-4 md:py-5 md:px-8"></th>
+                                    <th
+                                        class="w-24 text-right py-4 px-4 md:px-6 text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                                        Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="entries-table-body" class="divide-y divide-slate-800 text-sm">
@@ -757,60 +371,66 @@
 
     <!-- ENTRY MODAL -->
     <div id="entry-modal"
-        class="hidden fixed inset-0 bg-black/70 backdrop-blur-xl z-50 flex items-center justify-center">
-        <div class="modal bg-slate-900 w-full max-w-lg mx-4 rounded-3xl border border-slate-700 shadow-2xl">
-            <div class="px-8 pt-8 pb-6">
-                <h3 id="modal-title" class="text-2xl font-semibold mb-8">New Entry</h3>
+        class="hidden fixed inset-0 bg-black/70 backdrop-blur-xl z-50 flex items-center justify-center p-4">
+        <div class="modal bg-slate-900 w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl border border-slate-700 shadow-2xl">
+            <div class="p-6 sm:p-8">
+                <h3 id="modal-title" class="text-xl sm:text-2xl font-semibold mb-6">New Entry</h3>
 
-                <form id="entry-form" onsubmit="handleEntrySubmit(event)">
+                <form id="entry-form" onsubmit="handleEntrySubmit(event)" class="space-y-4 sm:space-y-5">
                     <input type="hidden" id="entry-id">
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <div>
+                        <label for="entry-tracker-select" class="block text-xs text-gray-400 mb-2">TRACKER</label>
+                        <select id="entry-tracker-select" required onchange="updateEntryCurrencySymbol(this.value)"
+                            class="w-full h-[50px] bg-slate-800 border border-slate-700 rounded-2xl px-4 text-sm focus:outline-none focus:border-blue-500"></select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs text-gray-400 mb-2">DATE</label>
                             <input type="date" id="entry-date" required
-                                class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-5 py-4 text-sm focus:outline-none focus:border-blue-500">
+                                class="w-full h-[50px] bg-slate-800 border border-slate-700 rounded-2xl px-4 text-sm focus:outline-none focus:border-blue-500">
                         </div>
                         <div>
                             <label class="block text-xs text-gray-400 mb-2">TYPE</label>
-                            <div class="flex rounded-2xl overflow-hidden border border-slate-700">
+                            <div class="flex h-[50px] rounded-2xl overflow-hidden border border-slate-700">
                                 <button type="button" onclick="setEntryType('income')" id="type-income"
-                                    class="flex-1 py-4 text-sm font-medium transition-colors">INCOME</button>
+                                    class="flex-1 text-xs sm:text-sm font-medium transition-colors cursor-pointer">INCOME</button>
                                 <button type="button" onclick="setEntryType('expense')" id="type-expense"
-                                    class="flex-1 py-4 text-sm font-medium transition-colors">EXPENSE</button>
+                                    class="flex-1 text-xs sm:text-sm font-medium transition-colors cursor-pointer">EXPENSE</button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="mt-4 sm:mt-6">
+                    <div>
                         <label class="block text-xs text-gray-400 mb-2">DESCRIPTION</label>
                         <input type="text" id="entry-description" required placeholder="Salary, Grocery, etc."
-                            class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-5 py-4 text-sm focus:outline-none focus:border-blue-500">
+                            class="w-full h-[50px] bg-slate-800 border border-slate-700 rounded-2xl px-4 text-sm focus:outline-none focus:border-blue-500">
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs text-gray-400 mb-2">AMOUNT</label>
                             <div class="relative">
-                                <span class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400">₹</span>
+                                <span id="entry-currency-symbol" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-semibold pointer-events-none">₹</span>
                                 <input type="number" id="entry-amount" required step="0.01" placeholder="0.00"
-                                    class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-10 py-4 text-sm focus:outline-none focus:border-blue-500">
+                                    class="w-full h-[50px] bg-slate-800 border border-slate-700 rounded-2xl pl-12 pr-4 text-sm tabular-nums focus:outline-none focus:border-blue-500">
                             </div>
                         </div>
                         <div>
                             <label class="block text-xs text-gray-400 mb-2">REMARKS</label>
                             <input type="text" id="entry-remarks" placeholder="Optional"
-                                class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-5 py-4 text-sm focus:outline-none focus:border-blue-500">
+                                class="w-full h-[50px] bg-slate-800 border border-slate-700 rounded-2xl px-4 text-sm focus:outline-none focus:border-blue-500">
                         </div>
                     </div>
 
-                    <div class="flex gap-x-4 mt-10">
+                    <div class="flex gap-x-3 pt-2">
                         <button type="button" onclick="hideEntryModal()"
-                            class="flex-1 py-4 text-sm font-medium border border-slate-700 hover:bg-slate-800 rounded-3xl transition-colors">
+                            class="flex-1 py-3.5 text-sm font-medium border border-slate-700 hover:bg-slate-800 rounded-2xl transition-colors cursor-pointer">
                             Cancel
                         </button>
                         <button type="submit"
-                            class="flex-1 py-4 text-sm font-semibold bg-blue-600 hover:bg-blue-700 rounded-3xl transition-colors">
+                            class="flex-1 py-3.5 text-sm font-semibold bg-blue-600 hover:bg-blue-700 rounded-2xl transition-colors cursor-pointer">
                             Save Entry
                         </button>
                     </div>
@@ -821,24 +441,70 @@
 
     <!-- NEW TRACKER MODAL -->
     <div id="new-tracker-modal"
-        class="hidden fixed inset-0 bg-black/70 backdrop-blur-xl z-50 flex items-center justify-center">
-        <div class="modal bg-slate-900 w-full max-w-md mx-4 rounded-3xl border border-slate-700 shadow-2xl">
-            <div class="p-8">
-                <h3 class="text-2xl font-semibold mb-6">Create New Tracker</h3>
+        class="hidden fixed inset-0 bg-black/70 backdrop-blur-xl z-50 flex items-center justify-center p-4">
+        <div class="modal bg-slate-900 w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl border border-slate-700 shadow-2xl">
+            <div class="p-6 sm:p-8">
+                <h3 class="text-xl sm:text-2xl font-semibold mb-6">Create New Tracker</h3>
 
-                <div class="mb-6">
+                <div class="mb-5">
                     <label class="block text-xs text-gray-400 mb-2">TRACKER NAME</label>
                     <input id="new-tracker-name" type="text" placeholder="Vacation Fund"
                         class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-blue-500">
                 </div>
 
-                <div class="flex gap-x-4">
+                <div class="mb-6">
+                    <label class="block text-xs text-gray-400 mb-2">CURRENCY</label>
+                    <div id="tracker-currency-options" class="grid grid-cols-2 gap-2.5">
+                        <button type="button" data-currency="INR" onclick="selectNewTrackerCurrency('INR')"
+                            class="tracker-currency-btn flex items-center gap-2.5 px-4 py-3 rounded-2xl border border-slate-700 bg-slate-800/60 hover:border-blue-500/50 text-left transition-all cursor-pointer">
+                            <span class="w-8 h-8 rounded-xl bg-slate-900/70 flex items-center justify-center text-sm font-bold shrink-0">
+                                <i class="fa-solid fa-indian-rupee-sign"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-bold leading-tight">Rupee</span>
+                                <span class="block text-[10px] text-gray-400 font-mono">INR · ₹</span>
+                            </span>
+                        </button>
+                        <button type="button" data-currency="USD" onclick="selectNewTrackerCurrency('USD')"
+                            class="tracker-currency-btn flex items-center gap-2.5 px-4 py-3 rounded-2xl border border-slate-700 bg-slate-800/60 hover:border-blue-500/50 text-left transition-all cursor-pointer">
+                            <span class="w-8 h-8 rounded-xl bg-slate-900/70 flex items-center justify-center text-sm font-bold shrink-0">
+                                <i class="fa-solid fa-dollar-sign"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-bold leading-tight">Dollar</span>
+                                <span class="block text-[10px] text-gray-400 font-mono">USD · $</span>
+                            </span>
+                        </button>
+                        <button type="button" data-currency="AED" onclick="selectNewTrackerCurrency('AED')"
+                            class="tracker-currency-btn flex items-center gap-2.5 px-4 py-3 rounded-2xl border border-slate-700 bg-slate-800/60 hover:border-blue-500/50 text-left transition-all cursor-pointer">
+                            <span class="w-8 h-8 rounded-xl bg-slate-900/70 flex items-center justify-center text-[10px] font-extrabold tracking-tight shrink-0">
+                                AED
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-bold leading-tight">Dirham</span>
+                                <span class="block text-[10px] text-gray-400 font-mono">AED · د.إ</span>
+                            </span>
+                        </button>
+                        <button type="button" data-currency="EUR" onclick="selectNewTrackerCurrency('EUR')"
+                            class="tracker-currency-btn flex items-center gap-2.5 px-4 py-3 rounded-2xl border border-slate-700 bg-slate-800/60 hover:border-blue-500/50 text-left transition-all cursor-pointer">
+                            <span class="w-8 h-8 rounded-xl bg-slate-900/70 flex items-center justify-center text-sm font-bold shrink-0">
+                                <i class="fa-solid fa-euro-sign"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-bold leading-tight">Euro</span>
+                                <span class="block text-[10px] text-gray-400 font-mono">EUR · €</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex gap-x-3">
                     <button onclick="hideNewTrackerModal()"
-                        class="flex-1 py-4 border border-slate-700 rounded-3xl hover:bg-slate-800 transition-colors">
+                        class="flex-1 py-3.5 border border-slate-700 rounded-2xl hover:bg-slate-800 transition-colors cursor-pointer text-sm font-medium">
                         Cancel
                     </button>
                     <button onclick="createNewTracker()"
-                        class="flex-1 py-4 bg-blue-600 hover:bg-blue-700 rounded-3xl transition-colors font-medium">
+                        class="flex-1 py-3.5 bg-blue-600 hover:bg-blue-700 rounded-2xl transition-colors font-semibold text-sm cursor-pointer">
                         Create Tracker
                     </button>
                 </div>
@@ -850,8 +516,8 @@
 
     <!-- DELETE CONFIRMATION MODAL -->
     <div id="delete-confirm-modal"
-        class="hidden fixed inset-0 bg-black/70 backdrop-blur-xl z-50 flex items-center justify-center">
-        <div class="modal bg-slate-900 w-full max-w-sm mx-4 rounded-3xl border border-slate-700 shadow-2xl p-8">
+        class="hidden fixed inset-0 bg-black/70 backdrop-blur-xl z-50 flex items-center justify-center p-4">
+        <div class="modal bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-700 shadow-2xl p-6 sm:p-8">
             <div class="text-center">
                 <div class="w-16 h-16 mx-auto bg-red-500/10 rounded-2xl flex items-center justify-center mb-6">
                     <i class="fa-solid fa-triangle-exclamation text-3xl text-red-500"></i>
@@ -889,36 +555,36 @@
 
         // Chart.js State and Constants
         let expenseChartInstance = null;
-        let currentGraphStyle = 'mixed';
+        let currentGraphStyle = 'line';
 
         function getChartDataForRange(range, entries) {
             let labels = [];
             let keys = [];
             let incomes = [];
             let expenses = [];
-            
+
             const today = new Date();
             const todayYear = today.getFullYear();
             const todayMonth = today.getMonth(); // 0-based
-            
+
             if (range === 'this-month') {
                 // Daily breakdown of the current month
                 const daysInMonth = new Date(todayYear, todayMonth + 1, 0).getDate();
-                
+
                 for (let d = 1; d <= daysInMonth; d++) {
                     labels.push(d.toString());
                     const mm = (todayMonth + 1).toString().padStart(2, '0');
                     const dd = d.toString().padStart(2, '0');
                     keys.push(`${todayYear}-${mm}-${dd}`);
                 }
-                
+
                 const dailyExpenses = {};
                 const dailyIncomes = {};
                 keys.forEach(k => {
                     dailyExpenses[k] = 0;
                     dailyIncomes[k] = 0;
                 });
-                
+
                 entries.forEach(e => {
                     if (e.date in dailyExpenses) {
                         const amt = parseFloat(e.amount) || 0;
@@ -929,10 +595,10 @@
                         }
                     }
                 });
-                
+
                 incomes = keys.map(k => dailyIncomes[k]);
                 expenses = keys.map(k => dailyExpenses[k]);
-                
+
             } else if (range === '6-months') {
                 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
                 for (let i = 5; i >= 0; i--) {
@@ -941,14 +607,14 @@
                     keys.push(key);
                     labels.push(monthNames[d.getMonth()]);
                 }
-                
+
                 const monthlyExpenses = {};
                 const monthlyIncomes = {};
                 keys.forEach(k => {
                     monthlyExpenses[k] = 0;
                     monthlyIncomes[k] = 0;
                 });
-                
+
                 entries.forEach(e => {
                     const k = getEntryMonthKey(e.date);
                     if (k && k in monthlyExpenses) {
@@ -960,10 +626,10 @@
                         }
                     }
                 });
-                
+
                 incomes = keys.map(k => monthlyIncomes[k]);
                 expenses = keys.map(k => monthlyExpenses[k]);
-                
+
             } else if (range === 'this-year') {
                 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
                 for (let m = 0; m < 12; m++) {
@@ -971,14 +637,14 @@
                     keys.push(key);
                     labels.push(monthNames[m]);
                 }
-                
+
                 const monthlyExpenses = {};
                 const monthlyIncomes = {};
                 keys.forEach(k => {
                     monthlyExpenses[k] = 0;
                     monthlyIncomes[k] = 0;
                 });
-                
+
                 entries.forEach(e => {
                     const k = getEntryMonthKey(e.date);
                     if (k && k in monthlyExpenses) {
@@ -990,24 +656,24 @@
                         }
                     }
                 });
-                
+
                 incomes = keys.map(k => monthlyIncomes[k]);
                 expenses = keys.map(k => monthlyExpenses[k]);
-                
+
             } else if (range === '3-years') {
                 for (let i = 2; i >= 0; i--) {
                     const yr = todayYear - i;
                     keys.push(yr.toString());
                     labels.push(yr.toString());
                 }
-                
+
                 const yearlyExpenses = {};
                 const yearlyIncomes = {};
                 keys.forEach(k => {
                     yearlyExpenses[k] = 0;
                     yearlyIncomes[k] = 0;
                 });
-                
+
                 entries.forEach(e => {
                     const parts = e.date.split('-');
                     if (parts.length > 0) {
@@ -1022,10 +688,10 @@
                         }
                     }
                 });
-                
+
                 incomes = keys.map(k => yearlyIncomes[k]);
                 expenses = keys.map(k => yearlyExpenses[k]);
-                
+
             } else if (range === 'all') {
                 const yearsSet = new Set();
                 entries.forEach(e => {
@@ -1035,18 +701,18 @@
                     }
                 });
                 yearsSet.add(todayYear.toString());
-                
+
                 const sortedYears = Array.from(yearsSet).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
                 keys = sortedYears;
                 labels = sortedYears;
-                
+
                 const yearlyExpenses = {};
                 const yearlyIncomes = {};
                 keys.forEach(k => {
                     yearlyExpenses[k] = 0;
                     yearlyIncomes[k] = 0;
                 });
-                
+
                 entries.forEach(e => {
                     const parts = e.date.split('-');
                     if (parts.length > 0) {
@@ -1061,11 +727,11 @@
                         }
                     }
                 });
-                
+
                 incomes = keys.map(k => yearlyIncomes[k]);
                 expenses = keys.map(k => yearlyExpenses[k]);
             }
-            
+
             return { labels, incomes, expenses };
         }
 
@@ -1083,11 +749,6 @@
             toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
             document.body.appendChild(toast);
             setTimeout(() => toast.remove(), 4000);
-        }
-
-        // Default trackers fallback — only used if DB+localStorage both empty
-        function initializeDefaultTrackers() {
-            // Already populated from DB — do not override
         }
 
         async function migrateLocalStorageToDb() {
@@ -1157,11 +818,6 @@
             }
         }
 
-        // Deprecated bulk save in favor of view CRUD APIs
-        async function saveData() {
-            // Keep empty to prevent any potential legacy calls from throwing error
-        }
-
         // Render trackers in sidebar
         function renderTrackers() {
             const container = document.getElementById('tracker-list');
@@ -1172,13 +828,13 @@
                 const isActive = key === currentTrackerId;
 
                 const div = document.createElement('div');
-                div.className = `px-5 py-3.5 rounded-2xl flex items-center justify-between cursor-pointer sidebar-link ${isActive ? 'bg-blue-600 text-white' : 'hover:bg-slate-800'}`;
+                div.className = `px-4 py-3 rounded-2xl flex items-center justify-between gap-2 cursor-pointer sidebar-link ${isActive ? 'bg-blue-600 text-white' : 'hover:bg-slate-800'}`;
                 div.innerHTML = `
-                    <div class="flex items-center gap-x-3">
-                        <i class="fa-solid fa-wallet ${isActive ? 'text-white' : 'text-gray-400'}"></i>
-                        <span class="font-medium">${tracker.name}</span>
+                    <div class="flex items-center gap-x-3 min-w-0">
+                        <i class="fa-solid fa-wallet shrink-0 ${isActive ? 'text-white' : 'text-gray-400'}"></i>
+                        <span class="font-medium truncate">${tracker.name}</span>
                     </div>
-                    ${isActive ? `<span class="text-xs bg-blue-500/30 px-2.5 py-0.5 rounded-xl">active</span>` : ''}
+                    ${isActive ? `<span class="text-[11px] bg-blue-500/30 px-2.5 py-0.5 rounded-xl shrink-0">active</span>` : ''}
                 `;
                 div.onclick = () => switchTracker(key);
                 container.appendChild(div);
@@ -1191,7 +847,61 @@
             renderAll();
         }
 
+        let selectedNewTrackerCurrency = 'INR';
+
+        const CURRENCY_META = {
+            INR: { symbol: '₹', label: 'INR', iconHtml: '<i class="fa-solid fa-indian-rupee-sign"></i>' },
+            USD: { symbol: '$', label: 'USD', iconHtml: '<i class="fa-solid fa-dollar-sign"></i>' },
+            AED: { symbol: 'AED ', label: 'AED', iconHtml: '<span class="text-[11px] font-extrabold">AED</span>' },
+            EUR: { symbol: '€', label: 'EUR', iconHtml: '<i class="fa-solid fa-euro-sign"></i>' }
+        };
+
+        function getCurrencyMeta(code) {
+            return CURRENCY_META[(code || 'INR').toUpperCase()] || CURRENCY_META.INR;
+        }
+
+        function getActiveCurrencyCode(trackerId) {
+            const id = trackerId || currentTrackerId;
+            if (id && id !== 'all' && trackers[id] && trackers[id].currency) {
+                return trackers[id].currency;
+            }
+            return 'INR';
+        }
+
+        function getActiveCurrencySymbol(trackerId) {
+            return getCurrencyMeta(getActiveCurrencyCode(trackerId)).symbol;
+        }
+
+        function formatMoney(amount, trackerId) {
+            const num = Number(amount) || 0;
+            const symbol = getActiveCurrencySymbol(trackerId);
+            const absStr = Math.abs(num).toLocaleString('en-IN');
+            return num < 0 ? `-${symbol}${absStr}` : `${symbol}${absStr}`;
+        }
+
+        function updateEntryCurrencySymbol(trackerId) {
+            const el = document.getElementById('entry-currency-symbol');
+            if (!el) return;
+            const code = getActiveCurrencyCode(trackerId);
+            el.textContent = code === 'AED' ? 'AED' : getCurrencyMeta(code).symbol;
+        }
+
+        function selectNewTrackerCurrency(code) {
+            selectedNewTrackerCurrency = CURRENCY_META[code] ? code : 'INR';
+            document.querySelectorAll('.tracker-currency-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-currency') === selectedNewTrackerCurrency;
+                if (isSelected) {
+                    btn.classList.add('pos-accent-pill', 'ring-2', 'ring-[var(--pos-accent-border)]');
+                    btn.classList.remove('border-slate-700', 'bg-slate-800/60');
+                } else {
+                    btn.classList.remove('pos-accent-pill', 'ring-2', 'ring-[var(--pos-accent-border)]');
+                    btn.classList.add('border-slate-700', 'bg-slate-800/60');
+                }
+            });
+        }
+
         function showNewTrackerModal() {
+            selectNewTrackerCurrency('INR');
             document.getElementById('new-tracker-modal').classList.remove('hidden');
             document.getElementById('new-tracker-name').focus();
         }
@@ -1208,7 +918,7 @@
                 const response = await fetch('/api/tracker/create/', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
-                    body: JSON.stringify({ name })
+                    body: JSON.stringify({ name, currency: selectedNewTrackerCurrency })
                 });
                 const result = await response.json();
                 if (result.status === 'success') {
@@ -1276,45 +986,46 @@
             });
 
             const label = getFilterLabel();
+            const activeMeta = getCurrencyMeta(getActiveCurrencyCode());
 
             const cards = [
                 {
                     title: "Balance",
-                    value: `₹${totalBalance.toLocaleString('en-IN')}`,
+                    value: formatMoney(totalBalance),
                     color: totalBalance >= 0 ? "text-emerald-400" : "text-red-400",
-                    icon: "fa-solid fa-wallet"
+                    iconHtml: activeMeta.iconHtml
                 },
                 {
                     title: "Total Entries",
                     value: entries.length,
                     color: "text-blue-400",
-                    icon: "fa-solid fa-list"
+                    iconHtml: '<i class="fa-solid fa-list"></i>'
                 },
                 {
                     title: `${label} Income`,
-                    value: `₹${filteredIncome.toLocaleString('en-IN')}`,
+                    value: formatMoney(filteredIncome),
                     color: "text-emerald-400",
-                    icon: "fa-solid fa-arrow-trend-up"
+                    iconHtml: '<i class="fa-solid fa-arrow-trend-up"></i>'
                 },
                 {
                     title: `${label} Expense`,
-                    value: `₹${filteredExpense.toLocaleString('en-IN')}`,
+                    value: formatMoney(filteredExpense),
                     color: "text-red-400",
-                    icon: "fa-solid fa-arrow-trend-down"
+                    iconHtml: '<i class="fa-solid fa-arrow-trend-down"></i>'
                 }
             ];
 
             cards.forEach(card => {
                 const div = document.createElement('div');
-                div.className = `bg-slate-900 border border-slate-800 rounded-3xl p-6 hover:-translate-y-1 transition-all duration-300`;
+                div.className = `bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 hover:-translate-y-1 transition-all duration-300 h-full flex flex-col justify-between`;
                 div.innerHTML = `
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <div class="text-xs uppercase tracking-widest text-gray-400">${card.title}</div>
-                            <div class="mt-3 text-3xl font-semibold ${card.color}">${card.value}</div>
+                    <div class="flex justify-between items-center gap-3">
+                        <div class="min-w-0">
+                            <div class="text-[11px] uppercase tracking-widest text-gray-400 truncate">${card.title}</div>
+                            <div class="mt-2.5 text-2xl xl:text-3xl font-semibold tabular-nums truncate ${card.color}">${card.value}</div>
                         </div>
-                        <div class="w-11 h-11 bg-slate-800 rounded-2xl flex items-center justify-center text-xl">
-                            <i class="${card.icon}"></i>
+                        <div class="w-11 h-11 bg-slate-800 rounded-2xl flex items-center justify-center text-lg shrink-0">
+                            ${card.iconHtml}
                         </div>
                     </div>
                 `;
@@ -1436,17 +1147,17 @@
                     : `<span class="inline-block px-3 py-1 text-xs font-medium bg-red-500/10 text-red-400 rounded-2xl">Expense</span>`;
 
                 row.innerHTML = `
-                    <td class="py-4 px-4 md:py-6 md:px-8 text-sm">${formatDate(entry.date)}</td>
-                    <td class="py-4 px-4 md:py-6 md:px-8 font-medium">${entry.description}</td>
-                    <td class="py-4 px-4 md:py-6 md:px-8">${typeBadge}</td>
-                    <td class="py-4 px-4 md:py-6 md:px-8 text-right font-semibold ${amountClass}">₹${parseFloat(entry.amount).toLocaleString('en-IN')}</td>
-                    <td class="hidden sm:table-cell py-4 px-4 md:py-6 md:px-8 text-sm text-gray-400">${entry.remarks || '-'}</td>
-                    <td class="py-4 px-4 md:py-6 md:px-8">
-                        <div class="flex gap-x-3 justify-end">
-                            <button onclick="editEntry('${entry.id}')" class="text-blue-400 hover:text-blue-300">
+                    <td class="py-4 px-4 md:px-6 text-sm whitespace-nowrap">${formatDate(entry.date)}</td>
+                    <td class="py-4 px-4 md:px-6 font-medium">${entry.description}</td>
+                    <td class="py-4 px-4 md:px-6 whitespace-nowrap">${typeBadge}</td>
+                    <td class="py-4 px-4 md:px-6 text-right font-semibold tabular-nums whitespace-nowrap ${amountClass}">${formatMoney(parseFloat(entry.amount))}</td>
+                    <td class="hidden sm:table-cell py-4 px-4 md:px-6 text-sm text-gray-400">${entry.remarks || '-'}</td>
+                    <td class="py-4 px-4 md:px-6 whitespace-nowrap">
+                        <div class="flex gap-x-3 justify-end items-center">
+                            <button onclick="editEntry('${entry.id}')" class="text-blue-400 hover:text-blue-300 cursor-pointer p-1" title="Edit">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button onclick="promptDeleteEntry('${entry.id}')" class="text-red-400 hover:text-red-300">
+                            <button onclick="promptDeleteEntry('${entry.id}')" class="text-red-400 hover:text-red-300 cursor-pointer p-1" title="Delete">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
@@ -1590,13 +1301,47 @@
             renderEntries();
         }
 
+        function populateEntryTrackerSelect(selectedId) {
+            const sel = document.getElementById('entry-tracker-select');
+            if (!sel) return '';
+            const keys = Object.keys(trackers || {});
+            sel.innerHTML = '';
+            keys.forEach(key => {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = trackers[key].name;
+                sel.appendChild(opt);
+            });
+            const fallback = (currentTrackerId && currentTrackerId !== 'all' && trackers[currentTrackerId])
+                ? currentTrackerId
+                : (keys[0] || '');
+            const chosen = (selectedId && trackers[selectedId]) ? selectedId : fallback;
+            if (chosen) sel.value = chosen;
+            updateEntryCurrencySymbol(chosen);
+            return chosen;
+        }
+
         // Entry CRUD
-        function showNewEntryModal() {
+        function showNewEntryModal(prefill) {
             editingEntryId = null;
             document.getElementById('modal-title').textContent = 'New Entry';
             document.getElementById('entry-form').reset();
             document.getElementById('entry-date').value = new Date().toISOString().split('T')[0];
-            setEntryType('expense');
+
+            const sel = document.getElementById('entry-tracker-select');
+            if (sel) sel.disabled = false;
+            populateEntryTrackerSelect(prefill && prefill.tracker ? prefill.tracker : null);
+
+            if (prefill && typeof prefill === 'object') {
+                if (prefill.desc) document.getElementById('entry-description').value = prefill.desc;
+                if (prefill.amount !== undefined && prefill.amount !== null && prefill.amount !== '') {
+                    document.getElementById('entry-amount').value = prefill.amount;
+                }
+                if (prefill.remarks) document.getElementById('entry-remarks').value = prefill.remarks;
+                setEntryType(prefill.type === 'income' ? 'income' : 'expense');
+            } else {
+                setEntryType('expense');
+            }
             document.getElementById('entry-modal').classList.remove('hidden');
         }
 
@@ -1609,8 +1354,8 @@
             const expenseBtn = document.getElementById('type-expense');
 
             // Reset both buttons to inactive state
-            incomeBtn.className = 'flex-1 py-4 text-sm font-medium transition-colors';
-            expenseBtn.className = 'flex-1 py-4 text-sm font-medium transition-colors';
+            incomeBtn.className = 'flex-1 h-full text-xs sm:text-sm font-medium transition-colors cursor-pointer';
+            expenseBtn.className = 'flex-1 h-full text-xs sm:text-sm font-medium transition-colors cursor-pointer';
 
             // Highlight only the selected one
             if (type === 'income') {
@@ -1639,6 +1384,10 @@
 
             const isEdit = !!editingEntryId;
             const entryId = editingEntryId || ('entry_' + Date.now());
+            const trackerSelect = document.getElementById('entry-tracker-select');
+            const targetTrackerId = (!isEdit && trackerSelect && trackerSelect.value && trackers[trackerSelect.value])
+                ? trackerSelect.value
+                : currentTrackerId;
 
             const entryData = {
                 id: isEdit ? editingEntryId : null,
@@ -1647,7 +1396,7 @@
                 description: description,
                 amount: amount,
                 remarks: remarks,
-                tracker_id: currentTrackerId
+                tracker_id: targetTrackerId
             };
 
             // Show loading state on button
@@ -1675,16 +1424,21 @@
                     // Update in-memory data immediately so table shows new entry right away
                     const savedId = result.entry_id || entryId;
                     const newEntry = { id: savedId, date, type, description, amount, remarks };
-                    const tracker = trackers[currentTrackerId];
-                    if (!tracker.entries) tracker.entries = [];
+                    const tracker = trackers[targetTrackerId];
+                    if (tracker) {
+                        if (!tracker.entries) tracker.entries = [];
+                        if (isEdit) {
+                            const idx = tracker.entries.findIndex(x => x.id === editingEntryId);
+                            if (idx >= 0) tracker.entries[idx] = newEntry;
+                            else tracker.entries.push(newEntry);
+                        } else {
+                            tracker.entries.push(newEntry);
+                        }
+                    }
 
-                    if (isEdit) {
-                        // Replace existing entry
-                        const idx = tracker.entries.findIndex(x => x.id === editingEntryId);
-                        if (idx >= 0) tracker.entries[idx] = newEntry;
-                        else tracker.entries.push(newEntry);
-                    } else {
-                        tracker.entries.push(newEntry);
+                    if (!isEdit && currentTrackerId !== 'all' && targetTrackerId && trackers[targetTrackerId]) {
+                        currentTrackerId = targetTrackerId;
+                        localStorage.setItem('expenseFlowCurrentTrackerId', targetTrackerId);
                     }
 
                     hideEntryModal();
@@ -1711,6 +1465,11 @@
 
             editingEntryId = id;
             document.getElementById('modal-title').textContent = 'Edit Entry';
+            const sel = document.getElementById('entry-tracker-select');
+            if (sel) {
+                populateEntryTrackerSelect(currentTrackerId);
+                sel.disabled = true;
+            }
 
             document.getElementById('entry-id').value = entry.id;
             document.getElementById('entry-date').value = entry.date;
@@ -1820,13 +1579,13 @@
             csvContent += `"Total Entries","${entries.length}"\n`;
             csvContent += `\n`;
             csvContent += `"--- Summary ---"\n`;
-            csvContent += `"Income","₹${totalIncome.toLocaleString('en-IN')}"\n`;
-            csvContent += `"Expense","₹${totalExpense.toLocaleString('en-IN')}"\n`;
-            csvContent += `"Balance","₹${balance.toLocaleString('en-IN')}"\n`;
+            csvContent += `"Income","${formatMoney(totalIncome)}"\n`;
+            csvContent += `"Expense","${formatMoney(totalExpense)}"\n`;
+            csvContent += `"Balance","${formatMoney(balance)}"\n`;
             csvContent += `\n`;
 
             // Data table header
-            csvContent += `"Date","Type","Description","Amount (₹)","Remarks"\n`;
+            csvContent += `"Date","Type","Description","Amount (${getCurrencyMeta(getActiveCurrencyCode()).symbol.trim()})","Remarks"\n`;
 
             // Rows
             entries.forEach(entry => {
@@ -1853,25 +1612,9 @@
             document.body.removeChild(link);
         }
 
-        // Theme
-        let isDarkMode = true;
-
-        function applyTheme(dark) {
-            const body = document.body;
-            const icon = document.getElementById('theme-icon');
-            const label = document.querySelector('#theme-label');
-
-            if (dark) {
-                body.classList.remove('light-mode');
-                if (icon) { icon.className = 'fa-solid fa-moon text-amber-400'; }
-                if (label) label.textContent = 'Dark Mode';
-            } else {
-                body.classList.add('light-mode');
-                if (icon) { icon.className = 'fa-solid fa-sun text-amber-400'; }
-                if (label) label.textContent = 'Light Mode';
-            }
-
-            // Update chart styling dynamically if instance exists
+        // Update chart styling dynamically when common theme toggles
+        window.addEventListener('themechange', function (e) {
+            const dark = e.detail.isDarkMode;
             if (expenseChartInstance) {
                 const gridColor = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
                 const textColor = dark ? '#6b7280' : '#94a3b8';
@@ -1889,19 +1632,7 @@
                 }
                 expenseChartInstance.update();
             }
-        }
-
-        function toggleTheme() {
-            isDarkMode = !isDarkMode;
-            applyTheme(isDarkMode);
-            localStorage.setItem('expenseFlowTheme', isDarkMode ? 'dark' : 'light');
-        }
-
-        function loadTheme() {
-            const saved = localStorage.getItem('expenseFlowTheme');
-            isDarkMode = saved !== 'light';
-            applyTheme(isDarkMode);
-        }
+        });
 
         function renderAll() {
             const isAll = currentTrackerId === 'all';
@@ -1945,12 +1676,13 @@
         function updateChartStyle() {
             if (!expenseChartInstance) return;
 
+            const accentHex = getLiveAccentHex();
             const datasets = expenseChartInstance.data.datasets;
             if (currentGraphStyle === 'bar') {
                 // Income
                 datasets[0].type = 'bar';
-                datasets[0].backgroundColor = 'rgba(59,130,246,0.25)';
-                datasets[0].borderColor = '#3b82f6';
+                datasets[0].backgroundColor = getLiveAccentRgba(0.32);
+                datasets[0].borderColor = accentHex;
                 datasets[0].borderWidth = 1.5;
                 datasets[0].borderRadius = 6;
                 datasets[0].pointRadius = 0;
@@ -1967,11 +1699,11 @@
             } else if (currentGraphStyle === 'line') {
                 // Income
                 datasets[0].type = 'line';
-                datasets[0].borderColor = '#3b82f6';
-                datasets[0].backgroundColor = 'rgba(59,130,246,0.12)';
+                datasets[0].borderColor = accentHex;
+                datasets[0].backgroundColor = getLiveAccentRgba(0.14);
                 datasets[0].borderWidth = 2;
                 datasets[0].pointRadius = 3;
-                datasets[0].pointBackgroundColor = '#3b82f6';
+                datasets[0].pointBackgroundColor = accentHex;
                 datasets[0].tension = 0.4;
                 datasets[0].fill = true;
 
@@ -1988,8 +1720,8 @@
                 // Mixed: Income as Bar, Expense as Line
                 // Income
                 datasets[0].type = 'bar';
-                datasets[0].backgroundColor = 'rgba(59,130,246,0.25)';
-                datasets[0].borderColor = '#3b82f6';
+                datasets[0].backgroundColor = getLiveAccentRgba(0.32);
+                datasets[0].borderColor = accentHex;
                 datasets[0].borderWidth = 1.5;
                 datasets[0].borderRadius = 6;
                 datasets[0].pointRadius = 0;
@@ -2041,17 +1773,21 @@
                 const textColor = isDark ? '#6b7280' : '#94a3b8';
 
                 expenseChartInstance = new Chart(canvas, {
-                    type: 'bar',
+                    type: 'line',
                     data: {
                         labels: chartData.labels,
                         datasets: [
                             {
                                 label: 'Income',
                                 data: chartData.incomes,
-                                backgroundColor: 'rgba(59,130,246,0.25)',
-                                borderColor: '#3b82f6',
-                                borderWidth: 1.5,
-                                borderRadius: 6,
+                                type: 'line',
+                                backgroundColor: getLiveAccentRgba(0.14),
+                                borderColor: getLiveAccentHex(),
+                                borderWidth: 2,
+                                pointRadius: 3,
+                                pointBackgroundColor: getLiveAccentHex(),
+                                tension: 0.4,
+                                fill: true,
                                 order: 2
                             },
                             {
@@ -2083,13 +1819,13 @@
                                 borderWidth: 1,
                                 padding: 10,
                                 callbacks: {
-                                    label: ctx => ` ₹${ctx.parsed.y.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
+                                    label: ctx => ` ${getActiveCurrencySymbol()}${ctx.parsed.y.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
                                 }
                             }
                         },
                         scales: {
                             x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 } } },
-                            y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 }, callback: v => '₹' + (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v) } }
+                            y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 }, callback: v => getActiveCurrencySymbol() + (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v) } }
                         }
                     }
                 });
@@ -2128,21 +1864,33 @@
             buttons.forEach(btn => {
                 const btnId = btn.getAttribute('data-tracker-id');
                 if (btnId === currentTrackerId) {
-                    btn.className = "px-3 py-1.5 text-xs rounded-lg font-medium transition-all duration-200 bg-blue-600 text-white border border-blue-500/20 shadow-sm shadow-blue-500/20";
+                    btn.className = "px-3 py-1.5 text-xs rounded-lg font-medium transition-all duration-200 bg-blue-600 text-white border border-blue-500/20 shadow-sm shadow-blue-500/20 whitespace-nowrap shrink-0 cursor-pointer";
                 } else {
-                    btn.className = "px-3 py-1.5 text-xs rounded-lg font-medium transition-all duration-200 bg-transparent hover:bg-slate-800/40 text-gray-400 hover:text-white";
+                    btn.className = "px-3 py-1.5 text-xs rounded-lg font-medium transition-all duration-200 bg-transparent hover:bg-slate-800/40 text-gray-400 hover:text-white whitespace-nowrap shrink-0 cursor-pointer";
                 }
             });
         }
 
         // Initialize everything
         async function initializeApp() {
-            loadTheme();
             loadData();
             renderAll();
 
             // One-time migration of old localStorage data to DB
             await migrateLocalStorageToDb();
+
+            // Support pre-filled New Entry opened from Budget Tracker ("Add to Expense")
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('new') === '1') {
+                showNewEntryModal({
+                    desc: urlParams.get('desc') || '',
+                    amount: urlParams.get('amount') || '',
+                    type: urlParams.get('type') === 'income' ? 'income' : 'expense',
+                    remarks: urlParams.get('remarks') || '',
+                    tracker: urlParams.get('tracker') || ''
+                });
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
 
             // Keyboard shortcuts
             document.addEventListener('keydown', function (e) {
@@ -2185,6 +1933,7 @@
         window.showNewTrackerModal = showNewTrackerModal;
         window.hideNewTrackerModal = hideNewTrackerModal;
         window.createNewTracker = createNewTracker;
+        window.selectNewTrackerCurrency = selectNewTrackerCurrency;
         window.deleteCurrentTracker = deleteCurrentTracker;
 
         window.setFilter = setFilter;
@@ -2199,26 +1948,8 @@
             updateExpenseChart();
         }
 
-        window.toggleTheme = toggleTheme;
         window.changeGraphStyle = changeGraphStyle;
         window.changeGraphRange = changeGraphRange;
-
-        // Toggles mobile side drawer
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            if (sidebar && overlay) {
-                const isHidden = sidebar.classList.contains('-translate-x-full');
-                if (isHidden) {
-                    sidebar.classList.remove('-translate-x-full');
-                    overlay.classList.remove('hidden');
-                } else {
-                    sidebar.classList.add('-translate-x-full');
-                    overlay.classList.add('hidden');
-                }
-            }
-        }
-        window.toggleSidebar = toggleSidebar;
 
         // Bridges mobile search input to desktop search handler
         function filterEntriesMobile() {
@@ -2232,8 +1963,15 @@
         window.filterEntriesMobile = filterEntriesMobile;
 
         // Boot the app
+        window.addEventListener('accentchange', function () {
+            updateChartStyle();
+        });
+        window.addEventListener('themechange', function () {
+            updateChartStyle();
+        });
         window.onload = initializeApp;
     </script>
+    {% include "partials/profile_modals.html" %}
 </body>
 
 </html>

@@ -3,11 +3,18 @@ from django.db import models
 # Create your models here.
 
 class Tracker(models.Model):
+    CURRENCY_CHOICES = [
+        ('INR', 'Rupee (₹)'),
+        ('USD', 'Dollar ($)'),
+        ('AED', 'Dirham (AED)'),
+        ('EUR', 'Euro (€)'),
+    ]
     tracker_id = models.CharField(max_length=100, unique=True, primary_key=True)
     name = models.CharField(max_length=100)
+    currency = models.CharField(max_length=10, choices=CURRENCY_CHOICES, default='INR')
 
     def __str__(self):
-        return self.name
+        return f"{self.name} ({self.currency})"
 
 class Entry(models.Model):
     entry_id = models.CharField(max_length=100, unique=True, primary_key=True)
@@ -68,6 +75,7 @@ class Reminder(models.Model):
     title = models.CharField(max_length=255)
     date = models.DateField()
     time = models.TimeField()
+    repeat_next_year = models.BooleanField(default=False)
     created_at = models.BigIntegerField()
     updated_at = models.BigIntegerField()
 
@@ -117,4 +125,91 @@ class MoneyCheckRecord(models.Model):
 
     def __str__(self):
         return f"[{self.type.upper()}] {self.name} - {self.amount} ({'Settled' if self.completed else 'Pending'})"
+
+
+class AppSetting(models.Model):
+    key = models.CharField(max_length=100, unique=True, primary_key=True)
+    value = models.TextField(blank=True, default='')
+
+    def __str__(self):
+        return self.key
+
+
+class JobLocation(models.Model):
+    name = models.CharField(max_length=120, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class JobOpportunity(models.Model):
+    STATUS_CHOICES = [
+        ('Not Applied', 'Not Applied'),
+        ('Applied', 'Applied'),
+        ('Called', 'Called'),
+        ('Interview', 'Interview'),
+        ('Rejected', 'Rejected'),
+    ]
+
+    job_id = models.CharField(max_length=100, unique=True, primary_key=True)
+    title = models.CharField(max_length=255)
+    company = models.CharField(max_length=255)
+    experience = models.CharField(max_length=120)
+    salary = models.CharField(max_length=120)
+    location = models.ForeignKey(JobLocation, on_delete=models.PROTECT, related_name='jobs')
+    description = models.TextField(blank=True, default='')
+    application_link = models.CharField(max_length=500, blank=True, default='')
+    is_selected = models.BooleanField(default=False)
+    status = models.CharField(max_length=30, choices=STATUS_CHOICES, default='Not Applied')
+    created_at = models.BigIntegerField(default=0)
+    updated_at = models.BigIntegerField(default=0)
+
+    class Meta:
+        ordering = ['-updated_at', '-created_at']
+
+    def __str__(self):
+        return f"{self.title} at {self.company} ({self.location.name})"
+
+
+class BudgetCategory(models.Model):
+    CURRENCY_CHOICES = [
+        ('INR', 'Rupee (₹)'),
+        ('USD', 'Dollar ($)'),
+        ('AED', 'Dirham (AED)'),
+        ('EUR', 'Euro (€)'),
+    ]
+    category_id = models.CharField(max_length=100, unique=True, primary_key=True)
+    name = models.CharField(max_length=120, unique=True)
+    expected_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    currency = models.CharField(max_length=10, choices=CURRENCY_CHOICES, default='INR')
+    created_at = models.BigIntegerField(default=0)
+    updated_at = models.BigIntegerField(default=0)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return f"{self.name} (Expected: {self.currency} {self.expected_amount})"
+
+
+class BudgetExpense(models.Model):
+    expense_id = models.CharField(max_length=100, unique=True, primary_key=True)
+    category = models.ForeignKey(BudgetCategory, on_delete=models.CASCADE, related_name='expenses')
+    title = models.CharField(max_length=255)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    date = models.DateField()
+    note = models.TextField(blank=True, default='')
+    created_at = models.BigIntegerField(default=0)
+    updated_at = models.BigIntegerField(default=0)
+
+    class Meta:
+        ordering = ['-date', '-created_at']
+
+    def __str__(self):
+        return f"{self.category.name}: {self.title} ({self.amount})"
+
 

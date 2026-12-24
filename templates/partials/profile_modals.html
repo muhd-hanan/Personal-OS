@@ -1,0 +1,1132 @@
+<!-- Common Profile Styles, Modals & Unified Theme Script -->
+<style>
+    /* Profile Trigger Button */
+    body:not(.light-mode) .pos-profile-btn {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #e2e8f0;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    body:not(.light-mode) .pos-profile-btn:hover,
+    body:not(.light-mode) .pos-profile-btn[aria-expanded="true"] {
+        background: rgba(59, 130, 246, 0.2);
+        border-color: rgba(59, 130, 246, 0.5);
+        color: #ffffff;
+    }
+
+    body.light-mode .pos-profile-btn {
+        background: rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        color: #1e293b;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    body.light-mode .pos-profile-btn:hover,
+    body.light-mode .pos-profile-btn[aria-expanded="true"] {
+        background: rgba(59, 130, 246, 0.12);
+        border-color: rgba(59, 130, 246, 0.45);
+        color: #1d4ed8;
+    }
+
+    /* Profile Dropdown Glass Panel */
+    .pos-profile-dropdown {
+        backdrop-filter: blur(24px) saturate(200%);
+        -webkit-backdrop-filter: blur(24px) saturate(200%);
+        animation: posDropdownPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        transform-origin: top right;
+    }
+
+    @keyframes posDropdownPop {
+        0% {
+            opacity: 0;
+            transform: scale(0.94) translateY(-6px);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    body:not(.light-mode) .pos-profile-dropdown {
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    body.light-mode .pos-profile-dropdown {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    body:not(.light-mode) .pos-dropdown-user {
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    body.light-mode .pos-dropdown-user {
+        background: rgba(15, 23, 42, 0.04);
+    }
+
+    .pos-avatar-badge {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    body:not(.light-mode) .pos-dropdown-title {
+        color: #f8fafc;
+    }
+
+    body.light-mode .pos-dropdown-title {
+        color: #0f172a;
+    }
+
+    body:not(.light-mode) .pos-dropdown-subtitle {
+        color: #94a3b8;
+    }
+
+    body.light-mode .pos-dropdown-subtitle {
+        color: #64748b;
+    }
+
+    body:not(.light-mode) .pos-dropdown-divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    body.light-mode .pos-dropdown-divider {
+        height: 1px;
+        background: rgba(15, 23, 42, 0.08);
+    }
+
+    body:not(.light-mode) .pos-menu-item {
+        color: #e2e8f0;
+    }
+
+    body:not(.light-mode) .pos-menu-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+    }
+
+    body.light-mode .pos-menu-item {
+        color: #1e293b;
+    }
+
+    body.light-mode .pos-menu-item:hover {
+        background: rgba(15, 23, 42, 0.06);
+        color: #0f172a;
+    }
+
+    body:not(.light-mode) .pos-menu-item-danger {
+        color: #f87171;
+    }
+
+    body:not(.light-mode) .pos-menu-item-danger:hover {
+        background: rgba(239, 68, 68, 0.14);
+        color: #fca5a5;
+    }
+
+    body.light-mode .pos-menu-item-danger {
+        color: #dc2626;
+    }
+
+    body.light-mode .pos-menu-item-danger:hover {
+        background: rgba(239, 68, 68, 0.1);
+        color: #b91c1c;
+    }
+
+    /* Profile Theme Switch */
+    body:not(.light-mode) #pos-theme-toggle-track {
+        background-color: #334155;
+    }
+
+    body.light-mode #pos-theme-toggle-track {
+        background-color: #3b82f6;
+    }
+
+    body:not(.light-mode) #pos-theme-toggle-dot {
+        transform: translateX(0px);
+    }
+
+    body.light-mode #pos-theme-toggle-dot {
+        transform: translateX(16px);
+    }
+
+    /* Shared Profile & Logout Modals */
+    .pos-modal-card {
+        backdrop-filter: blur(25px) saturate(200%);
+        -webkit-backdrop-filter: blur(25px) saturate(200%);
+        animation: posModalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes posModalPop {
+        0% {
+            opacity: 0;
+            transform: scale(0.92) translateY(16px);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    body:not(.light-mode) .pos-modal-card {
+        background: rgba(15, 22, 38, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
+    }
+
+    body.light-mode .pos-modal-card {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        color: #0f172a;
+    }
+
+    body:not(.light-mode) .pos-modal-surface {
+        background: rgba(2, 6, 23, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    body.light-mode .pos-modal-surface {
+        background: rgba(15, 23, 42, 0.04);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    body:not(.light-mode) .pos-modal-muted {
+        color: #94a3b8;
+    }
+
+    body.light-mode .pos-modal-muted {
+        color: #64748b;
+    }
+
+    body:not(.light-mode) .pos-modal-text {
+        color: #e2e8f0;
+    }
+
+    body.light-mode .pos-modal-text {
+        color: #1e293b;
+    }
+
+    body:not(.light-mode) .pos-btn-secondary {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #e2e8f0;
+    }
+
+    body:not(.light-mode) .pos-btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    body.light-mode .pos-btn-secondary {
+        background: rgba(15, 23, 42, 0.05);
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        color: #1e293b;
+    }
+
+    body.light-mode .pos-btn-secondary:hover {
+        background: rgba(15, 23, 42, 0.1);
+    }
+
+    .pos-btn-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #ffffff !important;
+        box-shadow: 0 8px 20px -6px rgba(220, 38, 38, 0.45);
+    }
+
+    .pos-btn-danger:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    }
+
+    /* ── GLOBAL PERSONAL-OS COSMIC FROSTED GLASSMORPHISM & DYNAMIC THEME ── */
+    :root {
+        --pos-accent: #8b5cf6;
+        --pos-accent-strong: #6366f1;
+        --pos-accent-ink: #ffffff;
+        --pos-accent-text: #c4b5fd;
+        --pos-accent-chart: #a78bfa;
+        --pos-accent-soft: rgba(139, 92, 246, 0.24);
+        --pos-accent-border: rgba(196, 181, 253, 0.36);
+        --pos-accent-glow: rgba(124, 58, 237, 0.45);
+        --pos-bg-top: rgba(124, 58, 237, 0.16);
+        --pos-bg-mid: #1c1644;
+        --pos-bg-deep: #090818;
+        --pos-card-top: rgba(64, 54, 128, 0.32);
+        --pos-card-bottom: rgba(14, 13, 34, 0.72);
+        --pos-card-border: rgba(196, 181, 253, 0.22);
+        --pos-card-sheen: rgba(167, 139, 250, 0.16);
+        --pos-sidebar-top: rgba(26, 22, 60, 0.62);
+        --pos-sidebar-bottom: rgba(12, 11, 30, 0.78);
+        --pos-header-bg: rgba(16, 14, 40, 0.5);
+        --pos-blob-1: rgba(139, 92, 246, 0.18);
+        --pos-blob-2: rgba(79, 70, 229, 0.15);
+        --pos-hero-top: rgba(124, 58, 237, 0.44);
+        --pos-hero-mid: rgba(79, 70, 229, 0.32);
+        --pos-hero-bottom: rgba(24, 21, 58, 0.72);
+        --pos-hero-ink: #ffffff;
+    }
+
+    /* Dark Mode Cosmic Atmosphere & Frosted Glass Surfaces */
+    body:not(.light-mode) {
+        background-color: var(--pos-bg-deep) !important;
+        background-image: radial-gradient(ellipse at 26% -4%, var(--pos-bg-top) 0%, rgba(0, 0, 0, 0) 56%), linear-gradient(180deg, var(--pos-bg-mid) 0%, var(--pos-bg-deep) 100%) !important;
+        color: #f4f3ff !important;
+    }
+
+    body.light-mode {
+        background: radial-gradient(ellipse at 25% 0%, var(--pos-bg-top) 0%, var(--pos-bg-mid) 45%, var(--pos-bg-deep) 100%) !important;
+        color: #0f172a !important;
+    }
+
+    body:not(.light-mode) .glass-bg-blobs .blob-1 {
+        background: radial-gradient(circle, var(--pos-blob-1) 0%, rgba(0, 0, 0, 0) 70%) !important;
+    }
+
+    body:not(.light-mode) .glass-bg-blobs .blob-2 {
+        background: radial-gradient(circle, var(--pos-blob-2) 0%, rgba(0, 0, 0, 0) 70%) !important;
+    }
+
+    body:not(.light-mode) #sidebar {
+        background: linear-gradient(180deg, var(--pos-sidebar-top) 0%, var(--pos-sidebar-bottom) 100%) !important;
+        backdrop-filter: blur(30px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+        border-color: var(--pos-card-border) !important;
+        box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06) !important;
+    }
+
+    body:not(.light-mode) .bg-slate-900:not(#sidebar):not(header),
+    body:not(.light-mode) .bg-slate-900\/50,
+    body:not(.light-mode) .bg-slate-900\/60,
+    body:not(.light-mode) .bg-slate-900\/80,
+    body:not(.light-mode) .bg-slate-900\/95,
+    body:not(.light-mode) .bg-\[\#0f172a\],
+    body:not(.light-mode) .dashboard-card,
+    body:not(.light-mode) .reminder-card,
+    body:not(.light-mode) .money-item-card,
+    body:not(.light-mode) .task-row-card {
+        background: linear-gradient(155deg, var(--pos-card-top) 0%, var(--pos-card-bottom) 100%) !important;
+        backdrop-filter: blur(28px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+        border: 1px solid var(--pos-card-border) !important;
+        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.2), inset 0 14px 32px -14px var(--pos-card-sheen), 0 22px 48px -16px rgba(4, 3, 18, 0.72) !important;
+    }
+
+    body.light-mode .bg-slate-900:not(#sidebar):not(header),
+    body.light-mode .dashboard-card,
+    body.light-mode .reminder-card,
+    body.light-mode .money-item-card {
+        background: linear-gradient(155deg, var(--pos-card-top) 0%, var(--pos-card-bottom) 100%) !important;
+        backdrop-filter: blur(26px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
+        border: 1px solid var(--pos-card-border) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 40px -14px var(--pos-card-sheen) !important;
+    }
+
+    body:not(.light-mode) .bg-slate-950,
+    body:not(.light-mode) .bg-slate-950\/20,
+    body:not(.light-mode) .bg-slate-950\/30,
+    body:not(.light-mode) .bg-slate-950\/35,
+    body:not(.light-mode) .bg-slate-950\/40,
+    body:not(.light-mode) .bg-slate-950\/45,
+    body:not(.light-mode) .bg-slate-950\/50,
+    body:not(.light-mode) .bg-slate-950\/60,
+    body:not(.light-mode) .bg-slate-950\/70,
+    body:not(.light-mode) .bg-slate-950\/80 {
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    body:not(.light-mode) main,
+    body:not(.light-mode) .flex-1.overflow-y-auto.bg-slate-950 {
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    body:not(.light-mode) .border-slate-800,
+    body:not(.light-mode) .border-slate-800\/50,
+    body:not(.light-mode) .border-slate-800\/60,
+    body:not(.light-mode) .border-slate-800\/70,
+    body:not(.light-mode) .border-slate-800\/80,
+    body:not(.light-mode) .border-slate-700,
+    body:not(.light-mode) .border-slate-700\/80 {
+        border-color: var(--pos-card-border) !important;
+    }
+
+    body:not(.light-mode) .bg-slate-800,
+    body:not(.light-mode) .bg-slate-800\/40,
+    body:not(.light-mode) .bg-slate-800\/50,
+    body:not(.light-mode) .bg-slate-800\/60,
+    body:not(.light-mode) .bg-slate-800\/80 {
+        background-color: rgba(255, 255, 255, 0.07) !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    body:not(.light-mode) .hover\:bg-slate-800:hover,
+    body:not(.light-mode) .hover\:bg-slate-800\/80:hover,
+    body:not(.light-mode) .hover\:bg-slate-800\/60:hover,
+    body:not(.light-mode) .hover\:bg-slate-700:hover {
+        background-color: var(--pos-accent-soft) !important;
+    }
+
+    body:not(.light-mode) header {
+        background-color: var(--pos-header-bg) !important;
+        backdrop-filter: blur(26px) saturate(185%) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+        border-color: var(--pos-card-border) !important;
+    }
+
+    /* Unified Luminous Frosted Pill & Primary Accent Surfaces */
+    .bg-blue-600,
+    .\!bg-blue-600,
+    body:not(.light-mode) .bg-blue-600,
+    body.light-mode .bg-blue-600,
+    body:not(.light-mode) .\!bg-blue-600,
+    body.light-mode .\!bg-blue-600,
+    body:not(.light-mode) .sidebar-link.bg-blue-600,
+    body.light-mode .sidebar-link.bg-blue-600 {
+        background: linear-gradient(135deg, var(--pos-accent) 0%, var(--pos-accent-strong) 100%) !important;
+        color: var(--pos-accent-ink) !important;
+        border: 1px solid var(--pos-accent-border) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px -4px var(--pos-accent-glow) !important;
+    }
+
+    .bg-blue-600:hover,
+    .hover\:bg-blue-700:hover,
+    body:not(.light-mode) .bg-blue-600:hover,
+    body.light-mode .bg-blue-600:hover {
+        background: linear-gradient(135deg, var(--pos-accent-strong) 0%, var(--pos-accent) 100%) !important;
+        color: var(--pos-accent-ink) !important;
+    }
+
+    .bg-blue-600 *,
+    .\!bg-blue-600 *,
+    body:not(.light-mode) .bg-blue-600 *,
+    body.light-mode .bg-blue-600 *,
+    body:not(.light-mode) .\!bg-blue-600 *,
+    body.light-mode .\!bg-blue-600 *,
+    body:not(.light-mode) .sidebar-link.bg-blue-600 i,
+    body:not(.light-mode) .sidebar-link.bg-blue-600 span,
+    body.light-mode .sidebar-link.bg-blue-600 i,
+    body.light-mode .sidebar-link.bg-blue-600 span {
+        color: var(--pos-accent-ink) !important;
+    }
+
+    .bg-blue-500 {
+        background-color: var(--pos-accent) !important;
+        color: var(--pos-accent-ink) !important;
+    }
+
+    .bg-blue-500\/10,
+    .bg-blue-500\/15,
+    .bg-blue-500\/20,
+    .bg-blue-600\/15,
+    .bg-blue-600\/20 {
+        background-color: var(--pos-accent-soft) !important;
+    }
+
+    .text-blue-400,
+    .text-blue-500,
+    .hover\:text-blue-400:hover,
+    .hover\:text-blue-300:hover,
+    body:not(.light-mode) .text-blue-400,
+    body.light-mode .text-blue-400 {
+        color: var(--pos-accent-text) !important;
+    }
+
+    .border-blue-500,
+    .border-blue-500\/20,
+    .border-blue-500\/25,
+    .border-blue-500\/30,
+    .border-blue-500\/40,
+    .border-blue-600,
+    .\!border-blue-600,
+    .hover\:border-blue-500\/40:hover,
+    .hover\:border-blue-500\/50:hover,
+    .focus\:border-blue-500:focus {
+        border-color: var(--pos-accent-border) !important;
+    }
+
+    /* Active tabs, selected diary/note cards, calendar days */
+    body:not(.light-mode) .active-tab,
+    body.light-mode .active-tab,
+    body:not(.light-mode) .tab-btn.active,
+    body.light-mode .tab-btn.active,
+    body:not(.light-mode) .calendar-cell.active-day,
+    body.light-mode .calendar-cell.active-day {
+        background: var(--pos-accent) !important;
+        background-color: var(--pos-accent) !important;
+        color: var(--pos-accent-ink) !important;
+        border: 1px solid var(--pos-accent-border) !important;
+        box-shadow: 0 8px 18px -6px var(--pos-accent-glow) !important;
+    }
+
+    .active-tab *,
+    .tab-btn.active *,
+    .calendar-cell.active-day * {
+        color: var(--pos-accent-ink) !important;
+    }
+
+    body:not(.light-mode) .note-card.active,
+    body.light-mode .note-card.active,
+    body:not(.light-mode) .entry-card.active,
+    body.light-mode .entry-card.active {
+        background: var(--pos-accent-soft) !important;
+        border-color: var(--pos-accent-border) !important;
+    }
+
+    /* Profile badge, theme switch track, focus outlines */
+    .pos-avatar-badge {
+        background: linear-gradient(135deg, var(--pos-accent), var(--pos-accent-strong)) !important;
+        color: var(--pos-accent-ink) !important;
+        border: 1px solid var(--pos-accent-border) !important;
+        box-shadow: 0 6px 14px -4px var(--pos-accent-glow) !important;
+    }
+
+    body.light-mode #pos-theme-toggle-track {
+        background: var(--pos-accent-text) !important;
+    }
+
+    .pos-accent-text { color: var(--pos-accent-text) !important; }
+    .pos-accent-bg { background: var(--pos-accent) !important; color: var(--pos-accent-ink) !important; }
+    .pos-accent-soft-bg { background: var(--pos-accent-soft) !important; border-color: var(--pos-accent-border) !important; }
+    .pos-accent-dot { background: var(--pos-accent-chart) !important; }
+
+    /* Custom Uploaded Background Wallpaper & Soft Frosted Inner-Blur Glass */
+    body.has-bg-image:not(.light-mode) {
+        background-color: #090818 !important;
+        background-image: linear-gradient(135deg, rgba(10, 9, 24, 0.34), rgba(10, 9, 24, 0.42)), var(--pos-bg-image) !important;
+        background-size: cover !important;
+        background-position: center center !important;
+        background-repeat: no-repeat !important;
+        background-attachment: fixed !important;
+    }
+
+    body.has-bg-image.light-mode {
+        background-color: #f1f5f9 !important;
+        background-image: linear-gradient(135deg, rgba(248, 250, 252, 0.24), rgba(241, 245, 249, 0.32)), var(--pos-bg-image) !important;
+        background-size: cover !important;
+        background-position: center center !important;
+        background-repeat: no-repeat !important;
+        background-attachment: fixed !important;
+    }
+
+    body.has-bg-image .glass-bg-blobs {
+        opacity: 0.05 !important;
+    }
+
+    body.has-bg-image:not(.light-mode) #sidebar {
+        background: rgba(14, 13, 34, 0.42) !important;
+        backdrop-filter: blur(14px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
+        border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+
+    body.has-bg-image.light-mode #sidebar {
+        background: rgba(255, 255, 255, 0.48) !important;
+        backdrop-filter: blur(14px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
+        border-color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    body.has-bg-image:not(.light-mode) header {
+        background: rgba(14, 13, 34, 0.34) !important;
+        backdrop-filter: blur(12px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+        border-color: rgba(255, 255, 255, 0.16) !important;
+    }
+
+    body.has-bg-image.light-mode header {
+        background: rgba(255, 255, 255, 0.42) !important;
+        backdrop-filter: blur(12px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+        border-color: rgba(255, 255, 255, 0.55) !important;
+    }
+
+    body.has-bg-image:not(.light-mode) .bg-slate-900:not(#sidebar):not(header),
+    body.has-bg-image:not(.light-mode) .dashboard-card,
+    body.has-bg-image:not(.light-mode) .reminder-card,
+    body.has-bg-image:not(.light-mode) .money-item-card,
+    body.has-bg-image:not(.light-mode) .task-row-card,
+    body.has-bg-image:not(.light-mode) .entry-card,
+    body.has-bg-image:not(.light-mode) .note-card,
+    body.has-bg-image:not(.light-mode) .lime-hero-card,
+    body.has-bg-image:not(.light-mode) .modal,
+    body.has-bg-image:not(.light-mode) .pos-modal-card {
+        background: linear-gradient(155deg, rgba(22, 20, 44, 0.34) 0%, rgba(12, 11, 28, 0.44) 100%) !important;
+        backdrop-filter: blur(10px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(10px) saturate(160%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 40px -14px rgba(0, 0, 0, 0.55) !important;
+    }
+
+    body.has-bg-image.light-mode .bg-slate-900:not(#sidebar):not(header),
+    body.has-bg-image.light-mode .dashboard-card,
+    body.has-bg-image.light-mode .reminder-card,
+    body.has-bg-image.light-mode .money-item-card,
+    body.has-bg-image.light-mode .task-row-card,
+    body.has-bg-image.light-mode .entry-card,
+    body.has-bg-image.light-mode .note-card,
+    body.has-bg-image.light-mode .modal,
+    body.has-bg-image.light-mode .pos-modal-card {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.3) 100%) !important;
+        backdrop-filter: blur(10px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(10px) saturate(165%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.62) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 16px 36px -14px rgba(15, 23, 42, 0.16) !important;
+    }
+
+    body.has-bg-image:not(.light-mode) .bg-slate-950\/20,
+    body.has-bg-image:not(.light-mode) .bg-slate-950\/30,
+    body.has-bg-image:not(.light-mode) .bg-slate-950\/35,
+    body.has-bg-image:not(.light-mode) .bg-slate-950\/40,
+    body.has-bg-image:not(.light-mode) .bg-slate-950\/45,
+    body.has-bg-image:not(.light-mode) .bg-slate-950\/50 {
+        background: rgba(255, 255, 255, 0.08) !important;
+        backdrop-filter: blur(6px) !important;
+        -webkit-backdrop-filter: blur(6px) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+
+    body.has-bg-image.light-mode .bg-slate-950\/20,
+    body.has-bg-image.light-mode .bg-slate-950\/30,
+    body.has-bg-image.light-mode .bg-slate-950\/35,
+    body.has-bg-image.light-mode .bg-slate-950\/40,
+    body.has-bg-image.light-mode .bg-slate-950\/45,
+    body.has-bg-image.light-mode .bg-slate-950\/50 {
+        background: rgba(255, 255, 255, 0.36) !important;
+        backdrop-filter: blur(6px) !important;
+        -webkit-backdrop-filter: blur(6px) !important;
+        border-color: rgba(255, 255, 255, 0.45) !important;
+    }
+</style>
+
+<!-- COMMON LOGOUT MODAL -->
+<div id="logout-modal"
+    class="hidden fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="pos-modal-card w-full max-w-xs rounded-3xl p-6 text-center">
+        <div
+            class="w-14 h-14 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center justify-center text-red-500 text-2xl mx-auto mb-5">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        </div>
+        <h3 class="text-lg font-bold mb-1">Confirm Logout</h3>
+        <p class="pos-modal-muted text-xs mb-6">Are you sure you want to log out of Personal-OS?</p>
+        <div class="flex gap-x-3">
+            <button type="button" onclick="closeLogoutModal()"
+                class="pos-btn-secondary flex-1 py-3 text-xs font-semibold rounded-2xl transition-all cursor-pointer">
+                Cancel
+            </button>
+            <button type="button" onclick="performLogout()"
+                class="pos-btn-danger flex-1 py-3 text-xs font-semibold rounded-2xl transition-all cursor-pointer">
+                Yes, Logout
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const POS_ACCENT_PALETTES = {
+            velvet_twilight: {
+                name: 'Velvet Twilight',
+                hex: '#6B3F7C',
+                subtitle: 'Luxurious · Moody · Royal',
+                swatches: ['#1A1331', '#3A2257', '#6B3F7C', '#9A7BA6', '#D6CBE6'],
+                dark: {
+                    accent: '#6B3F7C', strong: '#3A2257', ink: '#ffffff', text: '#D6CBE6', chart: '#9A7BA6',
+                    soft: 'rgba(107, 63, 124, 0.28)', border: 'rgba(214, 203, 230, 0.34)', glow: 'rgba(107, 63, 124, 0.42)',
+                    bgTop: 'rgba(107, 63, 124, 0.16)', bgMid: '#1A1331', bgDeep: '#0B0817',
+                    cardTop: 'rgba(58, 34, 87, 0.34)', cardBottom: 'rgba(14, 10, 28, 0.76)', cardBorder: 'rgba(214, 203, 230, 0.2)', cardSheen: 'rgba(154, 123, 166, 0.14)',
+                    sidebarTop: 'rgba(26, 19, 49, 0.68)', sidebarBottom: 'rgba(11, 8, 23, 0.84)', headerBg: 'rgba(18, 13, 36, 0.56)',
+                    blob1: 'rgba(107, 63, 124, 0.18)', blob2: 'rgba(58, 34, 87, 0.16)',
+                    heroTop: 'rgba(107, 63, 124, 0.5)', heroMid: 'rgba(58, 34, 87, 0.42)', heroBottom: 'rgba(26, 19, 49, 0.78)', heroInk: '#ffffff'
+                },
+                light: {
+                    accent: '#6B3F7C', strong: '#3A2257', ink: '#ffffff', text: '#512B61', chart: '#6B3F7C',
+                    soft: 'rgba(107, 63, 124, 0.14)', border: 'rgba(107, 63, 124, 0.32)', glow: 'rgba(107, 63, 124, 0.22)',
+                    bgTop: '#EDE7F6', bgMid: '#F3EFFA', bgDeep: '#FAF8FC',
+                    cardTop: 'rgba(255, 255, 255, 0.84)', cardBottom: 'rgba(243, 239, 250, 0.68)', cardBorder: 'rgba(255, 255, 255, 0.9)', cardSheen: 'rgba(107, 63, 124, 0.12)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.76)', sidebarBottom: 'rgba(243, 239, 250, 0.72)', headerBg: 'rgba(255, 255, 255, 0.64)',
+                    blob1: 'rgba(154, 123, 166, 0.14)', blob2: 'rgba(107, 63, 124, 0.12)',
+                    heroTop: 'rgba(107, 63, 124, 0.9)', heroMid: 'rgba(58, 34, 87, 0.9)', heroBottom: 'rgba(26, 19, 49, 0.94)', heroInk: '#ffffff'
+                }
+            },
+            emerald_forest: {
+                name: 'Emerald Forest',
+                hex: '#235347',
+                subtitle: 'Deep · Calm · Botanical',
+                swatches: ['#051F20', '#0B2B26', '#163832', '#235347', '#8EB69B', '#DAF1DE'],
+                dark: {
+                    accent: '#235347', strong: '#163832', ink: '#DAF1DE', text: '#8EB69B', chart: '#8EB69B',
+                    soft: 'rgba(35, 83, 71, 0.34)', border: 'rgba(142, 182, 155, 0.34)', glow: 'rgba(35, 83, 71, 0.42)',
+                    bgTop: 'rgba(35, 83, 71, 0.18)', bgMid: '#0B2B26', bgDeep: '#051F20',
+                    cardTop: 'rgba(22, 56, 50, 0.38)', cardBottom: 'rgba(6, 26, 24, 0.76)', cardBorder: 'rgba(142, 182, 155, 0.2)', cardSheen: 'rgba(142, 182, 155, 0.12)',
+                    sidebarTop: 'rgba(11, 43, 38, 0.68)', sidebarBottom: 'rgba(5, 24, 24, 0.84)', headerBg: 'rgba(9, 34, 31, 0.56)',
+                    blob1: 'rgba(35, 83, 71, 0.18)', blob2: 'rgba(142, 182, 155, 0.1)',
+                    heroTop: 'rgba(35, 83, 71, 0.56)', heroMid: 'rgba(22, 56, 50, 0.48)', heroBottom: 'rgba(11, 43, 38, 0.8)', heroInk: '#DAF1DE'
+                },
+                light: {
+                    accent: '#235347', strong: '#163832', ink: '#DAF1DE', text: '#163832', chart: '#235347',
+                    soft: 'rgba(35, 83, 71, 0.13)', border: 'rgba(35, 83, 71, 0.32)', glow: 'rgba(35, 83, 71, 0.22)',
+                    bgTop: '#DAF1DE', bgMid: '#ECF6EE', bgDeep: '#F5FAF6',
+                    cardTop: 'rgba(255, 255, 255, 0.84)', cardBottom: 'rgba(218, 241, 222, 0.52)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(35, 83, 71, 0.12)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.76)', sidebarBottom: 'rgba(232, 246, 235, 0.72)', headerBg: 'rgba(255, 255, 255, 0.64)',
+                    blob1: 'rgba(142, 182, 155, 0.16)', blob2: 'rgba(35, 83, 71, 0.12)',
+                    heroTop: 'rgba(35, 83, 71, 0.9)', heroMid: 'rgba(22, 56, 50, 0.92)', heroBottom: 'rgba(11, 43, 38, 0.96)', heroInk: '#DAF1DE'
+                }
+            },
+            deep_ivy: {
+                name: 'Deep Ivy',
+                hex: '#6A7F61',
+                subtitle: 'Woodland · Moss · Soft Fern',
+                swatches: ['#1D2B1E', '#2F4A2E', '#6A7F61'],
+                dark: {
+                    accent: '#6A7F61', strong: '#2F4A2E', ink: '#f2f7f0', text: '#A7BCA0', chart: '#6A7F61',
+                    soft: 'rgba(106, 127, 97, 0.26)', border: 'rgba(167, 188, 160, 0.34)', glow: 'rgba(106, 127, 97, 0.38)',
+                    bgTop: 'rgba(47, 74, 46, 0.18)', bgMid: '#1D2B1E', bgDeep: '#0E160F',
+                    cardTop: 'rgba(47, 74, 46, 0.32)', cardBottom: 'rgba(14, 22, 15, 0.78)', cardBorder: 'rgba(167, 188, 160, 0.2)', cardSheen: 'rgba(106, 127, 97, 0.12)',
+                    sidebarTop: 'rgba(29, 43, 30, 0.68)', sidebarBottom: 'rgba(14, 22, 15, 0.84)', headerBg: 'rgba(22, 34, 23, 0.56)',
+                    blob1: 'rgba(106, 127, 97, 0.16)', blob2: 'rgba(47, 74, 46, 0.16)',
+                    heroTop: 'rgba(106, 127, 97, 0.48)', heroMid: 'rgba(47, 74, 46, 0.46)', heroBottom: 'rgba(29, 43, 30, 0.8)', heroInk: '#f2f7f0'
+                },
+                light: {
+                    accent: '#2F4A2E', strong: '#1D2B1E', ink: '#f4f7f2', text: '#2F4A2E', chart: '#6A7F61',
+                    soft: 'rgba(47, 74, 46, 0.12)', border: 'rgba(47, 74, 46, 0.3)', glow: 'rgba(47, 74, 46, 0.2)',
+                    bgTop: '#E4ECE1', bgMid: '#EEF3EC', bgDeep: '#F7F9F6',
+                    cardTop: 'rgba(255, 255, 255, 0.84)', cardBottom: 'rgba(232, 240, 229, 0.62)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(47, 74, 46, 0.12)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.76)', sidebarBottom: 'rgba(234, 241, 231, 0.72)', headerBg: 'rgba(255, 255, 255, 0.64)',
+                    blob1: 'rgba(106, 127, 97, 0.14)', blob2: 'rgba(47, 74, 46, 0.1)',
+                    heroTop: 'rgba(47, 74, 46, 0.9)', heroMid: 'rgba(29, 43, 30, 0.92)', heroBottom: 'rgba(18, 28, 19, 0.96)', heroInk: '#f4f7f2'
+                }
+            },
+            crimson_leaf: {
+                name: 'Crimson Leaf',
+                hex: '#7A0F1F',
+                subtitle: 'Shadowed Plum · Dusky Rose',
+                swatches: ['#3A2A35', '#5B3A4A', '#7A0F1F'],
+                dark: {
+                    accent: '#7A0F1F', strong: '#5B3A4A', ink: '#fcedef', text: '#E09AAA', chart: '#C4455C',
+                    soft: 'rgba(122, 15, 31, 0.28)', border: 'rgba(224, 154, 170, 0.34)', glow: 'rgba(122, 15, 31, 0.42)',
+                    bgTop: 'rgba(122, 15, 31, 0.16)', bgMid: '#281A24', bgDeep: '#120B10',
+                    cardTop: 'rgba(58, 42, 53, 0.4)', cardBottom: 'rgba(18, 11, 16, 0.78)', cardBorder: 'rgba(224, 154, 170, 0.18)', cardSheen: 'rgba(122, 15, 31, 0.12)',
+                    sidebarTop: 'rgba(42, 27, 37, 0.68)', sidebarBottom: 'rgba(18, 11, 16, 0.84)', headerBg: 'rgba(32, 20, 28, 0.56)',
+                    blob1: 'rgba(122, 15, 31, 0.16)', blob2: 'rgba(91, 58, 74, 0.16)',
+                    heroTop: 'rgba(122, 15, 31, 0.54)', heroMid: 'rgba(91, 58, 74, 0.48)', heroBottom: 'rgba(58, 42, 53, 0.8)', heroInk: '#fcedef'
+                },
+                light: {
+                    accent: '#7A0F1F', strong: '#5B3A4A', ink: '#ffffff', text: '#7A0F1F', chart: '#7A0F1F',
+                    soft: 'rgba(122, 15, 31, 0.12)', border: 'rgba(122, 15, 31, 0.3)', glow: 'rgba(122, 15, 31, 0.2)',
+                    bgTop: '#F5E4E8', bgMid: '#F8EEF1', bgDeep: '#FCF7F8',
+                    cardTop: 'rgba(255, 255, 255, 0.85)', cardBottom: 'rgba(246, 232, 236, 0.64)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(122, 15, 31, 0.1)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.78)', sidebarBottom: 'rgba(246, 234, 238, 0.72)', headerBg: 'rgba(255, 255, 255, 0.66)',
+                    blob1: 'rgba(122, 15, 31, 0.1)', blob2: 'rgba(91, 58, 74, 0.12)',
+                    heroTop: 'rgba(122, 15, 31, 0.9)', heroMid: 'rgba(91, 58, 74, 0.92)', heroBottom: 'rgba(58, 42, 53, 0.96)', heroInk: '#ffffff'
+                }
+            },
+            ocean_navy: {
+                name: 'Ocean Navy',
+                hex: '#3E5F82',
+                subtitle: 'Deep Navy · Steel · Dusk Blue',
+                swatches: ['#0B192C', '#0F2744', '#244061', '#3E5F82', '#6C849A'],
+                dark: {
+                    accent: '#3E5F82', strong: '#244061', ink: '#f0f5fa', text: '#8FA9C2', chart: '#6C849A',
+                    soft: 'rgba(62, 95, 130, 0.3)', border: 'rgba(143, 169, 194, 0.34)', glow: 'rgba(62, 95, 130, 0.42)',
+                    bgTop: 'rgba(36, 64, 97, 0.18)', bgMid: '#102038', bgDeep: '#08101C',
+                    cardTop: 'rgba(36, 64, 97, 0.32)', cardBottom: 'rgba(9, 19, 34, 0.78)', cardBorder: 'rgba(143, 169, 194, 0.2)', cardSheen: 'rgba(108, 132, 154, 0.12)',
+                    sidebarTop: 'rgba(15, 34, 56, 0.68)', sidebarBottom: 'rgba(8, 16, 28, 0.84)', headerBg: 'rgba(12, 26, 44, 0.56)',
+                    blob1: 'rgba(62, 95, 130, 0.18)', blob2: 'rgba(36, 64, 97, 0.14)',
+                    heroTop: 'rgba(62, 95, 130, 0.54)', heroMid: 'rgba(36, 64, 97, 0.46)', heroBottom: 'rgba(15, 39, 68, 0.8)', heroInk: '#f0f5fa'
+                },
+                light: {
+                    accent: '#244061', strong: '#0F2744', ink: '#f4f7fb', text: '#244061', chart: '#3E5F82',
+                    soft: 'rgba(36, 64, 97, 0.12)', border: 'rgba(36, 64, 97, 0.32)', glow: 'rgba(36, 64, 97, 0.2)',
+                    bgTop: '#DCE5F0', bgMid: '#EBF0F6', bgDeep: '#F5F7FA',
+                    cardTop: 'rgba(255, 255, 255, 0.84)', cardBottom: 'rgba(232, 239, 247, 0.64)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(36, 64, 97, 0.12)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.76)', sidebarBottom: 'rgba(234, 240, 247, 0.72)', headerBg: 'rgba(255, 255, 255, 0.64)',
+                    blob1: 'rgba(62, 95, 130, 0.14)', blob2: 'rgba(108, 132, 154, 0.12)',
+                    heroTop: 'rgba(36, 64, 97, 0.92)', heroMid: 'rgba(15, 39, 68, 0.94)', heroBottom: 'rgba(11, 25, 44, 0.96)', heroInk: '#f4f7fb'
+                }
+            },
+            golden_sand: {
+                name: 'Golden Sand',
+                hex: '#CEAA7D',
+                subtitle: 'Rich Sand · Beige · Ivory',
+                swatches: ['#A6784E', '#CEAA7D', '#DEC4A3', '#EBD9C1', '#F6EDE0'],
+                dark: {
+                    accent: '#CEAA7D', strong: '#A6784E', ink: '#1e160f', text: '#EBD9C1', chart: '#CEAA7D',
+                    soft: 'rgba(206, 170, 125, 0.22)', border: 'rgba(222, 196, 163, 0.34)', glow: 'rgba(166, 120, 78, 0.36)',
+                    bgTop: 'rgba(166, 120, 78, 0.16)', bgMid: '#261D15', bgDeep: '#120E0A',
+                    cardTop: 'rgba(166, 120, 78, 0.2)', cardBottom: 'rgba(18, 14, 10, 0.78)', cardBorder: 'rgba(222, 196, 163, 0.2)', cardSheen: 'rgba(206, 170, 125, 0.1)',
+                    sidebarTop: 'rgba(38, 29, 21, 0.68)', sidebarBottom: 'rgba(18, 14, 10, 0.84)', headerBg: 'rgba(28, 22, 16, 0.56)',
+                    blob1: 'rgba(166, 120, 78, 0.15)', blob2: 'rgba(206, 170, 125, 0.1)',
+                    heroTop: 'rgba(166, 120, 78, 0.48)', heroMid: 'rgba(120, 86, 54, 0.42)', heroBottom: 'rgba(38, 29, 21, 0.8)', heroInk: '#FAF4EB'
+                },
+                light: {
+                    accent: '#A6784E', strong: '#8A603B', ink: '#FAF6F0', text: '#7D5432', chart: '#A6784E',
+                    soft: 'rgba(166, 120, 78, 0.14)', border: 'rgba(166, 120, 78, 0.34)', glow: 'rgba(166, 120, 78, 0.2)',
+                    bgTop: '#F0E3D1', bgMid: '#F6EDE0', bgDeep: '#FBF8F3',
+                    cardTop: 'rgba(255, 255, 255, 0.82)', cardBottom: 'rgba(246, 237, 224, 0.66)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(166, 120, 78, 0.12)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.76)', sidebarBottom: 'rgba(245, 235, 220, 0.72)', headerBg: 'rgba(255, 255, 255, 0.64)',
+                    blob1: 'rgba(206, 170, 125, 0.16)', blob2: 'rgba(166, 120, 78, 0.12)',
+                    heroTop: 'rgba(166, 120, 78, 0.9)', heroMid: 'rgba(138, 96, 59, 0.92)', heroBottom: 'rgba(96, 65, 38, 0.96)', heroInk: '#FAF6F0'
+                }
+            },
+            espresso: {
+                name: 'Espresso',
+                hex: '#C48A5A',
+                subtitle: 'Mocha · Caramel · Cream',
+                swatches: ['#2B1D17', '#6B4A3A', '#C48A5A', '#E7D6C1', '#FAF6F0'],
+                dark: {
+                    accent: '#C48A5A', strong: '#6B4A3A', ink: '#1d120c', text: '#E7D6C1', chart: '#C48A5A',
+                    soft: 'rgba(196, 138, 90, 0.24)', border: 'rgba(231, 214, 193, 0.3)', glow: 'rgba(196, 138, 90, 0.34)',
+                    bgTop: 'rgba(107, 74, 58, 0.18)', bgMid: '#2B1D17', bgDeep: '#140D0A',
+                    cardTop: 'rgba(107, 74, 58, 0.28)', cardBottom: 'rgba(20, 13, 10, 0.8)', cardBorder: 'rgba(231, 214, 193, 0.18)', cardSheen: 'rgba(196, 138, 90, 0.1)',
+                    sidebarTop: 'rgba(43, 29, 23, 0.7)', sidebarBottom: 'rgba(20, 13, 10, 0.86)', headerBg: 'rgba(32, 21, 17, 0.58)',
+                    blob1: 'rgba(196, 138, 90, 0.14)', blob2: 'rgba(107, 74, 58, 0.14)',
+                    heroTop: 'rgba(196, 138, 90, 0.44)', heroMid: 'rgba(107, 74, 58, 0.46)', heroBottom: 'rgba(43, 29, 23, 0.82)', heroInk: '#FAF6F0'
+                },
+                light: {
+                    accent: '#6B4A3A', strong: '#2B1D17', ink: '#FAF6F0', text: '#5A3C2E', chart: '#C48A5A',
+                    soft: 'rgba(107, 74, 58, 0.13)', border: 'rgba(107, 74, 58, 0.32)', glow: 'rgba(107, 74, 58, 0.2)',
+                    bgTop: '#EFE3D6', bgMid: '#F5EDE4', bgDeep: '#FAF6F0',
+                    cardTop: 'rgba(255, 255, 255, 0.84)', cardBottom: 'rgba(231, 214, 193, 0.42)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(107, 74, 58, 0.1)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.78)', sidebarBottom: 'rgba(244, 235, 226, 0.72)', headerBg: 'rgba(255, 255, 255, 0.66)',
+                    blob1: 'rgba(196, 138, 90, 0.14)', blob2: 'rgba(107, 74, 58, 0.1)',
+                    heroTop: 'rgba(107, 74, 58, 0.92)', heroMid: 'rgba(72, 48, 37, 0.94)', heroBottom: 'rgba(43, 29, 23, 0.96)', heroInk: '#FAF6F0'
+                }
+            },
+            jade_whisper: {
+                name: 'Jade Whisper',
+                hex: '#33685C',
+                subtitle: 'Fresh · Calm · Refined',
+                swatches: ['#1B2E2B', '#33685C', '#71A897', '#B6DBC7', '#ECF8EB'],
+                dark: {
+                    accent: '#33685C', strong: '#1B2E2B', ink: '#ECF8EB', text: '#9AD0BD', chart: '#71A897',
+                    soft: 'rgba(51, 104, 92, 0.32)', border: 'rgba(182, 219, 199, 0.32)', glow: 'rgba(51, 104, 92, 0.4)',
+                    bgTop: 'rgba(51, 104, 92, 0.16)', bgMid: '#132622', bgDeep: '#091311',
+                    cardTop: 'rgba(51, 104, 92, 0.28)', cardBottom: 'rgba(9, 19, 17, 0.78)', cardBorder: 'rgba(182, 219, 199, 0.18)', cardSheen: 'rgba(113, 168, 151, 0.12)',
+                    sidebarTop: 'rgba(19, 38, 34, 0.68)', sidebarBottom: 'rgba(9, 19, 17, 0.84)', headerBg: 'rgba(14, 30, 26, 0.56)',
+                    blob1: 'rgba(51, 104, 92, 0.16)', blob2: 'rgba(113, 168, 151, 0.12)',
+                    heroTop: 'rgba(51, 104, 92, 0.52)', heroMid: 'rgba(27, 46, 43, 0.46)', heroBottom: 'rgba(12, 26, 23, 0.8)', heroInk: '#ECF8EB'
+                },
+                light: {
+                    accent: '#33685C', strong: '#1B2E2B', ink: '#ECF8EB', text: '#1B2E2B', chart: '#33685C',
+                    soft: 'rgba(51, 104, 92, 0.12)', border: 'rgba(51, 104, 92, 0.3)', glow: 'rgba(51, 104, 92, 0.2)',
+                    bgTop: '#DCF0E5', bgMid: '#ECF8EB', bgDeep: '#F5FAF5',
+                    cardTop: 'rgba(255, 255, 255, 0.84)', cardBottom: 'rgba(218, 240, 228, 0.52)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(51, 104, 92, 0.1)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.76)', sidebarBottom: 'rgba(232, 246, 236, 0.72)', headerBg: 'rgba(255, 255, 255, 0.64)',
+                    blob1: 'rgba(113, 168, 151, 0.14)', blob2: 'rgba(51, 104, 92, 0.1)',
+                    heroTop: 'rgba(51, 104, 92, 0.9)', heroMid: 'rgba(34, 70, 62, 0.92)', heroBottom: 'rgba(27, 46, 43, 0.96)', heroInk: '#ECF8EB'
+                }
+            },
+            amber_mirage: {
+                name: 'Amber Mirage',
+                hex: '#D99A4E',
+                subtitle: 'Warm · Exotic · Timeless',
+                swatches: ['#4F2C1A', '#A35C1E', '#D99A4E', '#EBC89C', '#FFF3E0'],
+                dark: {
+                    accent: '#D99A4E', strong: '#A35C1E', ink: '#1f1208', text: '#EBC89C', chart: '#D99A4E',
+                    soft: 'rgba(217, 154, 78, 0.24)', border: 'rgba(235, 200, 156, 0.34)', glow: 'rgba(163, 92, 30, 0.38)',
+                    bgTop: 'rgba(163, 92, 30, 0.16)', bgMid: '#2C1A10', bgDeep: '#140C07',
+                    cardTop: 'rgba(79, 44, 26, 0.38)', cardBottom: 'rgba(20, 12, 7, 0.8)', cardBorder: 'rgba(235, 200, 156, 0.2)', cardSheen: 'rgba(217, 154, 78, 0.12)',
+                    sidebarTop: 'rgba(44, 26, 16, 0.68)', sidebarBottom: 'rgba(20, 12, 7, 0.86)', headerBg: 'rgba(34, 20, 12, 0.56)',
+                    blob1: 'rgba(163, 92, 30, 0.16)', blob2: 'rgba(217, 154, 78, 0.1)',
+                    heroTop: 'rgba(163, 92, 30, 0.52)', heroMid: 'rgba(79, 44, 26, 0.48)', heroBottom: 'rgba(44, 26, 16, 0.82)', heroInk: '#FFF3E0'
+                },
+                light: {
+                    accent: '#A35C1E', strong: '#4F2C1A', ink: '#FFF3E0', text: '#8C4B14', chart: '#A35C1E',
+                    soft: 'rgba(163, 92, 30, 0.13)', border: 'rgba(163, 92, 30, 0.32)', glow: 'rgba(163, 92, 30, 0.2)',
+                    bgTop: '#F9E6CD', bgMid: '#FDF1E0', bgDeep: '#FFF8EE',
+                    cardTop: 'rgba(255, 255, 255, 0.84)', cardBottom: 'rgba(248, 232, 209, 0.56)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(163, 92, 30, 0.1)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.78)', sidebarBottom: 'rgba(252, 239, 222, 0.72)', headerBg: 'rgba(255, 255, 255, 0.66)',
+                    blob1: 'rgba(217, 154, 78, 0.14)', blob2: 'rgba(163, 92, 30, 0.1)',
+                    heroTop: 'rgba(163, 92, 30, 0.92)', heroMid: 'rgba(120, 66, 22, 0.94)', heroBottom: 'rgba(79, 44, 26, 0.96)', heroInk: '#FFF3E0'
+                }
+            },
+            midnight_sakura: {
+                name: 'Midnight Sakura',
+                hex: '#9B567C',
+                subtitle: 'Mysterious · Soft · Enchanting',
+                swatches: ['#161626', '#4A2B46', '#9B567C', '#C78EB0', '#F2DCE6'],
+                dark: {
+                    accent: '#9B567C', strong: '#4A2B46', ink: '#ffffff', text: '#C78EB0', chart: '#C78EB0',
+                    soft: 'rgba(155, 86, 124, 0.26)', border: 'rgba(242, 220, 230, 0.3)', glow: 'rgba(155, 86, 124, 0.38)',
+                    bgTop: 'rgba(155, 86, 124, 0.14)', bgMid: '#221828', bgDeep: '#0F0C14',
+                    cardTop: 'rgba(74, 43, 70, 0.34)', cardBottom: 'rgba(15, 12, 20, 0.8)', cardBorder: 'rgba(199, 142, 176, 0.2)', cardSheen: 'rgba(155, 86, 124, 0.12)',
+                    sidebarTop: 'rgba(28, 22, 38, 0.68)', sidebarBottom: 'rgba(15, 12, 20, 0.84)', headerBg: 'rgba(22, 18, 30, 0.56)',
+                    blob1: 'rgba(155, 86, 124, 0.15)', blob2: 'rgba(74, 43, 70, 0.14)',
+                    heroTop: 'rgba(155, 86, 124, 0.48)', heroMid: 'rgba(74, 43, 70, 0.44)', heroBottom: 'rgba(22, 22, 38, 0.8)', heroInk: '#F2DCE6'
+                },
+                light: {
+                    accent: '#9B567C', strong: '#4A2B46', ink: '#ffffff', text: '#7C3E61', chart: '#9B567C',
+                    soft: 'rgba(155, 86, 124, 0.12)', border: 'rgba(155, 86, 124, 0.3)', glow: 'rgba(155, 86, 124, 0.2)',
+                    bgTop: '#F2DCE6', bgMid: '#F7EBF1', bgDeep: '#FCF6F9',
+                    cardTop: 'rgba(255, 255, 255, 0.84)', cardBottom: 'rgba(242, 220, 230, 0.5)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(155, 86, 124, 0.1)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.78)', sidebarBottom: 'rgba(246, 232, 239, 0.72)', headerBg: 'rgba(255, 255, 255, 0.66)',
+                    blob1: 'rgba(199, 142, 176, 0.14)', blob2: 'rgba(155, 86, 124, 0.1)',
+                    heroTop: 'rgba(155, 86, 124, 0.9)', heroMid: 'rgba(104, 56, 86, 0.92)', heroBottom: 'rgba(74, 43, 70, 0.96)', heroInk: '#ffffff'
+                }
+            }
+        };
+        const POS_ACCENT_ALIASES = {
+            violet: 'velvet_twilight',
+            frost: 'ocean_navy',
+            heaven: 'ocean_navy',
+            mountains: 'ocean_navy',
+            the_gorge: 'emerald_forest',
+            snowflake: 'golden_sand'
+        };
+        window.POS_ACCENT_PALETTES = POS_ACCENT_PALETTES;
+
+        window.getSavedAccent = function () {
+            const raw = localStorage.getItem('posAccentColor') || 'velvet_twilight';
+            const mapped = POS_ACCENT_ALIASES[raw] || raw;
+            return POS_ACCENT_PALETTES[mapped] ? mapped : 'velvet_twilight';
+        };
+
+        window.applyAccentColor = function (colorId, emitEvent) {
+            const id = POS_ACCENT_PALETTES[colorId] ? colorId : window.getSavedAccent();
+            const entry = POS_ACCENT_PALETTES[id];
+            const palette = window.isDarkMode ? entry.dark : entry.light;
+            const root = document.documentElement;
+
+            root.style.setProperty('--pos-accent', palette.accent);
+            root.style.setProperty('--pos-accent-strong', palette.strong);
+            root.style.setProperty('--pos-accent-ink', palette.ink);
+            root.style.setProperty('--pos-accent-text', palette.text);
+            root.style.setProperty('--pos-accent-chart', palette.chart);
+            root.style.setProperty('--pos-accent-soft', palette.soft);
+            root.style.setProperty('--pos-accent-border', palette.border);
+            root.style.setProperty('--pos-accent-glow', palette.glow);
+            root.style.setProperty('--pos-bg-top', palette.bgTop);
+            root.style.setProperty('--pos-bg-mid', palette.bgMid);
+            root.style.setProperty('--pos-bg-deep', palette.bgDeep);
+            root.style.setProperty('--pos-card-top', palette.cardTop);
+            root.style.setProperty('--pos-card-bottom', palette.cardBottom);
+            root.style.setProperty('--pos-card-border', palette.cardBorder);
+            root.style.setProperty('--pos-card-sheen', palette.cardSheen);
+            root.style.setProperty('--pos-sidebar-top', palette.sidebarTop);
+            root.style.setProperty('--pos-sidebar-bottom', palette.sidebarBottom);
+            root.style.setProperty('--pos-header-bg', palette.headerBg);
+            root.style.setProperty('--pos-blob-1', palette.blob1);
+            root.style.setProperty('--pos-blob-2', palette.blob2);
+            root.style.setProperty('--pos-hero-top', palette.heroTop);
+            root.style.setProperty('--pos-hero-mid', palette.heroMid);
+            root.style.setProperty('--pos-hero-bottom', palette.heroBottom);
+            root.style.setProperty('--pos-hero-ink', palette.heroInk);
+            root.setAttribute('data-pos-accent', id);
+            window.currentAccentId = id;
+
+            if (emitEvent !== false) {
+                window.dispatchEvent(new CustomEvent('accentchange', {
+                    detail: {
+                        accentId: id,
+                        name: entry.name,
+                        accent: palette.accent,
+                        strong: palette.strong,
+                        ink: palette.ink,
+                        soft: palette.soft
+                    }
+                }));
+            }
+        };
+
+        window.setAccentColor = function (colorId) {
+            if (!POS_ACCENT_PALETTES[colorId]) return;
+            localStorage.setItem('posAccentColor', colorId);
+            window.applyAccentColor(colorId, true);
+        };
+
+        window.getAccentHex = function () {
+            const chartVal = getComputedStyle(document.documentElement).getPropertyValue('--pos-accent-chart').trim();
+            if (chartVal) return chartVal;
+            const val = getComputedStyle(document.documentElement).getPropertyValue('--pos-accent').trim();
+            return val || '#6ea1c0';
+        };
+
+        window.getAccentSoft = function () {
+            const val = getComputedStyle(document.documentElement).getPropertyValue('--pos-accent-soft').trim();
+            return val || 'rgba(14, 91, 139, 0.28)';
+        };
+
+        window.getLiveAccentHex = window.getAccentHex;
+
+        window.getLiveAccentRgba = function (alpha) {
+            const hex = window.getAccentHex().replace('#', '');
+            if (hex.length === 6) {
+                const r = parseInt(hex.slice(0, 2), 16);
+                const g = parseInt(hex.slice(2, 4), 16);
+                const b = parseInt(hex.slice(4, 6), 16);
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            }
+            return 'rgba(110, 161, 192, 0.25)';
+        };
+        window.getLiveAccentSoft = window.getLiveAccentRgba;
+
+        window.toggleSidebar = function () {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (sidebar && overlay) {
+                const isHidden = sidebar.classList.contains('-translate-x-full');
+                sidebar.classList.toggle('-translate-x-full', !isHidden);
+                overlay.classList.toggle('hidden', !isHidden);
+            }
+        };
+
+        window.escapeHTML = function (str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        };
+        window.escapeHtml = window.escapeHTML;
+
+        window.getCookie = function (name) {
+            const cookies = document.cookie ? document.cookie.split(';') : [];
+            for (const c of cookies) {
+                const trimmed = c.trim();
+                if (trimmed.startsWith(name + '=')) {
+                    return decodeURIComponent(trimmed.substring(name.length + 1));
+                }
+            }
+            return null;
+        };
+
+        function getSavedTheme() {
+            return localStorage.getItem('expenseFlowTheme')
+                || localStorage.getItem('journal_theme')
+                || localStorage.getItem('theme')
+                || 'dark';
+        }
+
+        window.isDarkMode = getSavedTheme() !== 'light';
+
+        window.applyTheme = function (dark) {
+            window.isDarkMode = Boolean(dark);
+            const body = document.body;
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            const label = document.getElementById('theme-label');
+            const settingsIcon = document.getElementById('settings-theme-icon');
+            const settingsLabel = document.getElementById('settings-theme-label');
+
+            if (window.isDarkMode) {
+                body.classList.remove('light-mode');
+                html.classList.add('dark');
+                if (icon) icon.className = 'fa-solid fa-moon text-amber-400 w-4 text-center';
+                if (label) label.textContent = 'Dark Mode';
+                if (settingsIcon) settingsIcon.className = 'fa-solid fa-moon text-amber-400';
+                if (settingsLabel) settingsLabel.textContent = 'Dark Mode';
+            } else {
+                body.classList.add('light-mode');
+                html.classList.remove('dark');
+                if (icon) icon.className = 'fa-solid fa-sun text-amber-500 w-4 text-center';
+                if (label) label.textContent = 'Light Mode';
+                if (settingsIcon) settingsIcon.className = 'fa-solid fa-sun text-amber-500';
+                if (settingsLabel) settingsLabel.textContent = 'Light Mode';
+            }
+
+            window.applyAccentColor(window.getSavedAccent(), false);
+
+            window.dispatchEvent(new CustomEvent('themechange', {
+                detail: { isDarkMode: window.isDarkMode }
+            }));
+        };
+
+        window.toggleTheme = function () {
+            window.isDarkMode = !window.isDarkMode;
+            const themeVal = window.isDarkMode ? 'dark' : 'light';
+            localStorage.setItem('expenseFlowTheme', themeVal);
+            localStorage.setItem('journal_theme', themeVal);
+            localStorage.setItem('theme', themeVal);
+            window.applyTheme(window.isDarkMode);
+        };
+
+        window.loadTheme = function () {
+            window.isDarkMode = getSavedTheme() !== 'light';
+            window.applyTheme(window.isDarkMode);
+        };
+
+        window.toggleProfileMenu = function (event) {
+            if (event) event.stopPropagation();
+            const dropdown = document.getElementById('pos-profile-dropdown');
+            const btn = document.getElementById('pos-profile-btn');
+            if (!dropdown) return;
+            const isHidden = dropdown.classList.contains('hidden');
+            dropdown.classList.toggle('hidden', !isHidden);
+            if (btn) btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        };
+
+        window.closeProfileMenu = function () {
+            const dropdown = document.getElementById('pos-profile-dropdown');
+            const btn = document.getElementById('pos-profile-btn');
+            if (dropdown) dropdown.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        };
+
+        window.showLogoutModal = function () {
+            const modal = document.getElementById('logout-modal');
+            if (modal) modal.classList.remove('hidden');
+        };
+
+        window.closeLogoutModal = function () {
+            const modal = document.getElementById('logout-modal');
+            if (modal) modal.classList.add('hidden');
+        };
+
+        window.openLogoutFromMenu = function () {
+            window.closeProfileMenu();
+            window.showLogoutModal();
+        };
+
+        window.performLogout = function () {
+            window.location.href = '/logout/';
+        };
+
+        document.addEventListener('click', function (e) {
+            const wrapper = document.getElementById('pos-profile-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                window.closeProfileMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                window.closeProfileMenu();
+                window.closeLogoutModal();
+            }
+        });
+
+        const logoutModalEl = document.getElementById('logout-modal');
+        if (logoutModalEl) {
+            logoutModalEl.addEventListener('click', function (e) {
+                if (e.target === logoutModalEl) logoutModalEl.classList.add('hidden');
+            });
+        }
+
+        window.applyBackgroundImage = function (url) {
+            const cleanUrl = (url || '').trim();
+            const root = document.documentElement;
+            const body = document.body;
+            if (cleanUrl) {
+                root.style.setProperty('--pos-bg-image', `url("${cleanUrl}")`);
+                body.classList.add('has-bg-image');
+            } else {
+                root.style.removeProperty('--pos-bg-image');
+                body.classList.remove('has-bg-image');
+            }
+            window.currentCustomBgUrl = cleanUrl;
+            window.dispatchEvent(new CustomEvent('backgroundchange', { detail: { backgroundUrl: cleanUrl } }));
+        };
+
+        // Apply saved theme & background immediately before page scripts initialize charts/widgets
+        window.loadTheme();
+        window.applyBackgroundImage('{{ custom_bg_url|default:""|escapejs }}');
+    })();
+</script>

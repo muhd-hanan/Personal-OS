@@ -1,0 +1,263 @@
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+    :root {
+        --glass-blur: 20px;
+        --glass-saturate: 180%;
+    }
+
+    .tail-container {
+        font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .logo-font {
+        font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .sidebar-link {
+        transition: all 0.2s ease;
+    }
+
+    /* Animated background glowing blobs */
+    .glass-bg-blobs {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    .blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.18;
+        mix-blend-mode: normal;
+        animation: posBlobFloat 25s infinite alternate ease-in-out;
+        transition: all 0.8s ease-in-out;
+    }
+
+    body:not(.light-mode) .blob-1 {
+        width: 600px;
+        height: 600px;
+        top: -10%;
+        left: 10%;
+        animation-duration: 20s;
+    }
+
+    body:not(.light-mode) .blob-2 {
+        width: 700px;
+        height: 700px;
+        bottom: -10%;
+        right: 12%;
+        animation-duration: 28s;
+        animation-delay: -5s;
+    }
+
+    body:not(.light-mode) .blob-3 {
+        background: radial-gradient(circle, rgba(14, 165, 233, 0.06) 0%, rgba(14, 165, 233, 0) 70%);
+        width: 520px;
+        height: 520px;
+        top: 40%;
+        left: 50%;
+        animation-duration: 24s;
+        animation-delay: -10s;
+    }
+
+    body.light-mode .blob-1 {
+        background: radial-gradient(circle, rgba(14, 91, 139, 0.08) 0%, rgba(14, 91, 139, 0) 70%);
+        width: 680px;
+        height: 680px;
+        top: -5%;
+        left: 5%;
+        animation-duration: 22s;
+    }
+
+    body.light-mode .blob-2 {
+        background: radial-gradient(circle, rgba(110, 161, 192, 0.08) 0%, rgba(110, 161, 192, 0) 70%);
+        width: 760px;
+        height: 760px;
+        bottom: -5%;
+        right: 10%;
+        animation-duration: 32s;
+        animation-delay: -4s;
+    }
+
+    body.light-mode .blob-3 {
+        background: radial-gradient(circle, rgba(52, 98, 131, 0.06) 0%, rgba(52, 98, 131, 0) 70%);
+        width: 580px;
+        height: 580px;
+        top: 35%;
+        left: 45%;
+        animation-duration: 26s;
+        animation-delay: -8s;
+    }
+
+    @keyframes posBlobFloat {
+        0% { transform: translate(0px, 0px) scale(1) rotate(0deg); }
+        50% { transform: translate(35px, -45px) scale(1.06) rotate(180deg); }
+        100% { transform: translate(-25px, 30px) scale(0.96) rotate(360deg); }
+    }
+
+    /* Dark Mode shared input/select rules (surfaces handled by profile_modals.html) */
+    body:not(.light-mode) .bg-slate-950 {
+        background-color: transparent !important;
+    }
+
+    body:not(.light-mode) input,
+    body:not(.light-mode) textarea,
+    body:not(.light-mode) select {
+        background: rgba(12, 24, 31, 0.65) !important;
+        border: 1px solid rgba(110, 161, 192, 0.18) !important;
+        color: #f1f0ee !important;
+    }
+
+    body:not(.light-mode) input:focus,
+    body:not(.light-mode) textarea:focus,
+    body:not(.light-mode) select:focus {
+        border-color: var(--pos-accent-border) !important;
+        box-shadow: 0 0 0 3px var(--pos-accent-soft) !important;
+    }
+
+    body:not(.light-mode) select option {
+        background-color: #102029 !important;
+        color: #f1f0ee !important;
+    }
+
+    /* Light Mode shared glass & readable text overrides */
+    body.light-mode .bg-slate-950 {
+        background-color: transparent !important;
+    }
+
+    body.light-mode [class*="bg-slate-950/"] {
+        background-color: rgba(15, 23, 42, 0.03) !important;
+    }
+
+    body.light-mode .bg-slate-900,
+    body.light-mode [class*="bg-slate-900/"] {
+        background: rgba(255, 255, 255, 0.68) !important;
+        backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+        border-color: rgba(30, 55, 67, 0.08) !important;
+        color: #0f172a !important;
+    }
+
+    body.light-mode header.bg-slate-900,
+    body.light-mode header[class*="bg-slate-900/"] {
+        background: rgba(255, 255, 255, 0.55) !important;
+        backdrop-filter: blur(var(--glass-blur));
+        -webkit-backdrop-filter: blur(var(--glass-blur));
+        border-color: rgba(30, 55, 67, 0.08) !important;
+    }
+
+    body.light-mode .bg-slate-900:not(.w-72):not(header),
+    body.light-mode [class*="bg-slate-900/"]:not(.w-72):not(header) {
+        background: rgba(255, 255, 255, 0.78) !important;
+        border: 1px solid rgba(30, 55, 67, 0.09) !important;
+        box-shadow: 0 12px 32px -8px rgba(30, 55, 67, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    }
+
+    body.light-mode .bg-slate-800,
+    body.light-mode [class*="bg-slate-800/"] {
+        background: rgba(30, 55, 67, 0.05) !important;
+        border: 1px solid rgba(30, 55, 67, 0.09) !important;
+        color: #0f172a !important;
+    }
+
+    body.light-mode .bg-slate-800:hover,
+    body.light-mode [class*="bg-slate-800/"]:hover {
+        background: rgba(30, 55, 67, 0.09) !important;
+    }
+
+    body.light-mode .border-slate-800,
+    body.light-mode [class*="border-slate-800"] {
+        border-color: rgba(30, 55, 67, 0.1) !important;
+    }
+
+    body.light-mode .border-slate-700,
+    body.light-mode [class*="border-slate-700"] {
+        border-color: rgba(30, 55, 67, 0.14) !important;
+    }
+
+    body.light-mode input,
+    body.light-mode textarea,
+    body.light-mode select {
+        background: rgba(255, 255, 255, 0.88) !important;
+        border: 1px solid rgba(30, 55, 67, 0.14) !important;
+        color: #0f172a !important;
+    }
+
+    body.light-mode input:focus,
+    body.light-mode textarea:focus,
+    body.light-mode select:focus {
+        border-color: var(--pos-accent-border) !important;
+        box-shadow: 0 0 0 3px var(--pos-accent-soft) !important;
+    }
+
+    body.light-mode select option {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+    }
+
+    body.light-mode .text-white { color: #0f172a !important; }
+    body.light-mode .text-gray-100,
+    body.light-mode .text-gray-200,
+    body.light-mode .text-gray-250,
+    body.light-mode .text-gray-300 { color: #1e293b !important; }
+    body.light-mode .text-gray-400,
+    body.light-mode .text-gray-450,
+    body.light-mode .text-gray-500 { color: #475569 !important; }
+    body.light-mode .text-gray-600,
+    body.light-mode .text-gray-650 { color: #64748b !important; }
+
+    body.light-mode [class*="hover:bg-slate-800"]:hover,
+    body.light-mode [class*="hover:bg-slate-700"]:hover,
+    body.light-mode [class*="hover:bg-slate-900"]:hover {
+        background-color: rgba(30, 55, 67, 0.06) !important;
+    }
+
+    body.light-mode [class*="hover:text-white"]:hover { color: #0f172a !important; }
+    body.light-mode [class*="hover:text-gray-100"]:hover,
+    body.light-mode [class*="hover:text-gray-200"]:hover,
+    body.light-mode [class*="hover:text-gray-300"]:hover { color: #1e293b !important; }
+
+    /* Shared Modal Glass */
+    .modal {
+        backdrop-filter: blur(25px) saturate(200%);
+        -webkit-backdrop-filter: blur(25px) saturate(200%);
+        animation: posSharedModalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes posSharedModalPop {
+        0% { opacity: 0; transform: scale(0.92) translateY(16px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    body:not(.light-mode) .modal {
+        background: rgba(15, 29, 37, 0.86) !important;
+        border: 1px solid rgba(110, 161, 192, 0.2) !important;
+        box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    body.light-mode .modal {
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid rgba(30, 55, 67, 0.1) !important;
+        box-shadow: 0 30px 60px -15px rgba(30, 55, 67, 0.14);
+        color: #0f172a !important;
+    }
+
+    body.light-mode .modal h3,
+    body.light-mode .modal label {
+        color: #0f172a !important;
+    }
+
+    /* Shared Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(110, 161, 192, 0.22); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(110, 161, 192, 0.42); }
+    .scrollbar-none::-webkit-scrollbar { display: none; }
+    .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+</style>

@@ -9,354 +9,16 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
+  {% include "partials/base_styles.html" %}
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-
-    :root {
-      --glass-blur: 20px;
-      --glass-saturate: 180%;
-    }
-
-    .tail-container {
-      font-family: 'Inter', system-ui, sans-serif;
-    }
-
-    .logo-font {
-      font-family: 'Space Grotesk', sans-serif;
-    }
-
-    /* Animated background glowing blobs */
-    .glass-bg-blobs {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(100px);
-      opacity: 0.45;
-      mix-blend-mode: plus-lighter;
-      animation: float 25s infinite alternate ease-in-out;
-      transition: all 0.8s ease-in-out;
-    }
-
-    /* Dark mode blobs */
-    body:not(.light-mode) .blob-1 {
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, rgba(99, 102, 241, 0) 70%);
-      width: 600px;
-      height: 600px;
-      top: -10%;
-      left: 10%;
-      animation-duration: 20s;
-    }
-
-    body:not(.light-mode) .blob-2 {
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, rgba(168, 85, 247, 0) 70%);
-      width: 700px;
-      height: 700px;
-      bottom: -10%;
-      right: 15%;
-      animation-duration: 28s;
-      animation-delay: -5s;
-    }
-
-    body:not(.light-mode) .blob-3 {
-      background: radial-gradient(circle, rgba(14, 165, 233, 0.3) 0%, rgba(14, 165, 233, 0) 70%);
-      width: 550px;
-      height: 550px;
-      top: 40%;
-      left: 50%;
-      animation-duration: 24s;
-      animation-delay: -10s;
-    }
-
-    /* Light mode blobs */
-    body.light-mode .blob-1 {
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0) 70%);
-      width: 700px;
-      height: 700px;
-      top: -5%;
-      left: 5%;
-      animation-duration: 22s;
-    }
-
-    body.light-mode .blob-2 {
-      background: radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, rgba(236, 72, 153, 0) 70%);
-      width: 800px;
-      height: 800px;
-      bottom: -5%;
-      right: 10%;
-      animation-duration: 32s;
-      animation-delay: -4s;
-    }
-
-    body.light-mode .blob-3 {
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0) 70%);
-      width: 600px;
-      height: 600px;
-      top: 35%;
-      left: 45%;
-      animation-duration: 26s;
-      animation-delay: -8s;
-    }
-
-    @keyframes float {
-      0% {
-        transform: translate(0px, 0px) scale(1) rotate(0deg);
-      }
-
-      33% {
-        transform: translate(40px, -60px) scale(1.1) rotate(120deg);
-      }
-
-      66% {
-        transform: translate(-30px, 40px) scale(0.95) rotate(240deg);
-      }
-
-      100% {
-        transform: translate(0px, 0px) scale(1) rotate(360deg);
-      }
-    }
-
-    /* ── DARK THEME GLASS ── */
-    body:not(.light-mode) {
-      background: radial-gradient(circle at 50% 50%, #080b16 0%, #02040a 100%) !important;
-      color: #f3f4f6 !important;
-    }
-
-    body:not(.light-mode) .bg-slate-950 {
-      background-color: transparent !important;
-    }
-
-    body:not(.light-mode) .bg-slate-900 {
-      background: rgba(10, 15, 30, 0.55) !important;
-      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      border-color: rgba(255, 255, 255, 0.08) !important;
-    }
-
-    body:not(.light-mode) header.bg-slate-900 {
-      background: rgba(10, 15, 30, 0.3) !important;
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      border-color: rgba(255, 255, 255, 0.08) !important;
-    }
-
-    body:not(.light-mode) .bg-slate-900:not(.w-72):not(header) {
-      background: rgba(15, 23, 42, 0.4) !important;
-      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      border: 1px solid rgba(255, 255, 255, 0.09) !important;
-      box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
-    }
-
-    body:not(.light-mode) .bg-slate-800 {
-      background: rgba(255, 255, 255, 0.06) !important;
-      border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      color: #f3f4f6 !important;
-    }
-
-    body:not(.light-mode) .bg-slate-800:hover {
-      background: rgba(255, 255, 255, 0.12) !important;
-      border-color: rgba(255, 255, 255, 0.15) !important;
-    }
-
-    body:not(.light-mode) .border-slate-800 {
-      border-color: rgba(255, 255, 255, 0.08) !important;
-    }
-
-    body:not(.light-mode) .border-slate-700 {
-      border-color: rgba(255, 255, 255, 0.12) !important;
-    }
-
-    body:not(.light-mode) input,
-    body:not(.light-mode) textarea,
-    body:not(.light-mode) select {
-      background: rgba(10, 15, 30, 0.4) !important;
-      border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      color: #ffffff !important;
-      backdrop-filter: blur(10px);
-    }
-
-    body:not(.light-mode) input:focus,
-    body:not(.light-mode) textarea:focus,
-    body:not(.light-mode) select:focus {
-      border-color: #3b82f6 !important;
-      box-shadow: 0 0 12px rgba(59, 130, 246, 0.25) !important;
-    }
-
-    /* ── LIGHT THEME GLASS ── */
-    body.light-mode {
-      background: radial-gradient(circle at 50% 50%, #f3f4f6 0%, #e2e8f0 100%) !important;
-      color: #0f172a !important;
-    }
-
-    body.light-mode .bg-slate-950 {
-      background-color: transparent !important;
-    }
-
-    body.light-mode [class*="bg-slate-950/"] {
-      background-color: rgba(0, 0, 0, 0.02) !important;
-    }
-
-    body.light-mode .bg-slate-900,
-    body.light-mode [class*="bg-slate-900/"] {
-      background: rgba(255, 255, 255, 0.5) !important;
-      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      border-color: rgba(0, 0, 0, 0.06) !important;
-      color: #0f172a !important;
-    }
-
-    body.light-mode header.bg-slate-900,
-    body.light-mode header[class*="bg-slate-900/"] {
-      background: rgba(255, 255, 255, 0.3) !important;
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      border-color: rgba(0, 0, 0, 0.06) !important;
-    }
-
-    body.light-mode .bg-slate-900:not(.w-72):not(header),
-    body.light-mode [class*="bg-slate-900/"]:not(.w-72):not(header) {
-      background: rgba(255, 255, 255, 0.45) !important;
-      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-      border: 1px solid rgba(255, 255, 255, 0.7) !important;
-      box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.8);
-    }
-
-    body.light-mode .bg-slate-800,
-    body.light-mode [class*="bg-slate-800/"] {
-      background: rgba(0, 0, 0, 0.04) !important;
-      border: 1px solid rgba(0, 0, 0, 0.06) !important;
-      color: #0f172a !important;
-    }
-
-    body.light-mode .bg-slate-800:hover,
-    body.light-mode [class*="bg-slate-800/"]:hover {
-      background: rgba(0, 0, 0, 0.08) !important;
-      border-color: rgba(0, 0, 0, 0.12) !important;
-    }
-
-    body.light-mode .border-slate-800,
-    body.light-mode [class*="border-slate-800"] {
-      border-color: rgba(0, 0, 0, 0.06) !important;
-    }
-
-    body.light-mode .border-slate-700,
-    body.light-mode [class*="border-slate-700"] {
-      border-color: rgba(0, 0, 0, 0.08) !important;
-    }
-
-    body.light-mode input,
-    body.light-mode textarea,
-    body.light-mode select {
-      background: rgba(255, 255, 255, 0.55) !important;
-      border: 1px solid rgba(0, 0, 0, 0.08) !important;
-      color: #0f172a !important;
-      backdrop-filter: blur(10px);
-    }
-
-    body.light-mode input:focus,
-    body.light-mode textarea:focus,
-    body.light-mode select:focus {
-      border-color: #3b82f6 !important;
-      box-shadow: 0 0 12px rgba(59, 130, 246, 0.18) !important;
-    }
-
-    /* Text colors overrides */
-    body.light-mode .text-white {
-      color: #0f172a !important;
-    }
-
-    body.light-mode .text-gray-100,
-    body.light-mode .text-gray-200,
-    body.light-mode .text-gray-300 {
-      color: #1e293b !important;
-    }
-
-    body.light-mode .text-gray-400,
-    body.light-mode .text-gray-450,
-    body.light-mode .text-gray-500 {
-      color: #475569 !important;
-    }
-
-    body.light-mode .text-gray-600 {
-      color: #64748b !important;
-    }
-
-    body.light-mode [class*="hover:bg-slate-800"]:hover,
-    body.light-mode [class*="hover:bg-slate-700"]:hover,
-    body.light-mode [class*="hover:bg-slate-900"]:hover {
-      background-color: rgba(0, 0, 0, 0.05) !important;
-    }
-
-    body.light-mode [class*="hover:text-white"]:hover {
-      color: #0f172a !important;
-    }
-
-    body.light-mode [class*="hover:text-gray-100"]:hover,
-    body.light-mode [class*="hover:text-gray-200"]:hover,
-    body.light-mode [class*="hover:text-gray-300"]:hover {
-      color: #1e293b !important;
-    }
-
-    /* ── ACTIVE BUTTONS & CONTROLS GLASS ── */
-    .bg-blue-600 {
-      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.15) !important;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    }
-
-    .bg-blue-600:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.45) !important;
-      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
-    }
-
-    body.light-mode .bg-blue-600 {
-      color: #ffffff !important;
-    }
-
-    body.light-mode #theme-label {
-      color: #1e293b !important;
-    }
-
-    /* toggle track & dot */
-    body:not(.light-mode) #theme-toggle-dot {
-      transform: translateX(0px);
-    }
-
-    body.light-mode #theme-toggle-dot {
-      transform: translateX(16px);
-    }
-
-    body.light-mode #theme-toggle-track {
-      background-color: #3b82f6 !important;
-    }
-
     .category-item-btn {
       transition: all 0.2s ease-in-out;
     }
 
     .category-item-btn.active-cat {
-      background: rgba(59, 130, 246, 0.15) !important;
-      border-color: rgba(59, 130, 246, 0.3) !important;
-      color: #3b82f6 !important;
-    }
-
-    body.light-mode .category-item-btn.active-cat {
-      background: rgba(59, 130, 246, 0.08) !important;
+      background: var(--pos-accent-soft) !important;
+      border-color: var(--pos-accent-border) !important;
+      color: var(--pos-accent-text) !important;
     }
 
     .task-row-card {
@@ -367,7 +29,7 @@
     }
 
     body.light-mode .task-row-card {
-      background: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.55);
       border: 1px solid rgba(0, 0, 0, 0.06);
     }
 
@@ -399,7 +61,7 @@
     }
 
     .todo-checkbox:checked {
-      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+      background: var(--pos-accent) !important;
       border-color: transparent !important;
     }
 
@@ -407,27 +69,8 @@
       content: "\f00c";
       font-family: "Font Awesome 6 Free";
       font-weight: 900;
-      color: white;
+      color: var(--pos-accent-ink);
       font-size: 0.7rem;
-    }
-
-    /* custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: rgba(59, 130, 246, 0.15);
-      border-radius: 99px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(59, 130, 246, 0.35);
     }
   </style>
 </head>
@@ -523,7 +166,7 @@
     <div class="flex-1 flex flex-col overflow-hidden">
       <!-- HEADER BAR -->
       <header
-        class="bg-slate-900 border-b border-slate-800 px-4 md:px-8 py-5 flex items-center justify-between gap-x-4 shrink-0">
+        class="relative z-[25] bg-slate-900 border-b border-slate-800 px-4 md:px-8 py-5 flex items-center justify-between gap-x-4 shrink-0">
         <div class="flex items-center gap-x-3 shrink-0">
           <!-- Hamburger button (Mobile) -->
           <button onclick="toggleSidebar()"
@@ -537,14 +180,9 @@
             Active</span>
         </div>
 
-        <!-- Right Theme Toggle -->
+        <!-- Right Profile Menu -->
         <div class="flex items-center gap-x-3 shrink-0">
-          <button id="theme-toggle-header"
-            class="flex items-center gap-x-2 bg-slate-900/40 hover:bg-slate-800 border border-slate-800 px-4 py-2 rounded-2xl text-xs font-semibold text-gray-400 hover:text-white transition-all cursor-pointer"
-            title="Toggle Dark/Light Mode">
-            <i class="fa-solid fa-moon text-amber-400" id="theme-icon"></i>
-            <span id="theme-label" class="font-medium text-gray-300 hidden sm:block">Dark Mode</span>
-          </button>
+          {% include "partials/profile_menu.html" %}
         </div>
       </header>
 
@@ -649,7 +287,6 @@
     let categories = [];
     let activeCategory = '';
     let editTaskId = null;
-    let isDarkMode = true;
 
     // DOM Elements Cache
     const categoriesList = document.getElementById('categories-list');
@@ -666,7 +303,6 @@
 
     const editTodoModal = document.getElementById('edit-todo-modal');
     const editTodoTitleInput = document.getElementById('edit-todo-title-input');
-    const themeToggleBtn = document.getElementById('theme-toggle-header');
 
     // Initialize App
     document.addEventListener('DOMContentLoaded', () => {
@@ -685,13 +321,7 @@
       // Load Categories list
       loadCategoriesState();
 
-      // Load Visual theme selection
-      const savedTheme = localStorage.getItem('expenseFlowTheme') || localStorage.getItem('journal_theme') || 'dark';
-      isDarkMode = savedTheme === 'dark';
-      applyTheme(isDarkMode);
-
       // Event bindings
-      themeToggleBtn.addEventListener('click', toggleTheme);
       editTodoModal.addEventListener('click', (e) => {
         if (e.target === editTodoModal) closeEditModal();
       });
@@ -973,46 +603,6 @@
       closeEditModal();
     }
 
-    // Theme toggler methods
-    function applyTheme(dark) {
-      const body = document.body;
-      const html = document.documentElement;
-      const icon = document.getElementById('theme-icon');
-      const label = document.getElementById('theme-label');
-
-      if (dark) {
-        body.classList.remove('light-mode');
-        html.classList.add('dark');
-        if (icon) { icon.className = 'fa-solid fa-moon text-amber-400'; }
-        if (label) { label.innerText = 'Dark Mode'; }
-      } else {
-        body.classList.add('light-mode');
-        html.classList.remove('dark');
-        if (icon) { icon.className = 'fa-solid fa-sun text-amber-400'; }
-        if (label) { label.innerText = 'Light Mode'; }
-      }
-    }
-
-    function toggleTheme() {
-      isDarkMode = !isDarkMode;
-      applyTheme(isDarkMode);
-      localStorage.setItem('expenseFlowTheme', isDarkMode ? 'dark' : 'light');
-      localStorage.setItem('journal_theme', isDarkMode ? 'dark' : 'light');
-    }
-
-    // Toggle Sidebar Menu Drawer
-    function toggleSidebar() {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebar-overlay');
-      if (sidebar.classList.contains('-translate-x-full')) {
-        sidebar.classList.remove('-translate-x-full');
-        overlay.classList.remove('hidden');
-      } else {
-        sidebar.classList.add('-translate-x-full');
-        overlay.classList.add('hidden');
-      }
-    }
-
     // Stats progress update
     function updateStats() {
       const total = todos.length;
@@ -1076,20 +666,8 @@
       localStorage.setItem('zen_todo_db', JSON.stringify(todos));
       syncTodosToDatabase();
     }
-
-    function escapeHTML(str) {
-      if (!str) return '';
-      return str.replace(/[&<>'"]/g,
-        tag => ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          "'": '&#39;',
-          '"': '&quot;'
-        }[tag] || tag)
-      );
-    }
   </script>
+  {% include "partials/profile_modals.html" %}
 </body>
 
 </html>
