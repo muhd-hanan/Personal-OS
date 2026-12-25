@@ -156,11 +156,11 @@ class JobOpportunity(models.Model):
     ]
 
     job_id = models.CharField(max_length=100, unique=True, primary_key=True)
-    title = models.CharField(max_length=255)
-    company = models.CharField(max_length=255)
-    experience = models.CharField(max_length=120)
-    salary = models.CharField(max_length=120)
-    location = models.ForeignKey(JobLocation, on_delete=models.PROTECT, related_name='jobs')
+    title = models.CharField(max_length=255, blank=True, default='')
+    company = models.CharField(max_length=255, blank=True, default='')
+    experience = models.CharField(max_length=120, blank=True, default='')
+    salary = models.CharField(max_length=120, blank=True, default='')
+    location = models.ForeignKey(JobLocation, on_delete=models.PROTECT, related_name='jobs', null=True, blank=True)
     description = models.TextField(blank=True, default='')
     application_link = models.CharField(max_length=500, blank=True, default='')
     is_selected = models.BooleanField(default=False)
@@ -172,7 +172,10 @@ class JobOpportunity(models.Model):
         ordering = ['-updated_at', '-created_at']
 
     def __str__(self):
-        return f"{self.title} at {self.company} ({self.location.name})"
+        title_text = self.title or 'Untitled Job'
+        company_text = f" at {self.company}" if self.company else ''
+        loc_text = f" ({self.location.name})" if self.location else ''
+        return f"{title_text}{company_text}{loc_text}"
 
 
 class BudgetCategory(models.Model):

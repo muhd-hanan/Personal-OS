@@ -366,17 +366,17 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="job-title" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                            Job Title *
+                            Job Title (Optional)
                         </label>
-                        <input type="text" id="job-title" required placeholder="e.g. Backend Developer"
+                        <input type="text" id="job-title" placeholder="e.g. Backend Developer"
                             class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
                     </div>
 
                     <div>
                         <label for="job-company" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                            Company Name *
+                            Company Name (Optional)
                         </label>
-                        <input type="text" id="job-company" required placeholder="e.g. Acme Tech"
+                        <input type="text" id="job-company" placeholder="e.g. Acme Tech"
                             class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
                     </div>
                 </div>
@@ -384,17 +384,17 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="job-experience" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                            Experience Required *
+                            Experience Required (Optional)
                         </label>
-                        <input type="text" id="job-experience" required placeholder="e.g. 2-4 Years"
+                        <input type="text" id="job-experience" placeholder="e.g. 2-4 Years"
                             class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
                     </div>
 
                     <div>
                         <label for="job-salary" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                            Salary *
+                            Salary (Optional)
                         </label>
-                        <input type="text" id="job-salary" required placeholder="e.g. ₹12 LPA / 15,000 AED"
+                        <input type="text" id="job-salary" placeholder="e.g. ₹12 LPA / 15,000 AED"
                             class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
                     </div>
                 </div>
@@ -402,14 +402,14 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="job-location-select" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                            Location / Area *
+                            Location / Area (Optional)
                         </label>
                         <button type="button" onclick="toggleInlineLocationInput()"
                             class="text-[11px] font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">
                             + Add New Location
                         </button>
                     </div>
-                    <select id="job-location-select" required
+                    <select id="job-location-select"
                         class="job-select w-full rounded-2xl px-4 py-2.5 text-sm outline-none cursor-pointer"></select>
 
                     <!-- Quick inline add location inside job modal -->
@@ -639,7 +639,8 @@
 
             if (modalSelect) {
                 const prevModal = modalSelect.value;
-                modalSelect.innerHTML = locations.map(l => `<option value="${l.id}">${escapeHTML(l.name)}</option>`).join('');
+                modalSelect.innerHTML = '<option value="">No Location</option>' +
+                    locations.map(l => `<option value="${l.id}">${escapeHTML(l.name)}</option>`).join('');
                 if (prevModal && locations.some(l => String(l.id) === String(prevModal))) {
                     modalSelect.value = prevModal;
                 }
@@ -1009,7 +1010,7 @@
                     ${selectedDot}
                     <button type="button" onclick="openDetailModal('${escapeHTML(job.id)}')"
                         class="font-semibold text-white hover:text-blue-400 text-left transition-colors cursor-pointer">
-                        ${escapeHTML(job.title)}
+                        ${escapeHTML(job.title || 'Untitled Job')}
                     </button>
                 </div>
             `;
@@ -1051,12 +1052,12 @@
                 return `
                     <tr class="${rowClass} transition-colors">
                         <td class="py-3.5 px-5">${renderJobTitleCell(job)}</td>
-                        <td class="py-3.5 px-5 text-gray-200 font-medium">${escapeHTML(job.company)}</td>
-                        <td class="py-3.5 px-5 text-gray-300 text-xs">${escapeHTML(job.experience)}</td>
-                        <td class="py-3.5 px-5 text-emerald-400 font-semibold text-xs">${escapeHTML(job.salary)}</td>
+                        <td class="py-3.5 px-5 text-gray-200 font-medium">${escapeHTML(job.company || '—')}</td>
+                        <td class="py-3.5 px-5 text-gray-300 text-xs">${escapeHTML(job.experience || '—')}</td>
+                        <td class="py-3.5 px-5 text-emerald-400 font-semibold text-xs">${escapeHTML(job.salary || '—')}</td>
                         <td class="py-3.5 px-5">
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                                ${escapeHTML(job.location)}
+                                ${escapeHTML(job.location || '—')}
                             </span>
                         </td>
                         <td class="py-3.5 px-5">
@@ -1096,15 +1097,15 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     ${renderJobTitleCell(job)}
-                                    <p class="text-xs text-gray-400 mt-1">${escapeHTML(job.company)}</p>
+                                    <p class="text-xs text-gray-400 mt-1">${escapeHTML(job.company || '—')}</p>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 shrink-0">
-                                    ${escapeHTML(job.location)}
+                                    ${escapeHTML(job.location || '—')}
                                 </span>
                             </div>
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                                <span class="text-gray-300"><i class="fa-solid fa-clock text-[10px] text-gray-500 mr-1"></i>${escapeHTML(job.experience)}</span>
-                                <span class="text-emerald-400 font-semibold">${escapeHTML(job.salary)}</span>
+                                <span class="text-gray-300"><i class="fa-solid fa-clock text-[10px] text-gray-500 mr-1"></i>${escapeHTML(job.experience || '—')}</span>
+                                <span class="text-emerald-400 font-semibold">${escapeHTML(job.salary || '—')}</span>
                             </div>
                             <div class="flex items-center justify-end gap-2 pt-1">
                                 <button type="button" onclick="toggleJobSelection('${escapeHTML(job.id)}')"
@@ -1176,12 +1177,12 @@
                 return `
                     <tr class="job-table-row transition-colors">
                         <td class="py-3.5 px-5">${renderJobTitleCell(job)}</td>
-                        <td class="py-3.5 px-5 text-gray-200 font-medium">${escapeHTML(job.company)}</td>
-                        <td class="py-3.5 px-5 text-gray-300 text-xs">${escapeHTML(job.experience)}</td>
-                        <td class="py-3.5 px-5 text-emerald-400 font-semibold text-xs">${escapeHTML(job.salary)}</td>
+                        <td class="py-3.5 px-5 text-gray-200 font-medium">${escapeHTML(job.company || '—')}</td>
+                        <td class="py-3.5 px-5 text-gray-300 text-xs">${escapeHTML(job.experience || '—')}</td>
+                        <td class="py-3.5 px-5 text-emerald-400 font-semibold text-xs">${escapeHTML(job.salary || '—')}</td>
                         <td class="py-3.5 px-5">
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                                ${escapeHTML(job.location)}
+                                ${escapeHTML(job.location || '—')}
                             </span>
                         </td>
                         <td class="py-3.5 px-5">
@@ -1228,15 +1229,15 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     ${renderJobTitleCell(job)}
-                                    <p class="text-xs text-gray-400 mt-1">${escapeHTML(job.company)}</p>
+                                    <p class="text-xs text-gray-400 mt-1">${escapeHTML(job.company || '—')}</p>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 shrink-0">
-                                    ${escapeHTML(job.location)}
+                                    ${escapeHTML(job.location || '—')}
                                 </span>
                             </div>
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                                <span class="text-gray-300"><i class="fa-solid fa-clock text-[10px] text-gray-500 mr-1"></i>${escapeHTML(job.experience)}</span>
-                                <span class="text-emerald-400 font-semibold">${escapeHTML(job.salary)}</span>
+                                <span class="text-gray-300"><i class="fa-solid fa-clock text-[10px] text-gray-500 mr-1"></i>${escapeHTML(job.experience || '—')}</span>
+                                <span class="text-emerald-400 font-semibold">${escapeHTML(job.salary || '—')}</span>
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                                 <select onchange="updateJobStatus('${escapeHTML(job.id)}', this.value, this)"
@@ -1320,11 +1321,11 @@
                 if (!job) return;
                 document.getElementById('job-modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-blue-400"></i><span>Edit Job</span>';
                 document.getElementById('edit-job-id').value = job.id;
-                document.getElementById('job-title').value = job.title;
-                document.getElementById('job-company').value = job.company;
-                document.getElementById('job-experience').value = job.experience;
-                document.getElementById('job-salary').value = job.salary;
-                document.getElementById('job-location-select').value = job.location_id;
+                document.getElementById('job-title').value = job.title || '';
+                document.getElementById('job-company').value = job.company || '';
+                document.getElementById('job-experience').value = job.experience || '';
+                document.getElementById('job-salary').value = job.salary || '';
+                document.getElementById('job-location-select').value = job.location_id || '';
                 document.getElementById('job-link').value = job.application_link || '';
                 document.getElementById('job-description').value = job.description || '';
             } else {
@@ -1454,11 +1455,11 @@
         function openDetailModal(jobId) {
             const job = jobs.find(j => j.id === jobId);
             if (!job) return;
-            document.getElementById('detail-job-title').textContent = job.title;
-            document.getElementById('detail-job-company').textContent = job.company;
-            document.getElementById('detail-job-exp').textContent = job.experience;
-            document.getElementById('detail-job-salary').textContent = job.salary;
-            document.getElementById('detail-job-loc').textContent = job.location;
+            document.getElementById('detail-job-title').textContent = job.title || 'Untitled Job';
+            document.getElementById('detail-job-company').textContent = job.company || '—';
+            document.getElementById('detail-job-exp').textContent = job.experience || '—';
+            document.getElementById('detail-job-salary').textContent = job.salary || '—';
+            document.getElementById('detail-job-loc').textContent = job.location || '—';
             document.getElementById('detail-job-desc').textContent = job.description || 'No description provided.';
 
             const selBadge = document.getElementById('detail-job-selected-badge');

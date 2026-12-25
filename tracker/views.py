@@ -1273,7 +1273,7 @@ def _serialize_job(job):
         'experience': job.experience,
         'salary': job.salary,
         'location_id': job.location_id,
-        'location': job.location.name,
+        'location': job.location.name if job.location else '',
         'description': job.description,
         'application_link': job.application_link,
         'is_selected': job.is_selected,
@@ -1364,12 +1364,6 @@ def save_job(request):
         description = (data.get('description') or '').strip()
         application_link = (data.get('application_link') or '').strip()
 
-        if not title or not company or not experience or not salary:
-            return JsonResponse(
-                {'status': 'error', 'message': 'Job title, company, experience, and salary are required.'},
-                status=400,
-            )
-
         location_obj = None
         if location_id:
             location_obj = JobLocation.objects.filter(id=location_id).first()
@@ -1378,21 +1372,19 @@ def save_job(request):
             if not location_obj:
                 location_obj = JobLocation.objects.create(name=location_name)
 
-        if not location_obj:
-            return JsonResponse({'status': 'error', 'message': 'Please select or add a valid location.'}, status=400)
-
-        dup_qs = JobOpportunity.objects.filter(
-            title__iexact=title,
-            company__iexact=company,
-            location=location_obj,
-        )
-        if job_id:
-            dup_qs = dup_qs.exclude(job_id=job_id)
-        if dup_qs.exists():
-            return JsonResponse(
-                {'status': 'error', 'message': 'A duplicate job with the same title, company, and location already exists.'},
-                status=400,
+        if title and company:
+            dup_qs = JobOpportunity.objects.filter(
+                title__iexact=title,
+                company__iexact=company,
+                location=location_obj,
             )
+            if job_id:
+                dup_qs = dup_qs.exclude(job_id=job_id)
+            if dup_qs.exists():
+                return JsonResponse(
+                    {'status': 'error', 'message': 'A duplicate job with the same title, company, and location already exists.'},
+                    status=400,
+                )
 
         now_ms = int(time.time() * 1000)
         if job_id:

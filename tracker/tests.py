@@ -865,3 +865,28 @@ class AuthAndSettingsTests(TestCase):
         # 9. Non-numeric Note ID does not crash /notes/
         Note.objects.create(note_id='note_alpha', title='Alpha', content='Body', created_at=100, updated_at=100)
         self.assertEqual(self.client.get('/notes/').status_code, 200)
+
+    def test_job_form_allows_all_optional_fields(self):
+        from tracker.models import JobOpportunity
+
+        jt_html = self.client.get('/job-tracker/').content.decode('utf-8')
+        for field_id in ('job-title', 'job-company', 'job-experience', 'job-salary', 'job-location-select', 'job-link', 'job-description'):
+            marker = f'id="{field_id}"'
+            self.assertIn(marker, jt_html)
+            snippet = jt_html.split(marker, 1)[1].split('>', 1)[0]
+            self.assertNotIn('required', snippet, msg=f'{field_id} should not be required')
+
+        # Save a completely empty job payload and another partial payload (no false duplicate block)
+        r1 = self.client.post('/api/jobs/save/', data=json.dumps({}), content_type='application/json')
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(r1.json()['job']['location'], '')
+        self.assertIsNone(r1.json()['job']['location_id'])
+
+        r2 = self.client.post('/api/jobs/save/', data=json.dumps({'title': 'Quick Lead'}), content_type='application/json')
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(r2.json()['job']['title'], 'Quick Lead')
+        self.assertEqual(JobOpportunity.objects.count(), 2)
+
+        # Page still renders cleanly with blank/partial job entries
+        reload_html = self.client.get('/job-tracker/').content.decode('utf-8')
+        self.assertIn('Quick Lead', reload_html)
