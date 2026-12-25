@@ -160,6 +160,7 @@ class JobOpportunity(models.Model):
     company = models.CharField(max_length=255, blank=True, default='')
     experience = models.CharField(max_length=120, blank=True, default='')
     salary = models.CharField(max_length=120, blank=True, default='')
+    place = models.CharField(max_length=255, blank=True, default='')
     location = models.ForeignKey(JobLocation, on_delete=models.PROTECT, related_name='jobs', null=True, blank=True)
     description = models.TextField(blank=True, default='')
     application_link = models.CharField(max_length=500, blank=True, default='')

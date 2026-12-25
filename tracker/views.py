@@ -1272,6 +1272,7 @@ def _serialize_job(job):
         'company': job.company,
         'experience': job.experience,
         'salary': job.salary,
+        'place': job.place,
         'location_id': job.location_id,
         'location': job.location.name if job.location else '',
         'description': job.description,
@@ -1359,6 +1360,7 @@ def save_job(request):
         company = (data.get('company') or '').strip()
         experience = (data.get('experience') or '').strip()
         salary = (data.get('salary') or '').strip()
+        place = (data.get('place') or '').strip()
         location_id = data.get('location_id')
         location_name = (data.get('location_name') or '').strip()
         description = (data.get('description') or '').strip()
@@ -1395,6 +1397,7 @@ def save_job(request):
             job.company = company
             job.experience = experience
             job.salary = salary
+            job.place = place
             job.location = location_obj
             job.description = description
             job.application_link = application_link
@@ -1407,6 +1410,7 @@ def save_job(request):
                 company=company,
                 experience=experience,
                 salary=salary,
+                place=place,
                 location=location_obj,
                 description=description,
                 application_link=application_link,

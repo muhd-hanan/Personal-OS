@@ -295,7 +295,7 @@
                                         <th class="py-3.5 px-5">Company</th>
                                         <th class="py-3.5 px-5">Experience</th>
                                         <th class="py-3.5 px-5">Salary</th>
-                                        <th class="py-3.5 px-5">Location</th>
+                                        <th class="py-3.5 px-5">Place</th>
                                         <th class="py-3.5 px-5 text-right">Actions</th>
                                     </tr>
                                 </thead>
@@ -329,7 +329,7 @@
                                         <th class="py-3.5 px-5">Company</th>
                                         <th class="py-3.5 px-5">Experience</th>
                                         <th class="py-3.5 px-5">Salary</th>
-                                        <th class="py-3.5 px-5">Location</th>
+                                        <th class="py-3.5 px-5">Place</th>
                                         <th class="py-3.5 px-5">Application Status</th>
                                         <th class="py-3.5 px-5 text-right">Actions</th>
                                     </tr>
@@ -366,7 +366,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="job-title" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                            Job Title (Optional)
+                            Job Title
                         </label>
                         <input type="text" id="job-title" placeholder="e.g. Backend Developer"
                             class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
@@ -374,7 +374,7 @@
 
                     <div>
                         <label for="job-company" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                            Company Name (Optional)
+                            Company Name
                         </label>
                         <input type="text" id="job-company" placeholder="e.g. Acme Tech"
                             class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
@@ -384,7 +384,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="job-experience" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                            Experience Required (Optional)
+                            Experience Required
                         </label>
                         <input type="text" id="job-experience" placeholder="e.g. 2-4 Years"
                             class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
@@ -392,40 +392,50 @@
 
                     <div>
                         <label for="job-salary" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                            Salary (Optional)
+                            Salary
                         </label>
                         <input type="text" id="job-salary" placeholder="e.g. ₹12 LPA / 15,000 AED"
                             class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
                     </div>
                 </div>
 
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="job-location-select" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                            Location / Area (Optional)
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="job-place" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                            Place
                         </label>
-                        <button type="button" onclick="toggleInlineLocationInput()"
-                            class="text-[11px] font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">
-                            + Add New Location
-                        </button>
+                        <input type="text" id="job-place" placeholder="e.g. Infopark, Kochi / Business Bay"
+                            class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
                     </div>
-                    <select id="job-location-select"
-                        class="job-select w-full rounded-2xl px-4 py-2.5 text-sm outline-none cursor-pointer"></select>
 
-                    <!-- Quick inline add location inside job modal -->
-                    <div id="inline-location-box" class="hidden mt-2.5 flex items-center gap-2">
-                        <input type="text" id="inline-location-input" placeholder="New location name (e.g. Dubai, Remote)..."
-                            class="job-input flex-1 rounded-xl px-3.5 py-2 text-xs outline-none">
-                        <button type="button" onclick="addInlineLocation()"
-                            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
-                            Add
-                        </button>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="job-location-select" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                                Location / Filter
+                            </label>
+                            <button type="button" onclick="toggleInlineLocationInput()"
+                                class="text-[11px] font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">
+                                + Add New
+                            </button>
+                        </div>
+                        <select id="job-location-select"
+                            class="job-select w-full rounded-2xl px-4 py-2.5 text-sm outline-none cursor-pointer"></select>
                     </div>
+                </div>
+
+                <!-- Quick inline add location inside job modal -->
+                <div id="inline-location-box" class="hidden flex items-center gap-2">
+                    <input type="text" id="inline-location-input" placeholder="New filter location name (e.g. Dubai, Remote)..."
+                        class="job-input flex-1 rounded-xl px-3.5 py-2 text-xs outline-none">
+                    <button type="button" onclick="addInlineLocation()"
+                        class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+                        Add
+                    </button>
                 </div>
 
                 <div>
                     <label for="job-link" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                        Job Application Link (Optional)
+                        Job Application Link
                     </label>
                     <input type="url" id="job-link" placeholder="https://company.com/careers/role"
                         class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
@@ -433,7 +443,7 @@
 
                 <div>
                     <label for="job-description" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                        Job Description (Optional)
+                        Job Description
                     </label>
                     <textarea id="job-description" rows="3" placeholder="Key skills, notes, or requirements..."
                         class="job-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none resize-none"></textarea>
@@ -505,7 +515,7 @@
                 <span id="detail-job-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border"></span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                 <div class="p-3 rounded-2xl bg-slate-950/40 border border-slate-800">
                     <p class="text-[10px] text-gray-400 uppercase">Experience</p>
                     <p id="detail-job-exp" class="font-semibold text-white mt-0.5"></p>
@@ -515,8 +525,12 @@
                     <p id="detail-job-salary" class="font-semibold text-emerald-400 mt-0.5"></p>
                 </div>
                 <div class="p-3 rounded-2xl bg-slate-950/40 border border-slate-800">
+                    <p class="text-[10px] text-gray-400 uppercase">Place</p>
+                    <p id="detail-job-place" class="font-semibold text-white mt-0.5"></p>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950/40 border border-slate-800">
                     <p class="text-[10px] text-gray-400 uppercase">Location</p>
-                    <p id="detail-job-loc" class="font-semibold text-white mt-0.5"></p>
+                    <p id="detail-job-loc" class="font-semibold text-blue-400 mt-0.5"></p>
                 </div>
             </div>
 
@@ -970,6 +984,7 @@
                 (job.company || '').toLowerCase().includes(q) ||
                 (job.experience || '').toLowerCase().includes(q) ||
                 (job.salary || '').toLowerCase().includes(q) ||
+                (job.place || '').toLowerCase().includes(q) ||
                 (job.location || '').toLowerCase().includes(q) ||
                 (job.description || '').toLowerCase().includes(q)
             );
@@ -1057,7 +1072,7 @@
                         <td class="py-3.5 px-5 text-emerald-400 font-semibold text-xs">${escapeHTML(job.salary || '—')}</td>
                         <td class="py-3.5 px-5">
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                                ${escapeHTML(job.location || '—')}
+                                ${escapeHTML(job.place || '—')}
                             </span>
                         </td>
                         <td class="py-3.5 px-5">
@@ -1100,7 +1115,7 @@
                                     <p class="text-xs text-gray-400 mt-1">${escapeHTML(job.company || '—')}</p>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 shrink-0">
-                                    ${escapeHTML(job.location || '—')}
+                                    ${escapeHTML(job.place || '—')}
                                 </span>
                             </div>
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
@@ -1182,7 +1197,7 @@
                         <td class="py-3.5 px-5 text-emerald-400 font-semibold text-xs">${escapeHTML(job.salary || '—')}</td>
                         <td class="py-3.5 px-5">
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                                ${escapeHTML(job.location || '—')}
+                                ${escapeHTML(job.place || '—')}
                             </span>
                         </td>
                         <td class="py-3.5 px-5">
@@ -1232,7 +1247,7 @@
                                     <p class="text-xs text-gray-400 mt-1">${escapeHTML(job.company || '—')}</p>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 shrink-0">
-                                    ${escapeHTML(job.location || '—')}
+                                    ${escapeHTML(job.place || '—')}
                                 </span>
                             </div>
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
@@ -1325,6 +1340,7 @@
                 document.getElementById('job-company').value = job.company || '';
                 document.getElementById('job-experience').value = job.experience || '';
                 document.getElementById('job-salary').value = job.salary || '';
+                document.getElementById('job-place').value = job.place || '';
                 document.getElementById('job-location-select').value = job.location_id || '';
                 document.getElementById('job-link').value = job.application_link || '';
                 document.getElementById('job-description').value = job.description || '';
@@ -1390,6 +1406,7 @@
                 company: document.getElementById('job-company').value.trim(),
                 experience: document.getElementById('job-experience').value.trim(),
                 salary: document.getElementById('job-salary').value.trim(),
+                place: document.getElementById('job-place').value.trim(),
                 location_id: document.getElementById('job-location-select').value,
                 application_link: document.getElementById('job-link').value.trim(),
                 description: document.getElementById('job-description').value.trim()
@@ -1459,6 +1476,7 @@
             document.getElementById('detail-job-company').textContent = job.company || '—';
             document.getElementById('detail-job-exp').textContent = job.experience || '—';
             document.getElementById('detail-job-salary').textContent = job.salary || '—';
+            document.getElementById('detail-job-place').textContent = job.place || '—';
             document.getElementById('detail-job-loc').textContent = job.location || '—';
             document.getElementById('detail-job-desc').textContent = job.description || 'No description provided.';
 

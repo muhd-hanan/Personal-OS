@@ -870,23 +870,30 @@ class AuthAndSettingsTests(TestCase):
         from tracker.models import JobOpportunity
 
         jt_html = self.client.get('/job-tracker/').content.decode('utf-8')
-        for field_id in ('job-title', 'job-company', 'job-experience', 'job-salary', 'job-location-select', 'job-link', 'job-description'):
+        for field_id in ('job-title', 'job-company', 'job-experience', 'job-salary', 'job-place', 'job-location-select', 'job-link', 'job-description'):
             marker = f'id="{field_id}"'
             self.assertIn(marker, jt_html)
             snippet = jt_html.split(marker, 1)[1].split('>', 1)[0]
             self.assertNotIn('required', snippet, msg=f'{field_id} should not be required')
 
+        # Both tables replace the Location column with Place
+        self.assertEqual(jt_html.count('<th class="py-3.5 px-5">Place</th>'), 2)
+        self.assertNotIn('<th class="py-3.5 px-5">Location</th>', jt_html)
+
         # Save a completely empty job payload and another partial payload (no false duplicate block)
         r1 = self.client.post('/api/jobs/save/', data=json.dumps({}), content_type='application/json')
         self.assertEqual(r1.status_code, 200)
         self.assertEqual(r1.json()['job']['location'], '')
+        self.assertEqual(r1.json()['job']['place'], '')
         self.assertIsNone(r1.json()['job']['location_id'])
 
-        r2 = self.client.post('/api/jobs/save/', data=json.dumps({'title': 'Quick Lead'}), content_type='application/json')
+        r2 = self.client.post('/api/jobs/save/', data=json.dumps({'title': 'Quick Lead', 'place': 'Infopark Kochi'}), content_type='application/json')
         self.assertEqual(r2.status_code, 200)
         self.assertEqual(r2.json()['job']['title'], 'Quick Lead')
+        self.assertEqual(r2.json()['job']['place'], 'Infopark Kochi')
         self.assertEqual(JobOpportunity.objects.count(), 2)
 
-        # Page still renders cleanly with blank/partial job entries
+        # Page still renders cleanly with blank/partial job entries and place
         reload_html = self.client.get('/job-tracker/').content.decode('utf-8')
         self.assertIn('Quick Lead', reload_html)
+        self.assertIn('Infopark Kochi', reload_html)
