@@ -239,7 +239,7 @@
         }
 
         function syncNotesToDatabase() {
-            fetch('/api/save_notes/', {
+            return fetch('/api/save_notes/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -247,9 +247,13 @@
                 },
                 body: JSON.stringify(notes)
             })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.status === 'success') showSavedBadge();
+                .then(async res => {
+                    const data = await res.json();
+                    if (res.ok && data.status === 'success') {
+                        showSavedBadge();
+                    } else {
+                        console.error('Notes save failed:', data.message || res.status);
+                    }
                 })
                 .catch(err => console.error('Save failed:', err));
         }
@@ -300,10 +304,10 @@
             }
 
             container.innerHTML = filtered.map(n => {
-                const isActive = n.id === activeNoteId;
+                const isActive = String(n.id) === String(activeNoteId);
                 const dateStr = new Date(n.updatedAt || n.id).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
                 return `
-                    <div onclick="selectNote(${n.id})"
+                    <div onclick="selectNote('${escapeHTML(String(n.id))}')"
                         class="note-card ${isActive ? 'active' : ''} rounded-2xl p-4 cursor-pointer space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <h4 class="text-sm font-semibold text-white truncate">${escapeHTML(n.title || 'Untitled Note')}</h4>
@@ -320,9 +324,9 @@
         }
 
         function selectNote(id, openMobileEditor = true) {
-            const note = notes.find(n => n.id === id);
+            const note = notes.find(n => String(n.id) === String(id));
             if (!note) return;
-            activeNoteId = id;
+            activeNoteId = note.id;
 
             document.getElementById('note-title').value = note.title || '';
             document.getElementById('note-content').value = note.content || '';
@@ -374,7 +378,7 @@
         }
 
         function updateActiveNoteFromInputs() {
-            const note = notes.find(n => n.id === activeNoteId);
+            const note = notes.find(n => String(n.id) === String(activeNoteId));
             if (!note) return;
             note.title = document.getElementById('note-title').value;
             note.content = document.getElementById('note-content').value;
@@ -392,13 +396,14 @@
 
         function saveNow() {
             if (!activeNoteId) return;
+            if (autosaveTimeout) { clearTimeout(autosaveTimeout); autosaveTimeout = null; }
             updateActiveNoteFromInputs();
             renderNotesList();
             syncNotesToDatabase();
         }
 
         function togglePin() {
-            const note = notes.find(n => n.id === activeNoteId);
+            const note = notes.find(n => String(n.id) === String(activeNoteId));
             if (!note) return;
             note.pinned = !note.pinned;
             note.updatedAt = Date.now();
@@ -408,7 +413,8 @@
 
         function deleteActiveNote() {
             if (!activeNoteId) return;
-            notes = notes.filter(n => n.id !== activeNoteId);
+            if (autosaveTimeout) { clearTimeout(autosaveTimeout); autosaveTimeout = null; }
+            notes = notes.filter(n => String(n.id) !== String(activeNoteId));
             activeNoteId = notes.length > 0 ? notes[0].id : null;
             if (activeNoteId) {
                 selectNote(activeNoteId, false);

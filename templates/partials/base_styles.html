@@ -127,58 +127,85 @@
     }
 
     /* Light Mode shared glass & readable text overrides */
+    html:not(.dark) {
+        background-color: var(--pos-bg-deep, #f8fafc) !important;
+    }
+
     body.light-mode .bg-slate-950 {
         background-color: transparent !important;
     }
 
     body.light-mode [class*="bg-slate-950/"] {
-        background-color: rgba(15, 23, 42, 0.03) !important;
+        background-color: rgba(255, 255, 255, 0.56) !important;
     }
 
     body.light-mode .bg-slate-900,
     body.light-mode [class*="bg-slate-900/"] {
-        background: rgba(255, 255, 255, 0.68) !important;
+        background: linear-gradient(180deg, var(--pos-sidebar-top, rgba(255, 255, 255, 0.86)), var(--pos-sidebar-bottom, rgba(248, 250, 252, 0.82))) !important;
         backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
         -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-        border-color: rgba(30, 55, 67, 0.08) !important;
+        border-color: rgba(15, 23, 42, 0.08) !important;
+        color: #0f172a !important;
+    }
+
+    body.light-mode #sidebar {
+        background: linear-gradient(180deg, var(--pos-sidebar-top, rgba(255, 255, 255, 0.92)) 0%, var(--pos-sidebar-bottom, rgba(248, 250, 252, 0.88)) 100%) !important;
+        backdrop-filter: blur(26px) saturate(185%) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+        border-right: 1px solid rgba(15, 23, 42, 0.08) !important;
+        box-shadow: 6px 0 28px -18px rgba(15, 23, 42, 0.14) !important;
         color: #0f172a !important;
     }
 
     body.light-mode header.bg-slate-900,
-    body.light-mode header[class*="bg-slate-900/"] {
-        background: rgba(255, 255, 255, 0.55) !important;
-        backdrop-filter: blur(var(--glass-blur));
-        -webkit-backdrop-filter: blur(var(--glass-blur));
-        border-color: rgba(30, 55, 67, 0.08) !important;
+    body.light-mode header[class*="bg-slate-900/"],
+    body.light-mode header {
+        background: var(--pos-header-bg, rgba(255, 255, 255, 0.78)) !important;
+        backdrop-filter: blur(var(--glass-blur)) saturate(185%) !important;
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%) !important;
+        border-color: rgba(15, 23, 42, 0.08) !important;
+        color: #0f172a !important;
     }
 
-    body.light-mode .bg-slate-900:not(.w-72):not(header),
-    body.light-mode [class*="bg-slate-900/"]:not(.w-72):not(header) {
-        background: rgba(255, 255, 255, 0.78) !important;
-        border: 1px solid rgba(30, 55, 67, 0.09) !important;
-        box-shadow: 0 12px 32px -8px rgba(30, 55, 67, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    body.light-mode .bg-slate-900:not(#sidebar):not(.w-72):not(header),
+    body.light-mode [class*="bg-slate-900/"]:not(#sidebar):not(.w-72):not(header) {
+        background: rgba(255, 255, 255, 0.86) !important;
+        border: 1px solid rgba(15, 23, 42, 0.08) !important;
+        box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     body.light-mode .bg-slate-800,
-    body.light-mode [class*="bg-slate-800/"] {
-        background: rgba(30, 55, 67, 0.05) !important;
-        border: 1px solid rgba(30, 55, 67, 0.09) !important;
+    body.light-mode [class*="bg-slate-800/"],
+    body.light-mode .bg-slate-700,
+    body.light-mode [class*="bg-slate-700/"] {
+        background: rgba(15, 23, 42, 0.05) !important;
+        border-color: rgba(15, 23, 42, 0.1) !important;
         color: #0f172a !important;
     }
 
     body.light-mode .bg-slate-800:hover,
-    body.light-mode [class*="bg-slate-800/"]:hover {
-        background: rgba(30, 55, 67, 0.09) !important;
+    body.light-mode [class*="bg-slate-800/"]:hover,
+    body.light-mode .bg-slate-700:hover,
+    body.light-mode [class*="bg-slate-700/"]:hover {
+        background: rgba(15, 23, 42, 0.09) !important;
     }
 
     body.light-mode .border-slate-800,
-    body.light-mode [class*="border-slate-800"] {
-        border-color: rgba(30, 55, 67, 0.1) !important;
+    body.light-mode [class*="border-slate-800"],
+    body.light-mode .border-slate-700,
+    body.light-mode [class*="border-slate-700"],
+    body.light-mode .border-slate-600,
+    body.light-mode [class*="border-slate-600"] {
+        border-color: rgba(15, 23, 42, 0.1) !important;
     }
 
-    body.light-mode .border-slate-700,
-    body.light-mode [class*="border-slate-700"] {
-        border-color: rgba(30, 55, 67, 0.14) !important;
+    body.light-mode [class*="divide-slate-800"] > :not([hidden]) ~ :not([hidden]),
+    body.light-mode [class*="divide-slate-700"] > :not([hidden]) ~ :not([hidden]) {
+        border-color: rgba(15, 23, 42, 0.08) !important;
+    }
+
+    body.light-mode [class*="border-white/"] {
+        border-color: rgba(15, 23, 42, 0.1) !important;
     }
 
     body.light-mode input,
@@ -211,6 +238,32 @@
     body.light-mode .text-gray-500 { color: #475569 !important; }
     body.light-mode .text-gray-600,
     body.light-mode .text-gray-650 { color: #64748b !important; }
+
+    /* Keep crisp readable text on solid colored action buttons in Light Mode */
+    body.light-mode .bg-red-600,
+    body.light-mode .bg-red-600 *,
+    body.light-mode .bg-emerald-600,
+    body.light-mode .bg-emerald-600 *,
+    body.light-mode .bg-rose-500,
+    body.light-mode .bg-rose-500 *,
+    body.light-mode .bg-rose-600,
+    body.light-mode .bg-rose-600 *,
+    body.light-mode .bg-indigo-600,
+    body.light-mode .bg-indigo-600 * {
+        color: #ffffff !important;
+    }
+
+    /* Deepen pastel -300 semantic colors for crisp readability on light backgrounds */
+    body.light-mode .text-violet-300 { color: #6d28d9 !important; }
+    body.light-mode .text-teal-300 { color: #0f766e !important; }
+    body.light-mode .text-sky-300 { color: #0369a1 !important; }
+    body.light-mode .text-rose-300 { color: #be123c !important; }
+    body.light-mode .text-emerald-300 { color: #047857 !important; }
+    body.light-mode .text-indigo-300 { color: #4338ca !important; }
+    body.light-mode .text-amber-300 { color: #b45309 !important; }
+    body.light-mode .text-pink-300 { color: #be185d !important; }
+    body.light-mode .text-purple-300 { color: #7e22ce !important; }
+    body.light-mode .text-blue-300 { color: #1d4ed8 !important; }
 
     body.light-mode [class*="hover:bg-slate-800"]:hover,
     body.light-mode [class*="hover:bg-slate-700"]:hover,

@@ -133,16 +133,16 @@
             </header>
 
             <!-- WORKSPACE PANEL -->
-            <div class="flex-1 flex flex-col-reverse md:flex-row overflow-y-auto md:overflow-hidden relative">
+            <div class="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden relative">
 
-                <!-- LEFT PANEL: Add Form & Calendar Calendar -->
+                <!-- LEFT PANEL: Add Form & Calendar -->
                 <div
-                    class="w-full md:w-80 lg:w-[360px] border-r border-slate-800/60 p-5 md:overflow-y-auto overflow-visible bg-slate-950/25 flex flex-col gap-y-6 shrink-0">
+                    class="w-full md:w-80 lg:w-[360px] border-b md:border-b-0 md:border-r border-slate-800/60 p-4 md:p-5 md:overflow-y-auto overflow-visible bg-slate-950/25 flex flex-col gap-y-4 md:gap-y-6 shrink-0">
 
                     <!-- ADD REMINDER FORM CARD -->
-                    <div class="bg-slate-900/50 border border-slate-800 rounded-3xl p-5 space-y-4">
+                    <div class="bg-slate-900/50 border border-slate-800 rounded-3xl p-4 md:p-5 space-y-4">
                         <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center gap-x-2">
-                            <i class="fa-solid fa-bell-plus text-blue-400"></i>
+                            <i class="fa-solid fa-bell text-blue-400"></i>
                             <span>Create Reminder</span>
                         </h3>
                         <form id="reminder-form" onsubmit="handleAddReminder(event)" class="space-y-4">
@@ -214,7 +214,7 @@
                     class="flex-1 bg-slate-900/10 backdrop-blur-sm flex flex-col md:overflow-hidden overflow-visible relative">
                     <!-- Filters and Search Toolbar -->
                     <div
-                        class="px-6 py-4 border-b border-slate-800/60 bg-slate-900/40 backdrop-blur flex flex-col sm:flex-row sm:items-center justify-between shrink-0 gap-4">
+                        class="px-4 md:px-6 py-4 border-b border-slate-800/60 bg-slate-900/40 backdrop-blur flex flex-col sm:flex-row sm:items-center justify-between shrink-0 gap-3 md:gap-4">
                         <!-- Filters Tabs -->
                         <div
                             class="flex items-center gap-x-1.5 bg-slate-950/45 p-1 rounded-2xl w-full sm:w-fit border border-slate-800/60 overflow-x-auto max-w-full scrollbar-none shrink-0">
@@ -244,8 +244,8 @@
                         </div>
                     </div>
 
-                    <!-- Reminders Feed Feed -->
-                    <div class="flex-1 md:overflow-y-auto overflow-visible p-6 md:p-8 space-y-4"
+                    <!-- Reminders Feed -->
+                    <div class="flex-1 md:overflow-y-auto overflow-visible p-4 md:p-8 space-y-4"
                         id="reminders-container">
                         <!-- Populated dynamically via JavaScript -->
                     </div>
@@ -437,7 +437,7 @@
         function confirmDelete() {
             if (reminderToDeleteId) {
                 reminders = reminders.filter(r => r.id !== reminderToDeleteId);
-                syncRemindersToDatabase();
+                syncRemindersToDatabase(true);
                 renderFeed();
                 renderCalendar();
             }
@@ -446,31 +446,40 @@
 
         // AJAX Database Sync helper
         let syncTimeout = null;
-        function syncRemindersToDatabase() {
-            if (syncTimeout) clearTimeout(syncTimeout);
-            syncTimeout = setTimeout(() => {
-                const csrftoken = getCookie('csrftoken');
-                fetch('/api/save_reminders/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': csrftoken
-                    },
-                    body: JSON.stringify(reminders)
-                })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.status === 'success') {
-                            const indicator = document.getElementById('autosave-indicator');
-                            if (indicator) {
-                                indicator.classList.remove('opacity-0');
-                                setTimeout(() => indicator.classList.add('opacity-0'), 1500);
-                            }
-                        } else {
-                            console.error("AJAX DB sync error:", data.message);
+        function pushRemindersToDatabase() {
+            const csrftoken = getCookie('csrftoken');
+            return fetch('/api/save_reminders/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(reminders)
+            })
+                .then(async res => {
+                    const data = await res.json();
+                    if (res.ok && data.status === 'success') {
+                        const indicator = document.getElementById('autosave-indicator');
+                        if (indicator) {
+                            indicator.classList.remove('opacity-0');
+                            setTimeout(() => indicator.classList.add('opacity-0'), 1500);
                         }
-                    })
-                    .catch(err => console.error("AJAX reminder post failed:", err));
+                    } else {
+                        console.error("AJAX DB sync error:", data.message || res.status);
+                    }
+                })
+                .catch(err => console.error("AJAX reminder post failed:", err));
+        }
+
+        function syncRemindersToDatabase(immediate = false) {
+            if (syncTimeout) clearTimeout(syncTimeout);
+            if (immediate) {
+                syncTimeout = null;
+                return pushRemindersToDatabase();
+            }
+            syncTimeout = setTimeout(() => {
+                syncTimeout = null;
+                pushRemindersToDatabase();
             }, 600);
         }
 

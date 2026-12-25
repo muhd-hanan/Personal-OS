@@ -373,6 +373,8 @@ class AuthAndSettingsTests(TestCase):
             'velvet_twilight', 'emerald_forest', 'deep_ivy', 'crimson_leaf',
             'ocean_navy', 'golden_sand', 'espresso', 'jade_whisper',
             'amber_mirage', 'midnight_sakura',
+            'arctic_ice', 'cobalt_pulse', 'midnight_sapphire',
+            'antique_gold', 'guppie_emerald', 'carbon_lime',
         ]
         for accent_id in new_theme_ids:
             self.assertIn(f'{accent_id}:', settings_html)
@@ -695,3 +697,171 @@ class AuthAndSettingsTests(TestCase):
         self.assertEqual(res2.status_code, 200)
         self.assertFalse(res2.json()['completed'])
         self.assertEqual(res2.json()['todo_progress'], 0)
+
+    def test_job_tracker_accessible_without_login(self):
+        # Ensure logged-out client can access /job-tracker/ and its APIs directly
+        guest_res = self.client.get('/job-tracker/')
+        self.assertEqual(guest_res.status_code, 200)
+        guest_html = guest_res.content.decode('utf-8')
+        self.assertIn('id="section-all-jobs"', guest_html)
+        self.assertIn('Guest Viewer', guest_html)
+        self.assertIn('href="/login/"', guest_html)
+        self.assertNotIn('openLogoutFromMenu()', guest_html)
+
+        # Guest can add a job location via API without redirecting to login
+        loc_res = self.client.post(
+            '/api/jobs/location/add/',
+            data=json.dumps({'name': 'PublicTestCity'}),
+            content_type='application/json',
+        )
+        self.assertEqual(loc_res.status_code, 200)
+
+        # Other protected pages still redirect logged-out users to /login/
+        for protected in ['/', '/expense/', '/budget-tracker/', '/settings/', '/notes/', '/diary/', '/todo/', '/task/', '/reminder/', '/money-check/']:
+            r = self.client.get(protected)
+            self.assertEqual(r.status_code, 302)
+            self.assertTrue(r['Location'].startswith('/login/'))
+
+        # Logged-in user still sees full Job Tracker + Settings/Logout
+        session = self.client.session
+        session['is_logged_in'] = True
+        session.save()
+        auth_res = self.client.get('/job-tracker/')
+        self.assertEqual(auth_res.status_code, 200)
+        auth_html = auth_res.content.decode('utf-8')
+        self.assertIn('Admin User', auth_html)
+        self.assertIn('openLogoutFromMenu()', auth_html)
+
+    def test_all_delete_flows_persist_in_db_and_never_reseed(self):
+        from tracker.models import (
+            Tracker, Entry, Note, DiaryEntry, TodoTask, Reminder,
+            HabitCategory, Habit, HabitProgress, MoneyCheckRecord,
+            JobLocation, JobOpportunity,
+        )
+
+        session = self.client.session
+        session['is_logged_in'] = True
+        session.save()
+
+        # 1. Notes: initial seed -> delete all -> reload stays empty
+        self.assertEqual(self.client.get('/notes/').status_code, 200)
+        self.assertTrue(Note.objects.exists())
+        res = self.client.post('/api/save_notes/', data='[]', content_type='application/json')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(Note.objects.count(), 0)
+        self.client.get('/notes/')
+        self.assertEqual(Note.objects.count(), 0)
+
+        # 2. Diary: initial seed -> delete all -> reload stays empty
+        self.assertEqual(self.client.get('/diary/').status_code, 200)
+        self.assertTrue(DiaryEntry.objects.exists())
+        res = self.client.post('/api/save_diary/', data='{}', content_type='application/json')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(DiaryEntry.objects.count(), 0)
+        self.client.get('/diary/')
+        self.assertEqual(DiaryEntry.objects.count(), 0)
+
+        # 3. Todos: initial seed -> delete all -> reload stays empty
+        self.assertEqual(self.client.get('/todo/').status_code, 200)
+        self.assertTrue(TodoTask.objects.exists())
+        res = self.client.post('/api/save_todos/', data='[]', content_type='application/json')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(TodoTask.objects.count(), 0)
+        self.client.get('/todo/')
+        self.assertEqual(TodoTask.objects.count(), 0)
+
+        # 4. Reminders: initial seed -> delete all -> reload stays empty
+        self.assertEqual(self.client.get('/reminder/').status_code, 200)
+        self.assertTrue(Reminder.objects.exists())
+        res = self.client.post('/api/save_reminders/', data='[]', content_type='application/json')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(Reminder.objects.count(), 0)
+        self.client.get('/reminder/')
+        self.assertEqual(Reminder.objects.count(), 0)
+
+        # 5. Consistency tracker: duplicate history safe + delete all stays empty
+        self.assertEqual(self.client.get('/task/').status_code, 200)
+        self.assertTrue(Habit.objects.exists())
+        dup_payload = {
+            'categories': [{'id': 'c1', 'name': 'Focus', 'color': 'blue'}],
+            'tasks': [{'id': 'h1', 'title': 'Deep Work', 'category': 'Focus', 'createdAt': '2026-12-01'}],
+            'history': {'2026-12-01': ['h1', 'h1']},
+        }
+        res_dup = self.client.post('/api/save_task_state/', data=json.dumps(dup_payload), content_type='application/json')
+        self.assertEqual(res_dup.status_code, 200)
+        self.assertEqual(HabitProgress.objects.count(), 1)
+        res_empty = self.client.post(
+            '/api/save_task_state/',
+            data=json.dumps({'categories': [], 'tasks': [], 'history': {}}),
+            content_type='application/json',
+        )
+        self.assertEqual(res_empty.status_code, 200)
+        self.assertEqual(HabitCategory.objects.count(), 0)
+        self.assertEqual(Habit.objects.count(), 0)
+        self.assertEqual(HabitProgress.objects.count(), 0)
+        self.client.get('/task/')
+        self.assertEqual(HabitCategory.objects.count(), 0)
+        self.assertEqual(Habit.objects.count(), 0)
+
+        # 6. Money Check: add then delete all from DB
+        add_mc = self.client.post(
+            '/api/save_money_records/',
+            data=json.dumps([{'id': 'mc_1', 'type': 'give', 'name': 'Alex', 'amount': 500, 'date': '2026-12-25', 'completed': False}]),
+            content_type='application/json',
+        )
+        self.assertEqual(add_mc.status_code, 200)
+        self.assertEqual(MoneyCheckRecord.objects.count(), 1)
+        del_mc = self.client.post('/api/save_money_records/', data='[]', content_type='application/json')
+        self.assertEqual(del_mc.status_code, 200)
+        self.assertEqual(MoneyCheckRecord.objects.count(), 0)
+
+        # 7. Job Locations: delete all -> reload stays empty
+        self.assertEqual(self.client.get('/job-tracker/').status_code, 200)
+        for loc in list(JobLocation.objects.all()):
+            r = self.client.post('/api/jobs/location/delete/', data=json.dumps({'id': loc.id}), content_type='application/json')
+            self.assertEqual(r.status_code, 200)
+        self.assertEqual(JobLocation.objects.count(), 0)
+        self.assertEqual(JobOpportunity.objects.count(), 0)
+        self.client.get('/job-tracker/')
+        self.assertEqual(JobLocation.objects.count(), 0)
+
+        # 8. Expense Tracker & Entry delete returns 404 when missing and cascades cleanly
+        t_res = self.client.post('/api/tracker/create/', data=json.dumps({'name': 'Temp', 'currency': 'USD'}), content_type='application/json')
+        tid = t_res.json()['tracker_id']
+        e_res = self.client.post(
+            '/api/entry/save/',
+            data=json.dumps({'tracker_id': tid, 'date': '2026-12-25', 'type': 'expense', 'description': 'Coffee', 'amount': 5}),
+            content_type='application/json',
+        )
+        eid = e_res.json()['entry_id']
+        self.assertEqual(Entry.objects.filter(entry_id=eid).count(), 1)
+        self.assertEqual(
+            self.client.post('/api/entry/delete/', data=json.dumps({'entry_id': 'missing_id'}), content_type='application/json').status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.post('/api/entry/delete/', data=json.dumps({'entry_id': eid}), content_type='application/json').status_code,
+            200,
+        )
+        self.assertFalse(Entry.objects.filter(entry_id=eid).exists())
+        # Re-add entry then delete tracker -> cascades entry
+        e2_res = self.client.post(
+            '/api/entry/save/',
+            data=json.dumps({'tracker_id': tid, 'date': '2026-12-25', 'type': 'expense', 'description': 'Lunch', 'amount': 12}),
+            content_type='application/json',
+        )
+        eid2 = e2_res.json()['entry_id']
+        self.assertEqual(
+            self.client.post('/api/tracker/delete/', data=json.dumps({'tracker_id': 'missing_t'}), content_type='application/json').status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.post('/api/tracker/delete/', data=json.dumps({'tracker_id': tid}), content_type='application/json').status_code,
+            200,
+        )
+        self.assertFalse(Tracker.objects.filter(tracker_id=tid).exists())
+        self.assertFalse(Entry.objects.filter(entry_id=eid2).exists())
+
+        # 9. Non-numeric Note ID does not crash /notes/
+        Note.objects.create(note_id='note_alpha', title='Alpha', content='Body', created_at=100, updated_at=100)
+        self.assertEqual(self.client.get('/notes/').status_code, 200)

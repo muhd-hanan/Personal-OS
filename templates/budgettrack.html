@@ -153,7 +153,7 @@
             <!-- HEADER -->
             <header
                 class="relative z-[25] bg-slate-900 border-b border-slate-800 px-3 sm:px-6 md:px-8 py-4 md:py-5 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-x-3 sm:gap-x-4 min-w-0">
+                <div class="flex items-center gap-x-3 sm:gap-x-4 min-w-0 flex-1">
                     <button onclick="toggleSidebar()"
                         class="md:hidden text-gray-400 hover:text-white p-2 cursor-pointer focus:outline-none">
                         <i class="fa-solid fa-bars text-xl"></i>
@@ -174,7 +174,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-x-2 sm:gap-x-3">
+                <div class="flex items-center justify-end gap-x-2 sm:gap-x-3 ml-auto shrink-0">
                     <!-- Compact Stats Card Currency Switcher -->
                     <div class="relative" id="kpi-currency-picker">
                         <button type="button" id="kpi-currency-btn" onclick="toggleKpiCurrencyMenu(event)"
@@ -232,7 +232,7 @@
                     </button>
 
                     <button type="button" onclick="openExpenseModal()"
-                        class="bg-blue-600 hover:bg-blue-700 px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-x-1.5">
+                        class="hidden sm:flex bg-blue-600 hover:bg-blue-700 px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer items-center gap-x-1.5">
                         <i class="fa-solid fa-plus text-[11px]"></i>
                         <span>Add Spend</span>
                     </button>
@@ -354,8 +354,8 @@
                         class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-5 dashboard-card flex flex-col justify-between gap-4">
                         <div class="flex items-center justify-between">
                             <div>
-                                <h3 class="text-sm font-bold text-white tracking-tight">Expected vs Current</h3>
-                                <p class="text-[11px] text-gray-400 mt-0.5">Category target comparison</p>
+                                <h3 class="text-sm font-bold text-white tracking-tight">Actual vs Expected</h3>
+                                <p class="text-[11px] text-gray-400 mt-0.5">Category budget comparison</p>
                             </div>
                             <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full pos-accent-pill">
                                 Live Rates
@@ -366,14 +366,7 @@
                             <canvas id="budget-comparison-chart" class="w-full h-full"></canvas>
                         </div>
 
-                        <div class="flex items-center gap-4 text-[11px] text-gray-400 px-1">
-                            <span class="flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-slate-400/60"></span> Expected
-                            </span>
-                            <span class="flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full pos-accent-dot"></span> Current Spent
-                            </span>
-                        </div>
+                        <div id="budget-chart-legend" class="flex flex-wrap items-center gap-2 min-h-[22px] px-0.5"></div>
                     </div>
 
                     <!-- Spend Entries Table (7 cols) -->
@@ -1174,48 +1167,130 @@
             });
         }
 
+        function renderBudgetChartLegend(seriesList) {
+            const legendEl = document.getElementById('budget-chart-legend');
+            if (!legendEl) return;
+            legendEl.innerHTML = '';
+            seriesList.forEach((s, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-950/50 border border-slate-700/70 text-gray-200 hover:border-slate-500 transition-all cursor-pointer';
+                const dot = document.createElement('span');
+                dot.className = 'w-2 h-2 rounded-full shrink-0';
+                dot.style.background = s.color;
+                dot.style.boxShadow = `0 0 8px ${s.color}88`;
+                const text = document.createElement('span');
+                text.textContent = s.label;
+                btn.appendChild(dot);
+                btn.appendChild(text);
+                btn.onclick = () => {
+                    if (!comparisonChartInstance) return;
+                    const hidden = !comparisonChartInstance.getDatasetMeta(idx).hidden;
+                    comparisonChartInstance.setDatasetVisibility(idx, !hidden);
+                    comparisonChartInstance.update();
+                    btn.classList.toggle('opacity-40', hidden);
+                    btn.classList.toggle('line-through', hidden);
+                };
+                legendEl.appendChild(btn);
+            });
+        }
+
+        const budgetCrosshairPlugin = {
+            id: 'budgetCrosshair',
+            afterDatasetsDraw(chart) {
+                const active = chart.tooltip?.getActiveElements?.();
+                if (!active || !active.length) return;
+                const x = active[0].element.x;
+                const { top, bottom } = chart.chartArea;
+                const ctx = chart.ctx;
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([5, 5]);
+                ctx.lineWidth = 1.25;
+                ctx.strokeStyle = document.body.classList.contains('light-mode')
+                    ? 'rgba(15, 23, 42, 0.25)'
+                    : 'rgba(148, 163, 184, 0.45)';
+                ctx.moveTo(x, top);
+                ctx.lineTo(x, bottom);
+                ctx.stroke();
+                ctx.restore();
+            }
+        };
+
         function renderComparisonChart() {
             const canvas = document.getElementById('budget-comparison-chart');
             if (!canvas || typeof Chart === 'undefined') return;
 
-            const spentMap = getCategorySpentMap();
-            const labels = categories.map(c => c.name);
-            const expectedData = categories.map(c => Number(c.expected_amount) || 0);
-            const currentData = categories.map(c => spentMap[c.id] || 0);
-
             const isDark = !document.body.classList.contains('light-mode');
-            const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
-            const textColor = isDark ? '#9ca3af' : '#475569';
-            const accentHex = getLiveAccentHex();
-            const accentFill = getLiveAccentRgba(0.72);
+            const textColor = isDark ? '#94a3b8' : '#475569';
+            const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+            const sym = getBudgetCurrencyMeta(selectedKpiCurrency).symbol;
+            const spentMap = getCategorySpentMap();
+
+            const labels = categories.length > 0 ? categories.map(c => c.name) : ['No Categories'];
+            const expectedData = categories.length > 0 ? categories.map(c => Number(c.expected_amount) || 0) : [0];
+            const actualData = categories.length > 0 ? categories.map(c => spentMap[c.id] || 0) : [0];
 
             if (comparisonChartInstance) {
                 comparisonChartInstance.destroy();
             }
 
+            const ctx2d = canvas.getContext('2d');
+            const chartH = canvas.parentElement?.clientHeight || 240;
+
+            const expectedGrad = ctx2d.createLinearGradient(0, 0, 0, chartH);
+            expectedGrad.addColorStop(0, isDark ? 'rgba(34, 211, 238, 0.34)' : 'rgba(14, 165, 233, 0.22)');
+            expectedGrad.addColorStop(0.75, isDark ? 'rgba(34, 211, 238, 0.06)' : 'rgba(14, 165, 233, 0.04)');
+            expectedGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+
+            const actualGrad = ctx2d.createLinearGradient(0, 0, 0, chartH);
+            actualGrad.addColorStop(0, isDark ? 'rgba(74, 222, 128, 0.30)' : 'rgba(34, 197, 94, 0.20)');
+            actualGrad.addColorStop(0.75, isDark ? 'rgba(74, 222, 128, 0.05)' : 'rgba(34, 197, 94, 0.03)');
+            actualGrad.addColorStop(1, 'rgba(74, 222, 128, 0)');
+
+            const seriesList = [
+                { label: 'Expected', color: '#22d3ee' },
+                { label: 'Actual', color: '#4ade80' },
+            ];
+
             comparisonChartInstance = new Chart(canvas, {
-                type: 'bar',
+                type: 'line',
                 data: {
                     labels,
                     datasets: [
                         {
                             label: 'Expected',
                             data: expectedData,
-                            backgroundColor: isDark ? 'rgba(148, 163, 184, 0.25)' : 'rgba(148, 163, 184, 0.35)',
-                            borderColor: isDark ? 'rgba(148, 163, 184, 0.65)' : 'rgba(100, 116, 139, 0.7)',
-                            borderWidth: 1.5,
-                            borderRadius: 6,
+                            fill: true,
+                            backgroundColor: expectedGrad,
+                            borderColor: '#22d3ee',
+                            borderWidth: 2.4,
+                            tension: 0.36,
+                            cubicInterpolationMode: 'monotone',
+                            pointRadius: 0,
+                            pointHoverRadius: 5.5,
+                            pointHoverBackgroundColor: isDark ? '#0f172a' : '#ffffff',
+                            pointHoverBorderColor: '#22d3ee',
+                            pointHoverBorderWidth: 2.5,
                         },
                         {
-                            label: 'Current Spent',
-                            data: currentData,
-                            backgroundColor: accentFill,
-                            borderColor: accentHex,
-                            borderWidth: 1.5,
-                            borderRadius: 6,
+                            label: 'Actual',
+                            data: actualData,
+                            fill: true,
+                            backgroundColor: actualGrad,
+                            borderColor: '#4ade80',
+                            borderWidth: 2.4,
+                            tension: 0.36,
+                            cubicInterpolationMode: 'monotone',
+                            pointRadius: 0,
+                            pointHoverRadius: 5.5,
+                            pointHoverBackgroundColor: isDark ? '#0f172a' : '#ffffff',
+                            pointHoverBorderColor: '#4ade80',
+                            pointHoverBorderWidth: 2.5,
                         },
                     ],
                 },
+                plugins: [budgetCrosshairPlugin],
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
@@ -1223,30 +1298,43 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: isDark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.96)',
-                            titleColor: isDark ? '#f3f4f6' : '#0f172a',
-                            bodyColor: isDark ? '#cbd5e1' : '#475569',
+                            backgroundColor: isDark ? 'rgba(15,23,42,0.94)' : 'rgba(255,255,255,0.96)',
+                            titleColor: isDark ? '#f8fafc' : '#0f172a',
+                            bodyColor: isDark ? '#cbd5e1' : '#334155',
                             borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)',
                             borderWidth: 1,
+                            padding: 10,
+                            cornerRadius: 12,
+                            usePointStyle: true,
+                            boxPadding: 5,
                             callbacks: {
-                                label: ctx => ` ${ctx.dataset.label}: ${getBudgetCurrencyMeta(selectedKpiCurrency).symbol}${formatCurrency(ctx.parsed.y)}`
+                                label: ctx => ` ${ctx.dataset.label}: ${sym}${formatCurrency(ctx.parsed.y)}`
                             }
                         }
                     },
                     scales: {
-                        x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 } } },
+                        x: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: { color: textColor, font: { size: 10, weight: 600 }, maxRotation: 0, autoSkipPadding: 12 }
+                        },
                         y: {
+                            position: 'right',
                             beginAtZero: true,
                             grid: { color: gridColor },
+                            border: { display: false },
                             ticks: {
                                 color: textColor,
-                                font: { size: 10 },
-                                callback: v => getBudgetCurrencyMeta(selectedKpiCurrency).symbol + (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v)
+                                font: { size: 10, weight: 600 },
+                                padding: 8,
+                                callback: v => v >= 1000 ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : String(v)
                             }
                         }
                     }
                 }
             });
+
+            renderBudgetChartLegend(seriesList);
         }
 
         function renderAllBudgetViews() {
@@ -1668,9 +1756,10 @@
             const exp = expenses.find(e => e.id === expenseId);
             if (!exp) return;
             pendingDelete = { type: 'expense', id: expenseId };
+            const sym = getBudgetCurrencyMeta(exp.currency || 'INR').symbol;
             setConfirmModalStyle('delete');
             document.getElementById('delete-modal-title').textContent = 'Delete Spend Entry';
-            document.getElementById('delete-modal-message').textContent = `Delete "${exp.title}" (₹${formatCurrency(exp.amount)})?`;
+            document.getElementById('delete-modal-message').textContent = `Delete "${exp.title}" (${sym}${formatCurrency(exp.amount)})?`;
             document.getElementById('delete-confirm-modal').classList.remove('hidden');
         }
 
@@ -1709,17 +1798,31 @@
                     }
                     closeDeleteModal();
                     renderAllBudgetViews();
+                    showBudgetToast(
+                        type === 'reset_category' ? 'Category reset in database.' : 'Deleted from database.',
+                        false
+                    );
+                } else {
+                    closeDeleteModal();
+                    showBudgetToast(data.message || 'Operation failed in database.', true);
                 }
             } catch (e) {
                 closeDeleteModal();
+                showBudgetToast('Network error while updating database.', true);
             }
         }
 
-        ['category-modal', 'expense-modal', 'delete-confirm-modal', 'send-expense-modal'].forEach(id => {
+        const budgetModalClosers = {
+            'category-modal': closeCategoryModal,
+            'expense-modal': closeExpenseModal,
+            'delete-confirm-modal': closeDeleteModal,
+            'send-expense-modal': closeSendExpenseModal,
+        };
+        Object.entries(budgetModalClosers).forEach(([id, closeFn]) => {
             const el = document.getElementById(id);
             if (el) {
                 el.addEventListener('click', e => {
-                    if (e.target === el) el.classList.add('hidden');
+                    if (e.target === el) closeFn();
                 });
             }
         });

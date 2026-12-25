@@ -622,9 +622,9 @@
               },
               body: JSON.stringify(payload)
             })
-              .then(res => res.json())
-              .then(data => {
-                if (data.status === 'success') {
+              .then(async res => {
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
                   if (indicator) {
                     indicator.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Synced with Database';
                     indicator.className = "flex items-center gap-x-1.5 text-emerald-400 text-[10px] font-semibold opacity-100 transition-opacity duration-300";
@@ -633,7 +633,7 @@
                     }, 2000);
                   }
                 } else {
-                  console.error("Save error:", data.message);
+                  console.error("Save error:", data.message || res.status);
                   if (indicator) {
                     indicator.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Sync failed';
                     indicator.className = "flex items-center gap-x-1.5 text-red-400 text-[10px] font-semibold opacity-100 transition-opacity duration-300";

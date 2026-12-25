@@ -261,7 +261,7 @@
         }
 
         function syncDiaryToDatabase() {
-            fetch('/api/save_diary/', {
+            return fetch('/api/save_diary/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -269,9 +269,13 @@
                 },
                 body: JSON.stringify(journalEntries)
             })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.status === 'success') showSavedBadge();
+                .then(async res => {
+                    const data = await res.json();
+                    if (res.ok && data.status === 'success') {
+                        showSavedBadge();
+                    } else {
+                        console.error('Diary save failed:', data.message || res.status);
+                    }
                 })
                 .catch(err => console.error('Diary save failed:', err));
         }
@@ -443,6 +447,7 @@
         }
 
         function saveNow() {
+            if (autosaveTimeout) { clearTimeout(autosaveTimeout); autosaveTimeout = null; }
             updateCurrentEntryFromInputs();
             renderCalendar();
             renderFeed();
@@ -452,6 +457,7 @@
         function deleteCurrentEntry() {
             const dateStr = getLocalDateString(activeDate);
             if (!journalEntries[dateStr]) return;
+            if (autosaveTimeout) { clearTimeout(autosaveTimeout); autosaveTimeout = null; }
             delete journalEntries[dateStr];
             document.getElementById('entry-title').value = '';
             document.getElementById('entry-content').value = '';

@@ -205,6 +205,29 @@
                         <i class="fa-solid fa-magnifying-glass text-xs text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     </div>
 
+                    <!-- PIPELINE STATS CARDS (Synced with Location Filter) -->
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-xs font-bold uppercase tracking-widest text-gray-400">Pipeline Overview</span>
+                                <span id="stats-location-badge"
+                                    class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700/80 text-gray-300">
+                                    <i class="fa-solid fa-location-dot text-blue-400 text-[9px]"></i>
+                                    <span id="stats-location-label">All Locations</span>
+                                    <button type="button" id="stats-location-clear" onclick="onLocationFilterChange('all')"
+                                        title="Reset location filter"
+                                        class="hidden ml-0.5 text-gray-400 hover:text-white cursor-pointer">
+                                        <i class="fa-solid fa-xmark text-[9px]"></i>
+                                    </button>
+                                </span>
+                            </div>
+                            <span class="text-[11px] text-gray-500 hidden sm:inline">Click any card to filter jobs</span>
+                        </div>
+
+                        <!-- Uniform Equal-Width Pipeline Sparkline Cards -->
+                        <div id="jt-stats-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3"></div>
+                    </div>
+
                     <!-- Top Tabs + Summary Strip -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="flex items-center gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 w-full sm:w-fit">
@@ -554,6 +577,9 @@
                 <h3 class="text-base font-bold text-white">Delete Job?</h3>
                 <p id="delete-job-subtitle" class="text-xs text-gray-400 mt-1">This will remove the job permanently from both All Jobs and Selected Jobs.</p>
             </div>
+            <div id="delete-job-error"
+                class="hidden px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-[11px] font-medium">
+            </div>
             <div class="flex gap-3">
                 <button type="button" onclick="closeDeleteModal()"
                     class="flex-1 py-2.5 rounded-2xl bg-slate-800 text-xs font-semibold text-gray-300 cursor-pointer">
@@ -679,13 +705,220 @@
             renderActiveSection();
         }
 
+        function isCreatedToday(createdAt) {
+            if (!createdAt) return false;
+            const num = Number(createdAt);
+            if (!Number.isFinite(num) || num <= 0) return false;
+            const ms = num < 1e12 ? num * 1000 : num;
+            const dt = new Date(ms);
+            const now = new Date();
+            return (
+                dt.getFullYear() === now.getFullYear() &&
+                dt.getMonth() === now.getMonth() &&
+                dt.getDate() === now.getDate()
+            );
+        }
+
+        function jumpToStatsCardFilter(cardKey) {
+            if (cardKey === 'all' || cardKey === 'today') {
+                switchSection('all');
+                return;
+            }
+            const statusFilter = document.getElementById('status-filter');
+            const targetStatus = {
+                selected: 'all',
+                applied: 'Applied',
+                called: 'Called',
+                interview: 'Interview',
+                not_applied: 'Not Applied',
+            }[cardKey] || 'all';
+            if (statusFilter) statusFilter.value = targetStatus;
+            switchSection('selected');
+        }
+
+        function buildSparkCardHtml(c, extraSpanCls) {
+            return `
+                <button type="button" onclick="jumpToStatsCardFilter('${c.key}')"
+                    class="relative overflow-hidden text-left rounded-2xl bg-slate-900 border border-slate-800/90 hover:border-slate-600/80 p-3.5 sm:p-4 flex flex-col justify-between gap-3 transition-all duration-300 group hover:-translate-y-0.5 cursor-pointer ${extraSpanCls || ''}">
+                    <span class="pointer-events-none absolute -bottom-8 -right-6 w-24 h-24 rounded-full blur-2xl opacity-45 group-hover:opacity-75 transition-opacity"
+                        style="background: ${c.glow};"></span>
+
+                    <div class="relative z-10 flex items-start justify-between gap-2 w-full">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 h-8 rounded-full border flex items-center justify-center text-[11px] shrink-0 ${c.iconCls}">
+                                <i class="fa-solid ${c.icon}"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-[10px] text-gray-400 leading-none truncate">${c.sub}</p>
+                                <p class="text-xs sm:text-sm font-bold text-white leading-tight truncate mt-0.5">${c.label}</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-gray-500 group-hover:text-white transition-colors shrink-0 mt-0.5"></i>
+                    </div>
+
+                    <div class="relative z-10 space-y-1.5 w-full">
+                        <p class="text-[10px] text-gray-400 font-medium leading-none">Count</p>
+                        <div class="flex items-baseline justify-between gap-1.5">
+                            <p class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight tabular-nums leading-none">${c.count}</p>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap tabular-nums ${c.badgeCls}">
+                                ${c.pct}%
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 -mx-1 -mb-1 pt-1 w-[calc(100%+0.5rem)]">
+                        <svg viewBox="0 0 144 44" class="w-full h-10 block overflow-visible" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="jt-spark-${c.key}" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="${c.color}" stop-opacity="0.34" />
+                                    <stop offset="100%" stop-color="${c.color}" stop-opacity="0" />
+                                </linearGradient>
+                            </defs>
+                            <path d="${c.path} L 140,44 L 0,44 Z" fill="url(#jt-spark-${c.key})" />
+                            <path d="${c.path}" fill="none" stroke="${c.color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="${c.endX}" cy="${c.endY}" r="5.5" fill="${c.color}" opacity="0.25" />
+                            <circle cx="${c.endX}" cy="${c.endY}" r="2.6" fill="${c.color}" />
+                        </svg>
+                    </div>
+                </button>
+            `;
+        }
+
         function updateCounts() {
-            const totalCount = jobs.length;
-            const selectedCount = jobs.filter(j => j.is_selected).length;
+            const locJobs = activeLocationFilter === 'all'
+                ? jobs
+                : jobs.filter(j => j.location === activeLocationFilter);
+
+            const totalCount = locJobs.length;
+            const selectedJobs = locJobs.filter(j => j.is_selected);
+            const selectedCount = selectedJobs.length;
+            const appliedCount = selectedJobs.filter(j => j.status === 'Applied').length;
+            const calledCount = selectedJobs.filter(j => j.status === 'Called').length;
+            const interviewCount = selectedJobs.filter(j => j.status === 'Interview').length;
+            const notAppliedCount = selectedJobs.filter(j => j.status === 'Not Applied').length;
+            const addedTodayCount = locJobs.filter(j => isCreatedToday(j.created_at)).length;
+
             const topAllCount = document.getElementById('top-all-count');
             const topSelCount = document.getElementById('top-selected-count');
             if (topAllCount) topAllCount.textContent = totalCount;
             if (topSelCount) topSelCount.textContent = selectedCount;
+
+            const locLabel = document.getElementById('stats-location-label');
+            const locClear = document.getElementById('stats-location-clear');
+            if (locLabel) locLabel.textContent = activeLocationFilter === 'all' ? 'All Locations' : activeLocationFilter;
+            if (locClear) locClear.classList.toggle('hidden', activeLocationFilter === 'all');
+
+            const pctOf = (num, den) => den > 0 ? Math.round((num / den) * 100) : 0;
+
+            const primaryCards = [
+                {
+                    key: 'all',
+                    label: 'All Jobs',
+                    sub: 'Total Pool',
+                    icon: 'fa-briefcase',
+                    count: totalCount,
+                    pct: totalCount > 0 ? 100 : 0,
+                    color: '#a78bfa',
+                    glow: 'rgba(167, 139, 250, 0.24)',
+                    badgeCls: 'bg-violet-500/15 text-violet-300 border-violet-400/25',
+                    iconCls: 'bg-violet-500/15 text-violet-300 border-violet-400/30',
+                    path: 'M0,34 C18,32 28,22 46,24 C64,26 76,12 96,16 C110,19 124,8 140,6',
+                    endX: 140, endY: 6,
+                },
+                {
+                    key: 'selected',
+                    label: 'Selected',
+                    sub: 'Choosed by me',
+                    icon: 'fa-circle-check',
+                    count: selectedCount,
+                    pct: pctOf(selectedCount, totalCount),
+                    color: '#2dd4bf',
+                    glow: 'rgba(45, 212, 191, 0.24)',
+                    badgeCls: 'bg-teal-500/15 text-teal-300 border-teal-400/25',
+                    iconCls: 'bg-teal-500/15 text-teal-300 border-teal-400/30',
+                    path: 'M0,36 C20,30 34,34 52,22 C70,10 86,20 106,12 C120,7 130,10 140,8',
+                    endX: 140, endY: 8,
+                },
+                {
+                    key: 'applied',
+                    label: 'Applied',
+                    sub: 'Submitted',
+                    icon: 'fa-paper-plane',
+                    count: appliedCount,
+                    pct: pctOf(appliedCount, selectedCount),
+                    color: '#38bdf8',
+                    glow: 'rgba(56, 189, 248, 0.24)',
+                    badgeCls: 'bg-sky-500/15 text-sky-300 border-sky-400/25',
+                    iconCls: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+                    path: 'M0,26 C22,30 36,16 56,22 C76,28 94,14 112,18 C126,21 132,12 140,10',
+                    endX: 140, endY: 10,
+                },
+                {
+                    key: 'called',
+                    label: 'Called',
+                    sub: 'Recruiter Call',
+                    icon: 'fa-phone-volume',
+                    count: calledCount,
+                    pct: pctOf(calledCount, selectedCount),
+                    color: '#fb7185',
+                    glow: 'rgba(251, 113, 133, 0.24)',
+                    badgeCls: 'bg-rose-500/15 text-rose-300 border-rose-400/25',
+                    iconCls: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
+                    path: 'M0,20 C20,14 34,26 54,18 C74,10 88,28 110,22 C124,18 132,15 140,12',
+                    endX: 140, endY: 12,
+                },
+                {
+                    key: 'interview',
+                    label: 'Interview',
+                    sub: 'Active Round',
+                    icon: 'fa-comments',
+                    count: interviewCount,
+                    pct: pctOf(interviewCount, selectedCount),
+                    color: '#34d399',
+                    glow: 'rgba(52, 211, 153, 0.24)',
+                    badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
+                    iconCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+                    path: 'M0,38 C18,34 32,26 50,28 C68,30 82,16 102,14 C118,12 128,8 140,5',
+                    endX: 140, endY: 5,
+                },
+            ];
+
+            const statsCards = [
+                ...primaryCards,
+                {
+                    key: 'today',
+                    label: 'Today Job',
+                    sub: 'New Listings',
+                    icon: 'fa-calendar-day',
+                    count: addedTodayCount,
+                    pct: pctOf(addedTodayCount, totalCount),
+                    color: '#818cf8',
+                    glow: 'rgba(129, 140, 248, 0.24)',
+                    badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/25',
+                    iconCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
+                    path: 'M0,36 C24,34 40,28 60,26 C80,24 98,16 118,12 C128,10 134,8 140,6',
+                    endX: 140, endY: 6,
+                },
+                {
+                    key: 'not_applied',
+                    label: 'Not Applied',
+                    sub: 'Pending Action',
+                    icon: 'fa-clock',
+                    count: notAppliedCount,
+                    pct: pctOf(notAppliedCount, selectedCount),
+                    color: '#fbbf24',
+                    glow: 'rgba(251, 191, 36, 0.24)',
+                    badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-400/25',
+                    iconCls: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+                    path: 'M0,24 C20,28 38,18 58,24 C78,30 96,18 116,20 C128,21 134,14 140,12',
+                    endX: 140, endY: 12,
+                },
+            ];
+
+            const gridEl = document.getElementById('jt-stats-grid');
+            if (gridEl) {
+                gridEl.innerHTML = statsCards.map(c => buildSparkCardHtml(c, '')).join('');
+            }
         }
 
         function switchSection(section) {
@@ -1279,26 +1512,32 @@
 
         async function confirmDeleteLocation() {
             if (!locationToDeleteId) return;
+            const idToRemove = locationToDeleteId;
             const errEl = document.getElementById('delete-location-error');
             errEl.classList.add('hidden');
 
-            const res = await fetch('/api/jobs/location/delete/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
-                body: JSON.stringify({ id: locationToDeleteId })
-            });
-            const data = await res.json();
-            if (res.ok && data.status === 'success') {
-                const deletedLoc = locations.find(l => l.id === locationToDeleteId);
-                locations = locations.filter(l => l.id !== locationToDeleteId);
-                if (deletedLoc && activeLocationFilter === deletedLoc.name) {
-                    activeLocationFilter = 'all';
+            try {
+                const res = await fetch('/api/jobs/location/delete/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                    body: JSON.stringify({ id: idToRemove })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    const deletedLoc = locations.find(l => l.id === idToRemove);
+                    locations = locations.filter(l => l.id !== idToRemove);
+                    if (deletedLoc && activeLocationFilter === deletedLoc.name) {
+                        activeLocationFilter = 'all';
+                    }
+                    closeDeleteLocationModal();
+                    populateLocationSelects();
+                    renderActiveSection();
+                } else {
+                    errEl.textContent = data.message || 'Cannot delete this location.';
+                    errEl.classList.remove('hidden');
                 }
-                closeDeleteLocationModal();
-                populateLocationSelects();
-                renderActiveSection();
-            } else {
-                errEl.textContent = data.message || 'Cannot delete this location.';
+            } catch (e) {
+                errEl.textContent = 'Network error while deleting location.';
                 errEl.classList.remove('hidden');
             }
         }
@@ -1307,6 +1546,8 @@
             const job = jobs.find(j => j.id === jobId);
             if (!job) return;
             jobToDeleteId = jobId;
+            const errEl = document.getElementById('delete-job-error');
+            if (errEl) errEl.classList.add('hidden');
             document.getElementById('delete-job-subtitle').textContent =
                 `Permanently delete "${job.title}" at ${job.company}? This removes it from both All Jobs and Selected Jobs.`;
             document.getElementById('delete-job-modal').classList.remove('hidden');
@@ -1314,23 +1555,37 @@
 
         function closeDeleteModal() {
             jobToDeleteId = null;
+            const errEl = document.getElementById('delete-job-error');
+            if (errEl) errEl.classList.add('hidden');
             document.getElementById('delete-job-modal').classList.add('hidden');
         }
 
         async function confirmDeleteJob() {
             if (!jobToDeleteId) return;
             const idToRemove = jobToDeleteId;
-            const res = await fetch('/api/jobs/delete/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
-                body: JSON.stringify({ id: idToRemove })
-            });
-            const data = await res.json();
-            if (res.ok && data.status === 'success') {
-                jobs = jobs.filter(j => j.id !== idToRemove);
-                closeDeleteModal();
-                populateLocationSelects();
-                renderActiveSection();
+            const errEl = document.getElementById('delete-job-error');
+            if (errEl) errEl.classList.add('hidden');
+            try {
+                const res = await fetch('/api/jobs/delete/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                    body: JSON.stringify({ id: idToRemove })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    jobs = jobs.filter(j => j.id !== idToRemove);
+                    closeDeleteModal();
+                    populateLocationSelects();
+                    renderActiveSection();
+                } else if (errEl) {
+                    errEl.textContent = data.message || 'Failed to delete job from database.';
+                    errEl.classList.remove('hidden');
+                }
+            } catch (e) {
+                if (errEl) {
+                    errEl.textContent = 'Network error while deleting job.';
+                    errEl.classList.remove('hidden');
+                }
             }
         }
 
@@ -1344,11 +1599,18 @@
             }
         });
 
-        ['job-modal', 'location-modal', 'job-detail-modal', 'delete-job-modal', 'delete-location-modal'].forEach(id => {
+        const jobModalClosers = {
+            'job-modal': closeJobModal,
+            'location-modal': closeLocationModal,
+            'job-detail-modal': closeDetailModal,
+            'delete-job-modal': closeDeleteModal,
+            'delete-location-modal': closeDeleteLocationModal,
+        };
+        Object.entries(jobModalClosers).forEach(([id, closeFn]) => {
             const el = document.getElementById(id);
             if (el) {
                 el.addEventListener('click', function (e) {
-                    if (e.target === el) el.classList.add('hidden');
+                    if (e.target === el) closeFn();
                 });
             }
         });

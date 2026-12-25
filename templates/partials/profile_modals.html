@@ -277,8 +277,84 @@
     }
 
     body.light-mode {
-        background: radial-gradient(ellipse at 25% 0%, var(--pos-bg-top) 0%, var(--pos-bg-mid) 45%, var(--pos-bg-deep) 100%) !important;
+        background-color: var(--pos-bg-deep) !important;
+        background-image: radial-gradient(ellipse at 25% 0%, var(--pos-bg-top) 0%, var(--pos-bg-mid) 45%, var(--pos-bg-deep) 100%) !important;
         color: #0f172a !important;
+    }
+
+    body.light-mode #sidebar {
+        background: linear-gradient(180deg, var(--pos-sidebar-top) 0%, var(--pos-sidebar-bottom) 100%) !important;
+        backdrop-filter: blur(28px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+        border-right: 1px solid rgba(15, 23, 42, 0.08) !important;
+        box-shadow: 6px 0 30px -18px rgba(15, 23, 42, 0.14), inset -1px 0 0 rgba(255, 255, 255, 0.75) !important;
+    }
+
+    body.light-mode #sidebar .sidebar-link:not(.bg-blue-600) {
+        color: #334155 !important;
+    }
+
+    body.light-mode #sidebar .sidebar-link:not(.bg-blue-600):hover {
+        background-color: var(--pos-accent-soft) !important;
+        color: #0f172a !important;
+    }
+
+    body.light-mode header {
+        background: var(--pos-header-bg) !important;
+        backdrop-filter: blur(24px) saturate(185%) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+        border-color: rgba(15, 23, 42, 0.08) !important;
+        box-shadow: 0 4px 24px -16px rgba(15, 23, 42, 0.12) !important;
+    }
+
+    /* Soften dark overlays & nested surfaces in Light Mode (Dark Mode untouched) */
+    body.light-mode .fixed.inset-0[class*="bg-black/"] {
+        background-color: rgba(15, 23, 42, 0.28) !important;
+    }
+
+    body.light-mode .bg-black\/20 {
+        background-color: rgba(255, 255, 255, 0.26) !important;
+    }
+
+    body.light-mode .bg-slate-950,
+    body.light-mode .flex-1.overflow-y-auto.bg-slate-950 {
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    body.light-mode .bg-slate-950\/10,
+    body.light-mode .bg-slate-950\/20,
+    body.light-mode .bg-slate-950\/25,
+    body.light-mode .bg-slate-950\/30,
+    body.light-mode .bg-slate-950\/35,
+    body.light-mode .bg-slate-950\/40,
+    body.light-mode .bg-slate-950\/45,
+    body.light-mode .bg-slate-950\/50,
+    body.light-mode .bg-slate-950\/55,
+    body.light-mode .bg-slate-950\/60,
+    body.light-mode .bg-slate-950\/70,
+    body.light-mode .bg-slate-950\/80 {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(241, 245, 249, 0.62) 100%) !important;
+        border-color: rgba(15, 23, 42, 0.08) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    }
+
+    body.light-mode .bg-slate-900\/10,
+    body.light-mode .bg-slate-900\/20,
+    body.light-mode .bg-slate-900\/40,
+    body.light-mode .bg-slate-900\/50,
+    body.light-mode .bg-slate-900\/60,
+    body.light-mode .bg-slate-900\/70,
+    body.light-mode .bg-slate-900\/80,
+    body.light-mode .bg-slate-900\/95 {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 250, 252, 0.72) 100%) !important;
+        border-color: rgba(15, 23, 42, 0.08) !important;
+        color: #0f172a !important;
+    }
+
+    body.light-mode .hover\:bg-white\/\[0\.03\]:hover,
+    body.light-mode .hover\:bg-white\/5:hover {
+        background-color: rgba(15, 23, 42, 0.04) !important;
     }
 
     body:not(.light-mode) .glass-bg-blobs .blob-1 {
@@ -317,12 +393,18 @@
     body.light-mode .bg-slate-900:not(#sidebar):not(header),
     body.light-mode .dashboard-card,
     body.light-mode .reminder-card,
-    body.light-mode .money-item-card {
+    body.light-mode .money-item-card,
+    body.light-mode .task-row-card {
         background: linear-gradient(155deg, var(--pos-card-top) 0%, var(--pos-card-bottom) 100%) !important;
         backdrop-filter: blur(26px) saturate(190%) !important;
         -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
-        border: 1px solid var(--pos-card-border) !important;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 40px -14px var(--pos-card-sheen) !important;
+        border: 1px solid rgba(15, 23, 42, 0.08) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 16px 36px -16px rgba(15, 23, 42, 0.1) !important;
+    }
+
+    body.light-mode .bg-slate-900:not(#sidebar):not(header) .border-slate-800,
+    body.light-mode .dashboard-card .border-slate-800 {
+        border-color: rgba(15, 23, 42, 0.08) !important;
     }
 
     body:not(.light-mode) .bg-slate-950,
@@ -525,10 +607,10 @@
     }
 
     body.has-bg-image.light-mode #sidebar {
-        background: rgba(255, 255, 255, 0.48) !important;
+        background: rgba(255, 255, 255, 0.62) !important;
         backdrop-filter: blur(14px) saturate(165%) !important;
         -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
-        border-color: rgba(255, 255, 255, 0.6) !important;
+        border-color: rgba(255, 255, 255, 0.72) !important;
     }
 
     body.has-bg-image:not(.light-mode) header {
@@ -595,11 +677,13 @@
     body.has-bg-image.light-mode .bg-slate-950\/35,
     body.has-bg-image.light-mode .bg-slate-950\/40,
     body.has-bg-image.light-mode .bg-slate-950\/45,
-    body.has-bg-image.light-mode .bg-slate-950\/50 {
-        background: rgba(255, 255, 255, 0.36) !important;
+    body.has-bg-image.light-mode .bg-slate-950\/50,
+    body.has-bg-image.light-mode .bg-slate-950\/55,
+    body.has-bg-image.light-mode .bg-slate-950\/60 {
+        background: rgba(255, 255, 255, 0.48) !important;
         backdrop-filter: blur(6px) !important;
         -webkit-backdrop-filter: blur(6px) !important;
-        border-color: rgba(255, 255, 255, 0.45) !important;
+        border-color: rgba(255, 255, 255, 0.55) !important;
     }
 </style>
 
@@ -867,6 +951,150 @@
                     sidebarTop: 'rgba(255, 255, 255, 0.78)', sidebarBottom: 'rgba(246, 232, 239, 0.72)', headerBg: 'rgba(255, 255, 255, 0.66)',
                     blob1: 'rgba(199, 142, 176, 0.14)', blob2: 'rgba(155, 86, 124, 0.1)',
                     heroTop: 'rgba(155, 86, 124, 0.9)', heroMid: 'rgba(104, 56, 86, 0.92)', heroBottom: 'rgba(74, 43, 70, 0.96)', heroInk: '#ffffff'
+                }
+            },
+            arctic_ice: {
+                name: 'Arctic Ice',
+                hex: '#155182',
+                subtitle: 'Ice · Glacier · Deep Sea',
+                swatches: ['#ADC2D9', '#6093BB', '#155182', '#013654', '#051C33'],
+                dark: {
+                    accent: '#155182', strong: '#013654', ink: '#ECF4FB', text: '#ADC2D9', chart: '#6093BB',
+                    soft: 'rgba(96, 147, 187, 0.28)', border: 'rgba(173, 194, 217, 0.34)', glow: 'rgba(21, 81, 130, 0.44)',
+                    bgTop: 'rgba(96, 147, 187, 0.16)', bgMid: '#092B44', bgDeep: '#051C33',
+                    cardTop: 'rgba(21, 81, 130, 0.3)', cardBottom: 'rgba(5, 28, 51, 0.8)', cardBorder: 'rgba(173, 194, 217, 0.2)', cardSheen: 'rgba(96, 147, 187, 0.12)',
+                    sidebarTop: 'rgba(7, 42, 69, 0.7)', sidebarBottom: 'rgba(5, 28, 51, 0.86)', headerBg: 'rgba(6, 34, 58, 0.56)',
+                    blob1: 'rgba(96, 147, 187, 0.16)', blob2: 'rgba(21, 81, 130, 0.16)',
+                    heroTop: 'rgba(21, 81, 130, 0.56)', heroMid: 'rgba(1, 54, 84, 0.5)', heroBottom: 'rgba(5, 28, 51, 0.82)', heroInk: '#ECF4FB'
+                },
+                light: {
+                    accent: '#155182', strong: '#013654', ink: '#ffffff', text: '#013654', chart: '#155182',
+                    soft: 'rgba(21, 81, 130, 0.13)', border: 'rgba(21, 81, 130, 0.32)', glow: 'rgba(21, 81, 130, 0.2)',
+                    bgTop: '#DCE7F2', bgMid: '#EBF2F8', bgDeep: '#F5F9FC',
+                    cardTop: 'rgba(255, 255, 255, 0.85)', cardBottom: 'rgba(222, 234, 245, 0.62)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(96, 147, 187, 0.12)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.78)', sidebarBottom: 'rgba(232, 241, 249, 0.72)', headerBg: 'rgba(255, 255, 255, 0.66)',
+                    blob1: 'rgba(173, 194, 217, 0.18)', blob2: 'rgba(96, 147, 187, 0.12)',
+                    heroTop: 'rgba(21, 81, 130, 0.92)', heroMid: 'rgba(1, 54, 84, 0.94)', heroBottom: 'rgba(5, 28, 51, 0.96)', heroInk: '#ffffff'
+                }
+            },
+            cobalt_pulse: {
+                name: 'Cobalt Pulse',
+                hex: '#2078CF',
+                subtitle: 'Electric Cobalt · Deep Navy',
+                swatches: ['#2078CF', '#0E4EB2', '#011F65', '#020C47', '#000521'],
+                dark: {
+                    accent: '#2078CF', strong: '#0E4EB2', ink: '#ffffff', text: '#7CB8F5', chart: '#2078CF',
+                    soft: 'rgba(32, 120, 207, 0.28)', border: 'rgba(124, 184, 245, 0.34)', glow: 'rgba(32, 120, 207, 0.44)',
+                    bgTop: 'rgba(32, 120, 207, 0.18)', bgMid: '#02124D', bgDeep: '#000521',
+                    cardTop: 'rgba(14, 78, 178, 0.26)', cardBottom: 'rgba(0, 8, 42, 0.8)', cardBorder: 'rgba(124, 184, 245, 0.2)', cardSheen: 'rgba(32, 120, 207, 0.14)',
+                    sidebarTop: 'rgba(1, 24, 82, 0.7)', sidebarBottom: 'rgba(0, 5, 33, 0.88)', headerBg: 'rgba(1, 16, 62, 0.58)',
+                    blob1: 'rgba(32, 120, 207, 0.18)', blob2: 'rgba(14, 78, 178, 0.16)',
+                    heroTop: 'rgba(32, 120, 207, 0.5)', heroMid: 'rgba(14, 78, 178, 0.48)', heroBottom: 'rgba(1, 31, 101, 0.82)', heroInk: '#ffffff'
+                },
+                light: {
+                    accent: '#0E4EB2', strong: '#011F65', ink: '#ffffff', text: '#011F65', chart: '#2078CF',
+                    soft: 'rgba(14, 78, 178, 0.13)', border: 'rgba(14, 78, 178, 0.32)', glow: 'rgba(32, 120, 207, 0.22)',
+                    bgTop: '#DCE9FA', bgMid: '#ECF3FC', bgDeep: '#F5F9FE',
+                    cardTop: 'rgba(255, 255, 255, 0.85)', cardBottom: 'rgba(222, 235, 252, 0.6)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(32, 120, 207, 0.12)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.78)', sidebarBottom: 'rgba(232, 241, 252, 0.72)', headerBg: 'rgba(255, 255, 255, 0.66)',
+                    blob1: 'rgba(32, 120, 207, 0.14)', blob2: 'rgba(14, 78, 178, 0.1)',
+                    heroTop: 'rgba(32, 120, 207, 0.92)', heroMid: 'rgba(14, 78, 178, 0.94)', heroBottom: 'rgba(1, 31, 101, 0.96)', heroInk: '#ffffff'
+                }
+            },
+            midnight_sapphire: {
+                name: 'Midnight Sapphire',
+                hex: '#003e91',
+                subtitle: 'Indigo Night · Royal Blue',
+                swatches: ['#19192e', '#003e91', '#002063', '#041642'],
+                dark: {
+                    accent: '#003e91', strong: '#002063', ink: '#f0f5ff', text: '#8FB5F0', chart: '#3B78D8',
+                    soft: 'rgba(0, 62, 145, 0.34)', border: 'rgba(143, 181, 240, 0.34)', glow: 'rgba(0, 62, 145, 0.46)',
+                    bgTop: 'rgba(0, 62, 145, 0.18)', bgMid: '#0C1638', bgDeep: '#07091C',
+                    cardTop: 'rgba(0, 32, 99, 0.34)', cardBottom: 'rgba(7, 11, 30, 0.82)', cardBorder: 'rgba(143, 181, 240, 0.19)', cardSheen: 'rgba(0, 62, 145, 0.14)',
+                    sidebarTop: 'rgba(25, 25, 46, 0.72)', sidebarBottom: 'rgba(4, 14, 42, 0.88)', headerBg: 'rgba(12, 18, 46, 0.58)',
+                    blob1: 'rgba(0, 62, 145, 0.18)', blob2: 'rgba(25, 25, 46, 0.2)',
+                    heroTop: 'rgba(0, 62, 145, 0.56)', heroMid: 'rgba(0, 32, 99, 0.5)', heroBottom: 'rgba(4, 22, 66, 0.84)', heroInk: '#f0f5ff'
+                },
+                light: {
+                    accent: '#003e91', strong: '#002063', ink: '#ffffff', text: '#002063', chart: '#003e91',
+                    soft: 'rgba(0, 62, 145, 0.12)', border: 'rgba(0, 62, 145, 0.3)', glow: 'rgba(0, 62, 145, 0.2)',
+                    bgTop: '#DCE4F5', bgMid: '#ECEFFA', bgDeep: '#F5F7FC',
+                    cardTop: 'rgba(255, 255, 255, 0.85)', cardBottom: 'rgba(224, 232, 248, 0.6)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(0, 62, 145, 0.1)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.78)', sidebarBottom: 'rgba(232, 238, 250, 0.72)', headerBg: 'rgba(255, 255, 255, 0.66)',
+                    blob1: 'rgba(0, 62, 145, 0.12)', blob2: 'rgba(25, 25, 46, 0.1)',
+                    heroTop: 'rgba(0, 62, 145, 0.92)', heroMid: 'rgba(0, 32, 99, 0.94)', heroBottom: 'rgba(4, 22, 66, 0.96)', heroInk: '#ffffff'
+                }
+            },
+            antique_gold: {
+                name: 'Antique Gold',
+                hex: '#9e8123',
+                subtitle: 'Obsidian · Brass · Umber',
+                swatches: ['#19171b', '#9e8123', '#2f2921', '#563a17'],
+                dark: {
+                    accent: '#9e8123', strong: '#563a17', ink: '#19171b', text: '#E0C86E', chart: '#C4A237',
+                    soft: 'rgba(158, 129, 35, 0.24)', border: 'rgba(224, 200, 110, 0.32)', glow: 'rgba(158, 129, 35, 0.36)',
+                    bgTop: 'rgba(158, 129, 35, 0.14)', bgMid: '#241F1A', bgDeep: '#121013',
+                    cardTop: 'rgba(47, 41, 33, 0.44)', cardBottom: 'rgba(18, 16, 19, 0.82)', cardBorder: 'rgba(224, 200, 110, 0.18)', cardSheen: 'rgba(158, 129, 35, 0.11)',
+                    sidebarTop: 'rgba(25, 23, 27, 0.76)', sidebarBottom: 'rgba(14, 12, 14, 0.88)', headerBg: 'rgba(28, 24, 21, 0.58)',
+                    blob1: 'rgba(158, 129, 35, 0.14)', blob2: 'rgba(86, 58, 23, 0.16)',
+                    heroTop: 'rgba(158, 129, 35, 0.42)', heroMid: 'rgba(86, 58, 23, 0.46)', heroBottom: 'rgba(47, 41, 33, 0.84)', heroInk: '#FAF6E8'
+                },
+                light: {
+                    accent: '#7A6216', strong: '#563a17', ink: '#FFFDF5', text: '#563a17', chart: '#9e8123',
+                    soft: 'rgba(158, 129, 35, 0.14)', border: 'rgba(122, 98, 22, 0.32)', glow: 'rgba(158, 129, 35, 0.2)',
+                    bgTop: '#F0E9D4', bgMid: '#F7F2E4', bgDeep: '#FCF9F2',
+                    cardTop: 'rgba(255, 255, 255, 0.85)', cardBottom: 'rgba(240, 233, 212, 0.56)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(158, 129, 35, 0.1)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.78)', sidebarBottom: 'rgba(245, 239, 224, 0.72)', headerBg: 'rgba(255, 255, 255, 0.66)',
+                    blob1: 'rgba(158, 129, 35, 0.14)', blob2: 'rgba(86, 58, 23, 0.1)',
+                    heroTop: 'rgba(122, 98, 22, 0.92)', heroMid: 'rgba(86, 58, 23, 0.94)', heroBottom: 'rgba(47, 41, 33, 0.96)', heroInk: '#FFFDF5'
+                }
+            },
+            guppie_emerald: {
+                name: 'Guppie Emerald',
+                hex: '#00BF5C',
+                subtitle: 'Neon Mint · Forest · Obsidian',
+                swatches: ['#00FF7B', '#00BF5C', '#00803E', '#00401F', '#000000'],
+                dark: {
+                    accent: '#00BF5C', strong: '#00803E', ink: '#032112', text: '#00FF7B', chart: '#00FF7B',
+                    soft: 'rgba(0, 191, 92, 0.24)', border: 'rgba(0, 255, 123, 0.34)', glow: 'rgba(0, 191, 92, 0.42)',
+                    bgTop: 'rgba(0, 191, 92, 0.15)', bgMid: '#002412', bgDeep: '#000B05',
+                    cardTop: 'rgba(0, 64, 31, 0.36)', cardBottom: 'rgba(0, 14, 7, 0.84)', cardBorder: 'rgba(0, 255, 123, 0.18)', cardSheen: 'rgba(0, 191, 92, 0.12)',
+                    sidebarTop: 'rgba(0, 28, 14, 0.74)', sidebarBottom: 'rgba(0, 8, 4, 0.9)', headerBg: 'rgba(0, 22, 11, 0.6)',
+                    blob1: 'rgba(0, 191, 92, 0.16)', blob2: 'rgba(0, 128, 62, 0.14)',
+                    heroTop: 'rgba(0, 128, 62, 0.56)', heroMid: 'rgba(0, 64, 31, 0.52)', heroBottom: 'rgba(0, 18, 9, 0.84)', heroInk: '#E6FFF1'
+                },
+                light: {
+                    accent: '#00803E', strong: '#00401F', ink: '#ffffff', text: '#005A2B', chart: '#00BF5C',
+                    soft: 'rgba(0, 128, 62, 0.13)', border: 'rgba(0, 128, 62, 0.3)', glow: 'rgba(0, 191, 92, 0.2)',
+                    bgTop: '#D6F5E3', bgMid: '#EAFBF1', bgDeep: '#F4FDF8',
+                    cardTop: 'rgba(255, 255, 255, 0.85)', cardBottom: 'rgba(214, 245, 227, 0.52)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(0, 191, 92, 0.1)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.78)', sidebarBottom: 'rgba(230, 249, 238, 0.72)', headerBg: 'rgba(255, 255, 255, 0.66)',
+                    blob1: 'rgba(0, 191, 92, 0.13)', blob2: 'rgba(0, 128, 62, 0.1)',
+                    heroTop: 'rgba(0, 128, 62, 0.92)', heroMid: 'rgba(0, 64, 31, 0.94)', heroBottom: 'rgba(0, 32, 16, 0.96)', heroInk: '#ffffff'
+                }
+            },
+            carbon_lime: {
+                name: 'Carbon Lime',
+                hex: '#5DD62C',
+                subtitle: 'Carbon · Electric Lime · Mist',
+                swatches: ['#0F0F0F', '#202020', '#5DD62C', '#337418', '#F8F8F8'],
+                dark: {
+                    accent: '#5DD62C', strong: '#337418', ink: '#0b1f07', text: '#8CE665', chart: '#5DD62C',
+                    soft: 'rgba(93, 214, 44, 0.22)', border: 'rgba(93, 214, 44, 0.36)', glow: 'rgba(93, 214, 44, 0.38)',
+                    bgTop: 'rgba(93, 214, 44, 0.13)', bgMid: '#191B18', bgDeep: '#0D0E0D',
+                    cardTop: 'rgba(32, 32, 32, 0.56)', cardBottom: 'rgba(15, 15, 15, 0.84)', cardBorder: 'rgba(248, 248, 248, 0.12)', cardSheen: 'rgba(93, 214, 44, 0.09)',
+                    sidebarTop: 'rgba(22, 22, 22, 0.78)', sidebarBottom: 'rgba(12, 12, 12, 0.9)', headerBg: 'rgba(18, 18, 18, 0.62)',
+                    blob1: 'rgba(93, 214, 44, 0.14)', blob2: 'rgba(51, 116, 24, 0.14)',
+                    heroTop: 'rgba(51, 116, 24, 0.56)', heroMid: 'rgba(32, 32, 32, 0.64)', heroBottom: 'rgba(15, 15, 15, 0.86)', heroInk: '#F8F8F8'
+                },
+                light: {
+                    accent: '#337418', strong: '#22500F', ink: '#F8F8F8', text: '#295F13', chart: '#337418',
+                    soft: 'rgba(51, 116, 24, 0.12)', border: 'rgba(51, 116, 24, 0.3)', glow: 'rgba(93, 214, 44, 0.2)',
+                    bgTop: '#E5F2DE', bgMid: '#F1F7EE', bgDeep: '#F8F8F8',
+                    cardTop: 'rgba(255, 255, 255, 0.86)', cardBottom: 'rgba(232, 242, 226, 0.56)', cardBorder: 'rgba(255, 255, 255, 0.92)', cardSheen: 'rgba(93, 214, 44, 0.09)',
+                    sidebarTop: 'rgba(255, 255, 255, 0.78)', sidebarBottom: 'rgba(238, 244, 234, 0.74)', headerBg: 'rgba(255, 255, 255, 0.66)',
+                    blob1: 'rgba(93, 214, 44, 0.12)', blob2: 'rgba(51, 116, 24, 0.1)',
+                    heroTop: 'rgba(51, 116, 24, 0.92)', heroMid: 'rgba(34, 80, 15, 0.94)', heroBottom: 'rgba(15, 28, 10, 0.96)', heroInk: '#F8F8F8'
                 }
             }
         };

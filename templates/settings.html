@@ -583,7 +583,7 @@
                             <p class="text-[11px] text-gray-400 mt-0.5 truncate">${entry.subtitle || entry.hex}</p>
                         </div>
                         <span class="accent-check-badge w-6 h-6 rounded-full border border-slate-700 bg-slate-800/70 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-check text-[10px] text-white opacity-0 transition-opacity"></i>
+                            <i class="fa-solid fa-check text-[10px] opacity-0 transition-opacity"></i>
                         </span>
                     </div>
                     <div class="flex w-full overflow-hidden rounded-xl border border-white/10 shadow-inner">${barHtml}</div>
@@ -637,7 +637,10 @@
                         badge.style.background = 'var(--pos-accent)';
                         badge.style.borderColor = 'var(--pos-accent-border)';
                     }
-                    if (check) check.classList.replace('opacity-0', 'opacity-100');
+                    if (check) {
+                        check.style.color = 'var(--pos-accent-ink)';
+                        check.classList.replace('opacity-0', 'opacity-100');
+                    }
                 } else {
                     btn.classList.remove('ring-2', 'ring-[var(--pos-accent-border)]');
                     btn.style.borderColor = '';
@@ -645,7 +648,10 @@
                         badge.style.background = '';
                         badge.style.borderColor = '';
                     }
-                    if (check) check.classList.replace('opacity-100', 'opacity-0');
+                    if (check) {
+                        check.style.color = '';
+                        check.classList.replace('opacity-100', 'opacity-0');
+                    }
                 }
             });
         }

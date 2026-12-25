@@ -233,7 +233,7 @@
 
         async function syncMoneyRecordsToDb() {
             try {
-                await fetch('/api/save_money_records/', {
+                const res = await fetch('/api/save_money_records/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -241,8 +241,15 @@
                     },
                     body: JSON.stringify(moneyRecords)
                 });
+                const data = await res.json();
+                if (!res.ok || data.status !== 'success') {
+                    console.error('Error saving money records:', data.message || res.status);
+                    return false;
+                }
+                return true;
             } catch (e) {
                 console.error('Error saving money records:', e);
+                return false;
             }
         }
 

@@ -12,16 +12,17 @@
         <!-- User Info Header -->
         <div class="pos-dropdown-user flex items-center gap-x-3 px-3 py-2.5 rounded-xl mb-1.5">
             <div class="pos-avatar-badge w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0">
-                AD
+                {% if request.session.is_logged_in %}AD{% else %}GU{% endif %}
             </div>
             <div class="min-w-0">
-                <p class="pos-dropdown-title text-xs font-bold truncate">Admin User</p>
-                <p class="pos-dropdown-subtitle text-[11px] truncate">Personal-OS Console</p>
+                <p class="pos-dropdown-title text-xs font-bold truncate">{% if request.session.is_logged_in %}Admin User{% else %}Guest Viewer{% endif %}</p>
+                <p class="pos-dropdown-subtitle text-[11px] truncate">{% if request.session.is_logged_in %}Personal-OS Console{% else %}Public Job Tracker{% endif %}</p>
             </div>
         </div>
 
         <div class="pos-dropdown-divider my-1.5"></div>
 
+        {% if request.session.is_logged_in %}
         <!-- Settings Option -->
         <a href="/settings/" role="menuitem"
             class="pos-menu-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium cursor-pointer transition-all">
@@ -31,6 +32,7 @@
             </span>
             <i class="fa-solid fa-chevron-right text-[10px] opacity-50"></i>
         </a>
+        {% endif %}
 
         <!-- Dark/Light Theme Toggle Option -->
         <button type="button" role="menuitem" onclick="toggleTheme()" id="pos-theme-toggle-btn"
@@ -47,11 +49,20 @@
 
         <div class="pos-dropdown-divider my-1.5"></div>
 
+        {% if request.session.is_logged_in %}
         <!-- Logout Option -->
         <button type="button" role="menuitem" onclick="openLogoutFromMenu()"
             class="pos-menu-item-danger w-full flex items-center gap-x-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all">
             <i class="fa-solid fa-arrow-right-from-bracket w-4 text-center"></i>
             <span>Logout</span>
         </button>
+        {% else %}
+        <!-- Login Option -->
+        <a href="/login/" role="menuitem"
+            class="pos-menu-item w-full flex items-center gap-x-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all">
+            <i class="fa-solid fa-right-to-bracket text-emerald-400 w-4 text-center"></i>
+            <span>Login</span>
+        </a>
+        {% endif %}
     </div>
 </div>

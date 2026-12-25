@@ -9,6 +9,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
+from django.db import transaction
 from django.shortcuts import render, redirect
 from django.http import Http404, HttpResponse, JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -20,6 +21,21 @@ from .models import (
 )
 
 DEFAULT_APP_PASSWORD = '62426'
+
+
+def _is_seeded(key):
+    return AppSetting.objects.filter(key=key).exists()
+
+
+def _mark_seeded(key):
+    AppSetting.objects.get_or_create(key=key, defaults={'value': '1'})
+
+
+def _safe_int_ms(val, fallback):
+    try:
+        return int(val)
+    except (TypeError, ValueError):
+        return fallback
 
 
 def verify_app_password(raw_password):
@@ -65,54 +81,6 @@ def index(request):
             'currency': t.currency or 'INR',
             'entries': entries_list
         }
-
-    # ── RECENT NOTES ──────────────────────────────────────────────────────────
-    notes_qs = Note.objects.all().order_by('-updated_at')[:3]
-    now_ms = int(time.time() * 1000)
-    recent_notes = []
-    for n in notes_qs:
-        delta_ms = now_ms - n.updated_at
-        if delta_ms < 3600000:
-            time_ago = f"{max(1, delta_ms // 60000)} min ago"
-        elif delta_ms < 86400000:
-            h = delta_ms // 3600000
-            time_ago = f"{h} hr{'s' if h != 1 else ''} ago"
-        elif delta_ms < 172800000:
-            time_ago = "Yesterday"
-        else:
-            d = delta_ms // 86400000
-            time_ago = f"{d} days ago"
-        recent_notes.append({
-            'title': n.title or 'Untitled Note',
-            'category': n.category or 'general',
-            'time_ago': time_ago,
-        })
-    notes_count = Note.objects.count()
-    pinned_notes_count = Note.objects.filter(pinned=True).count()
-
-    # ── RECENT DIARY ENTRIES ──────────────────────────────────────────────────
-    diary_qs = DiaryEntry.objects.all().order_by('-date')[:3]
-    recent_diary = []
-    for entry in diary_qs:
-        days_ago = (today - entry.date).days
-        if days_ago == 0:
-            date_label = "Today"
-            date_color = "text-blue-400"
-        elif days_ago == 1:
-            date_label = "Yesterday"
-            date_color = "text-blue-400"
-        else:
-            date_label = entry.date.strftime('%d %b, %Y').upper()
-            date_color = "text-gray-500"
-        recent_diary.append({
-            'date_label': date_label,
-            'date_color': date_color,
-            'title': entry.title or 'Untitled Reflection',
-            'content': (entry.content or '')[:100],
-            'mood': entry.mood,
-            'is_latest': days_ago == 0 or days_ago == 1,
-        })
-    diary_count = DiaryEntry.objects.count()
 
     # ── RECENT TODOS (single query) ───────────────────────────────────────────
     all_todos = list(TodoTask.objects.all().order_by('completed', '-created_at'))
@@ -161,17 +129,27 @@ def index(request):
     money_pending_count = len(pending_money)
 
     # ── JOB TRACKER (single query) ────────────────────────────────────────────
-    job_rows = list(JobOpportunity.objects.values_list('is_selected', 'status'))
+    job_rows = list(JobOpportunity.objects.values_list('is_selected', 'status', 'created_at'))
     total_jobs = len(job_rows)
-    selected_statuses = [status for is_sel, status in job_rows if is_sel]
+    selected_statuses = [status for is_sel, status, _ in job_rows if is_sel]
     selected_jobs_count = len(selected_statuses)
     applied_jobs_count = sum(1 for st in selected_statuses if st == 'Applied')
     called_jobs_count = sum(1 for st in selected_statuses if st == 'Called')
     interview_jobs_count = sum(1 for st in selected_statuses if st == 'Interview')
+    today_jobs_count = 0
+    for _, _, ts in job_rows:
+        if ts:
+            sec = ts / 1000.0 if ts >= 1e12 else ts
+            try:
+                if datetime.fromtimestamp(sec).date() == today:
+                    today_jobs_count += 1
+            except (OSError, OverflowError, ValueError):
+                pass
     selected_pct = int(round((selected_jobs_count / total_jobs) * 100)) if total_jobs > 0 else 0
     applied_pct = int(round((applied_jobs_count / selected_jobs_count) * 100)) if selected_jobs_count > 0 else 0
     called_pct = int(round((called_jobs_count / selected_jobs_count) * 100)) if selected_jobs_count > 0 else 0
     interview_pct = int(round((interview_jobs_count / selected_jobs_count) * 100)) if selected_jobs_count > 0 else 0
+    today_jobs_pct = int(round((today_jobs_count / total_jobs) * 100)) if total_jobs > 0 else 0
 
     job_pipeline_cards = [
         {
@@ -192,7 +170,7 @@ def index(request):
         {
             'key': 'selected',
             'label': 'Selected',
-            'sub': 'Shortlisted',
+            'sub': 'Choosed by me',
             'icon': 'fa-circle-check',
             'count': selected_jobs_count,
             'pct': selected_pct,
@@ -249,12 +227,30 @@ def index(request):
             'end_x': 140,
             'end_y': 5,
         },
+        {
+            'key': 'today_job',
+            'label': 'Today Job',
+            'sub': 'New Listings',
+            'icon': 'fa-calendar-day',
+            'count': today_jobs_count,
+            'pct': today_jobs_pct,
+            'color': '#818cf8',
+            'glow': 'rgba(129, 140, 248, 0.24)',
+            'badge_cls': 'bg-indigo-500/15 text-indigo-300 border-indigo-400/25',
+            'icon_cls': 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
+            'path': 'M0,36 C24,34 40,28 60,26 C80,24 98,16 118,12 C128,10 134,8 140,6',
+            'end_x': 140,
+            'end_y': 6,
+        },
     ]
 
     # ── UPCOMING REMINDERS (single query) ───────────────────────────────────
     now_dt = datetime.now()
     reminders_list = []
+    today_reminders_count = 0
     for r in Reminder.objects.all():
+        if r.date == today or (r.repeat_next_year and r.date.month == today.month and r.date.day == today.day):
+            today_reminders_count += 1
         target_dt = datetime.combine(r.date, r.time)
         has_passed = target_dt < now_dt
         is_recurring = False
@@ -321,14 +317,6 @@ def index(request):
         'trackers_json':        json.dumps(trackers_dict),
         'today_year':           today.year,
         'today_month':          today.month,
-        # Notes
-        'recent_notes':         recent_notes,
-        'notes_count':          notes_count,
-        'pinned_notes_count':   pinned_notes_count,
-        # Diary
-        'recent_diary':         recent_diary,
-        'latest_diary':         recent_diary[0] if recent_diary else None,
-        'diary_count':          diary_count,
         # Todos
         'recent_todos':         recent_todos,
         'total_todos':          total_todos,
@@ -349,8 +337,9 @@ def index(request):
         'selected_jobs_count':  selected_jobs_count,
         'job_pipeline_cards':   job_pipeline_cards,
         # Reminders
-        'reminders_count':      reminders_count,
-        'index_reminders_json': json.dumps(index_reminders_list),
+        'reminders_count':       reminders_count,
+        'today_reminders_count': today_reminders_count,
+        'index_reminders_json':  json.dumps(index_reminders_list),
         # Budget Tracking
         'budget_items_json':       json.dumps(budget_items),
         'budget_categories_count': len(budget_items),
@@ -425,35 +414,35 @@ def save_money_records(request):
             data = data.get('records', [])
 
         incoming_ids = [str(item['id']) for item in data]
-        MoneyCheckRecord.objects.exclude(record_id__in=incoming_ids).delete()
+        with transaction.atomic():
+            MoneyCheckRecord.objects.exclude(record_id__in=incoming_ids).delete()
 
-        for item in data:
-            date_val = None
-            if item.get('date'):
-                try:
-                    date_val = datetime.strptime(str(item['date']), "%Y-%m-%d").date()
-                except Exception:
-                    date_val = date.today()
-            else:
+            for item in data:
                 date_val = date.today()
+                if item.get('date'):
+                    try:
+                        date_val = datetime.strptime(str(item['date']), "%Y-%m-%d").date()
+                    except Exception:
+                        date_val = date.today()
 
-            try:
-                amount_val = Decimal(str(item.get('amount', 0)))
-            except Exception:
-                amount_val = Decimal('0')
+                try:
+                    amount_val = Decimal(str(item.get('amount', 0)))
+                except Exception:
+                    amount_val = Decimal('0')
 
-            MoneyCheckRecord.objects.update_or_create(
-                record_id=str(item['id']),
-                defaults={
-                    'type': item.get('type', 'give'),
-                    'name': str(item.get('name', '')).strip(),
-                    'amount': amount_val,
-                    'date': date_val,
-                    'completed': bool(item.get('completed', False)),
-                    'created_at': int(item.get('createdAt', int(time.time() * 1000))),
-                    'updated_at': int(item.get('updatedAt', int(time.time() * 1000))),
-                }
-            )
+                now_ms = int(time.time() * 1000)
+                MoneyCheckRecord.objects.update_or_create(
+                    record_id=str(item['id']),
+                    defaults={
+                        'type': item.get('type', 'give'),
+                        'name': str(item.get('name', '')).strip(),
+                        'amount': amount_val,
+                        'date': date_val,
+                        'completed': bool(item.get('completed', False)),
+                        'created_at': _safe_int_ms(item.get('createdAt'), now_ms),
+                        'updated_at': _safe_int_ms(item.get('updatedAt'), now_ms),
+                    }
+                )
         return JsonResponse({'status': 'success'})
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
@@ -466,39 +455,49 @@ def save_data(request):
     try:
         data = json.loads(request.body)
         incoming_tracker_ids = list(data.keys())
-        
-        # 1. Delete trackers that are no longer in incoming data
-        Tracker.objects.exclude(tracker_id__in=incoming_tracker_ids).delete()
-        
-        for t_id, t_data in data.items():
-            # 2. Get or create tracker
-            tracker, created = Tracker.objects.get_or_create(
-                tracker_id=t_id,
-                defaults={'name': t_data['name']}
-            )
-            if not created and tracker.name != t_data['name']:
-                tracker.name = t_data['name']
-                tracker.save()
-            
-            # 3. Synchronize entries
-            incoming_entries = t_data.get('entries', [])
-            incoming_entry_ids = [e['id'] for e in incoming_entries]
-            
-            # Delete entries not in incoming data for this tracker
-            tracker.entries.exclude(entry_id__in=incoming_entry_ids).delete()
-            
-            for e_data in incoming_entries:
-                Entry.objects.update_or_create(
-                    entry_id=e_data['id'],
-                    defaults={
-                        'tracker': tracker,
-                        'date': e_data['date'],
-                        'type': e_data['type'],
-                        'description': e_data['description'],
-                        'amount': e_data['amount'],
-                        'remarks': e_data.get('remarks', '')
-                    }
+
+        with transaction.atomic():
+            # 1. Delete trackers that are no longer in incoming data
+            Tracker.objects.exclude(tracker_id__in=incoming_tracker_ids).delete()
+
+            for t_id, t_data in data.items():
+                currency = (t_data.get('currency') or 'INR').strip().upper()
+                if currency not in {'INR', 'USD', 'AED', 'EUR'}:
+                    currency = 'INR'
+                # 2. Get or create tracker
+                tracker, created = Tracker.objects.get_or_create(
+                    tracker_id=t_id,
+                    defaults={'name': t_data['name'], 'currency': currency}
                 )
+                updates = []
+                if not created and tracker.name != t_data['name']:
+                    tracker.name = t_data['name']
+                    updates.append('name')
+                if not created and t_data.get('currency') and tracker.currency != currency:
+                    tracker.currency = currency
+                    updates.append('currency')
+                if updates:
+                    tracker.save(update_fields=updates)
+
+                # 3. Synchronize entries
+                incoming_entries = t_data.get('entries', [])
+                incoming_entry_ids = [e['id'] for e in incoming_entries]
+
+                # Delete entries not in incoming data for this tracker
+                tracker.entries.exclude(entry_id__in=incoming_entry_ids).delete()
+
+                for e_data in incoming_entries:
+                    Entry.objects.update_or_create(
+                        entry_id=e_data['id'],
+                        defaults={
+                            'tracker': tracker,
+                            'date': e_data['date'],
+                            'type': e_data['type'],
+                            'description': e_data['description'],
+                            'amount': e_data['amount'],
+                            'remarks': e_data.get('remarks', '')
+                        }
+                    )
         return JsonResponse({'status': 'success'})
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
@@ -538,8 +537,10 @@ def delete_tracker(request):
         if not tracker_id:
             return JsonResponse({'status': 'error', 'message': 'Tracker ID is required'}, status=400)
         
-        Tracker.objects.filter(tracker_id=tracker_id).delete()
-        return JsonResponse({'status': 'success'})
+        deleted_count, _ = Tracker.objects.filter(tracker_id=tracker_id).delete()
+        if deleted_count == 0:
+            return JsonResponse({'status': 'error', 'message': 'Tracker not found'}, status=404)
+        return JsonResponse({'status': 'success', 'deleted_count': deleted_count})
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
 
@@ -591,8 +592,10 @@ def delete_entry(request):
         if not entry_id:
             return JsonResponse({'status': 'error', 'message': 'Entry ID is required'}, status=400)
         
-        Entry.objects.filter(entry_id=entry_id).delete()
-        return JsonResponse({'status': 'success'})
+        deleted_count, _ = Entry.objects.filter(entry_id=entry_id).delete()
+        if deleted_count == 0:
+            return JsonResponse({'status': 'error', 'message': 'Entry not found'}, status=404)
+        return JsonResponse({'status': 'success', 'deleted_count': deleted_count})
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
 
@@ -600,41 +603,43 @@ def delete_entry(request):
 
 @ensure_csrf_cookie
 def notes(request):
-    # Ensure default notes exist if database is fresh
-    if not Note.objects.exists():
-        now_ms = int(time.time() * 1000)
-        Note.objects.create(
-            note_id=str(now_ms),
-            title="Premium Cyber Interface Specifications",
-            content="We have fully implemented a futuristic, high-contrast dark space gradient matching cyber aesthetics: \n\n- Linear reflective borders: rgba(255, 255, 255, 0.15)\n- Backing ambient glowing meshes (electric blue, deep purple)\n- Neon gradient accents (#00f2fe to #a855f7)\n- Translucent glassmorphism with 3D bevel box-shadows\n\nDouble clicking format buttons injects clean wrappers immediately.",
-            category="work",
-            pinned=True,
-            locked=False,
-            checklist=json.dumps([
-                {"text": "Style active toggles with cyan glows", "done": True},
-                {"text": "Verify local database draft auto-saves", "done": True},
-                {"text": "Integrate standard copy tooltips", "done": False}
-            ]),
-            created_at=now_ms - 3600000,
-            updated_at=now_ms - 3600000
-        )
-        Note.objects.create(
-            note_id=str(now_ms - 1000),
-            title="Creative brainstorming session notes",
-            content="Spend time detailing notes with secure locking folders. Encrypted vaults can mask content details until passcode codes check out.",
-            category="idea",
-            pinned=False,
-            locked=False,
-            checklist="[]",
-            created_at=now_ms - 86400000,
-            updated_at=now_ms - 86400000
-        )
+    # Ensure default notes exist once if database is fresh (never re-seed after user deletes all)
+    if not _is_seeded('seed_notes'):
+        if not Note.objects.exists():
+            now_ms = int(time.time() * 1000)
+            Note.objects.create(
+                note_id=str(now_ms),
+                title="Premium Cyber Interface Specifications",
+                content="We have fully implemented a futuristic, high-contrast dark space gradient matching cyber aesthetics: \n\n- Linear reflective borders: rgba(255, 255, 255, 0.15)\n- Backing ambient glowing meshes (electric blue, deep purple)\n- Neon gradient accents (#00f2fe to #a855f7)\n- Translucent glassmorphism with 3D bevel box-shadows\n\nDouble clicking format buttons injects clean wrappers immediately.",
+                category="work",
+                pinned=True,
+                locked=False,
+                checklist=json.dumps([
+                    {"text": "Style active toggles with cyan glows", "done": True},
+                    {"text": "Verify local database draft auto-saves", "done": True},
+                    {"text": "Integrate standard copy tooltips", "done": False}
+                ]),
+                created_at=now_ms - 3600000,
+                updated_at=now_ms - 3600000
+            )
+            Note.objects.create(
+                note_id=str(now_ms - 1000),
+                title="Creative brainstorming session notes",
+                content="Spend time detailing notes with secure locking folders. Encrypted vaults can mask content details until passcode codes check out.",
+                category="idea",
+                pinned=False,
+                locked=False,
+                checklist="[]",
+                created_at=now_ms - 86400000,
+                updated_at=now_ms - 86400000
+            )
+        _mark_seeded('seed_notes')
 
     # Package all notes for the template
     notes_list = []
     for n in Note.objects.all():
         notes_list.append({
-            'id': int(n.note_id),
+            'id': int(n.note_id) if str(n.note_id).isdigit() else n.note_id,
             'title': n.title,
             'content': n.content,
             'category': n.category,
@@ -655,25 +660,28 @@ def save_notes(request):
     try:
         data = json.loads(request.body)
         incoming_note_ids = [str(n['id']) for n in data]
+        now_ms = int(time.time() * 1000)
 
-        # 1. Delete notes that are no longer in incoming data
-        Note.objects.exclude(note_id__in=incoming_note_ids).delete()
+        with transaction.atomic():
+            _mark_seeded('seed_notes')
+            # 1. Delete notes that are no longer in incoming data
+            Note.objects.exclude(note_id__in=incoming_note_ids).delete()
 
-        # 2. Update or create incoming notes
-        for n_data in data:
-            Note.objects.update_or_create(
-                note_id=str(n_data['id']),
-                defaults={
-                    'title': n_data.get('title', ''),
-                    'content': n_data.get('content', ''),
-                    'category': n_data.get('category', ''),
-                    'pinned': n_data.get('pinned', False),
-                    'locked': n_data.get('locked', False),
-                    'checklist': json.dumps(n_data.get('checklist', [])),
-                    'created_at': n_data.get('createdAt', n_data.get('id')),
-                    'updated_at': n_data.get('updatedAt', n_data.get('id'))
-                }
-            )
+            # 2. Update or create incoming notes
+            for n_data in data:
+                Note.objects.update_or_create(
+                    note_id=str(n_data['id']),
+                    defaults={
+                        'title': n_data.get('title', ''),
+                        'content': n_data.get('content', ''),
+                        'category': n_data.get('category', ''),
+                        'pinned': n_data.get('pinned', False),
+                        'locked': n_data.get('locked', False),
+                        'checklist': json.dumps(n_data.get('checklist', [])),
+                        'created_at': _safe_int_ms(n_data.get('createdAt', n_data.get('id')), now_ms),
+                        'updated_at': _safe_int_ms(n_data.get('updatedAt', n_data.get('id')), now_ms),
+                    }
+                )
         return JsonResponse({'status': 'success'})
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
@@ -683,28 +691,30 @@ def save_notes(request):
 
 @ensure_csrf_cookie
 def diary(request):
-    # Ensure default entries exist if database is fresh
-    if not DiaryEntry.objects.exists():
-        today_date = date.today()
-        yesterday_date = today_date - timedelta(days=1)
-        
-        DiaryEntry.objects.create(
-            entry_id=str(today_date),
-            date=today_date,
-            title="Starting ZenDiary Reflection",
-            content="Today marks the first entry into this beautiful reflection journal. The interface feels completely premium, allowing me to organize my thoughts cleanly with category tags, custom moods, and system backups. \n\nI want to focus on high impact deliverables, maintain positive habits, and capture all milestones securely.",
-            mood="inspired",
-            tags=json.dumps(["Sprint", "Milestone", "Vision"])
-        )
-        
-        DiaryEntry.objects.create(
-            entry_id=str(yesterday_date),
-            date=yesterday_date,
-            title="Creative brainstorming session",
-            content="Spent the afternoon mapping out clean gradient tokens, CSS radial meshes, and custom interactive numpads. Excited to integrate secure local lock boxes so entries can remain completely private.",
-            mood="creative",
-            tags=json.dumps(["Design", "Ideas"])
-        )
+    # Ensure default entries exist once if database is fresh
+    if not _is_seeded('seed_diary'):
+        if not DiaryEntry.objects.exists():
+            today_date = date.today()
+            yesterday_date = today_date - timedelta(days=1)
+
+            DiaryEntry.objects.create(
+                entry_id=str(today_date),
+                date=today_date,
+                title="Starting ZenDiary Reflection",
+                content="Today marks the first entry into this beautiful reflection journal. The interface feels completely premium, allowing me to organize my thoughts cleanly with category tags, custom moods, and system backups. \n\nI want to focus on high impact deliverables, maintain positive habits, and capture all milestones securely.",
+                mood="inspired",
+                tags=json.dumps(["Sprint", "Milestone", "Vision"])
+            )
+
+            DiaryEntry.objects.create(
+                entry_id=str(yesterday_date),
+                date=yesterday_date,
+                title="Creative brainstorming session",
+                content="Spent the afternoon mapping out clean gradient tokens, CSS radial meshes, and custom interactive numpads. Excited to integrate secure local lock boxes so entries can remain completely private.",
+                mood="creative",
+                tags=json.dumps(["Design", "Ideas"])
+            )
+        _mark_seeded('seed_diary')
 
     # Package all diary entries for the template
     diary_dict = {}
@@ -728,23 +738,25 @@ def save_diary(request):
         data = json.loads(request.body)
         incoming_dates = list(data.keys())
 
-        # 1. Delete entries that are no longer in incoming data
-        DiaryEntry.objects.exclude(entry_id__in=incoming_dates).delete()
+        with transaction.atomic():
+            _mark_seeded('seed_diary')
+            # 1. Delete entries that are no longer in incoming data
+            DiaryEntry.objects.exclude(entry_id__in=incoming_dates).delete()
 
-        # 2. Update or create incoming entries
-        for date_str, entry_data in data.items():
-            parsed_date = datetime.strptime(date_str, "%Y-%m-%d").date()
-            
-            DiaryEntry.objects.update_or_create(
-                entry_id=date_str,
-                defaults={
-                    'date': parsed_date,
-                    'title': entry_data.get('title', ''),
-                    'content': entry_data.get('content', ''),
-                    'mood': entry_data.get('mood', ''),
-                    'tags': json.dumps(entry_data.get('tags', []))
-                }
-            )
+            # 2. Update or create incoming entries
+            for date_str, entry_data in data.items():
+                parsed_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+
+                DiaryEntry.objects.update_or_create(
+                    entry_id=date_str,
+                    defaults={
+                        'date': parsed_date,
+                        'title': entry_data.get('title', ''),
+                        'content': entry_data.get('content', ''),
+                        'mood': entry_data.get('mood', ''),
+                        'tags': json.dumps(entry_data.get('tags', []))
+                    }
+                )
         return JsonResponse({'status': 'success'})
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
@@ -754,42 +766,44 @@ def save_diary(request):
 
 @ensure_csrf_cookie
 def todo(request):
-    # Ensure default entries exist if database is fresh
-    if not TodoTask.objects.exists():
-        now_ms = int(time.time() * 1000)
-        TodoTask.objects.create(
-            task_id=str(now_ms),
-            title="Design premium dashboard layout",
-            description="Create a glassmorphic 3-column dashboard layout with glowing meshes and custom styling.",
-            completed=False,
-            due_date=None,
-            priority="high",
-            category="Work",
-            created_at=now_ms,
-            updated_at=now_ms
-        )
-        TodoTask.objects.create(
-            task_id=str(now_ms - 1000),
-            title="Configure cloud databases",
-            description="Set up Postgres backups, replication, and connection pooling for production scale.",
-            completed=True,
-            due_date=None,
-            priority="medium",
-            category="Database",
-            created_at=now_ms - 86400000,
-            updated_at=now_ms - 86400000
-        )
-        TodoTask.objects.create(
-            task_id=str(now_ms - 2000),
-            title="Draft next sprint plan",
-            description="Detail user stories, point estimates, and assign tickets for upcoming sprint.",
-            completed=False,
-            due_date=None,
-            priority="low",
-            category="Planning",
-            created_at=now_ms - 172800000,
-            updated_at=now_ms - 172800000
-        )
+    # Ensure default entries exist once if database is fresh
+    if not _is_seeded('seed_todos'):
+        if not TodoTask.objects.exists():
+            now_ms = int(time.time() * 1000)
+            TodoTask.objects.create(
+                task_id=str(now_ms),
+                title="Design premium dashboard layout",
+                description="Create a glassmorphic 3-column dashboard layout with glowing meshes and custom styling.",
+                completed=False,
+                due_date=None,
+                priority="high",
+                category="Work",
+                created_at=now_ms,
+                updated_at=now_ms
+            )
+            TodoTask.objects.create(
+                task_id=str(now_ms - 1000),
+                title="Configure cloud databases",
+                description="Set up Postgres backups, replication, and connection pooling for production scale.",
+                completed=True,
+                due_date=None,
+                priority="medium",
+                category="Database",
+                created_at=now_ms - 86400000,
+                updated_at=now_ms - 86400000
+            )
+            TodoTask.objects.create(
+                task_id=str(now_ms - 2000),
+                title="Draft next sprint plan",
+                description="Detail user stories, point estimates, and assign tickets for upcoming sprint.",
+                completed=False,
+                due_date=None,
+                priority="low",
+                category="Planning",
+                created_at=now_ms - 172800000,
+                updated_at=now_ms - 172800000
+            )
+        _mark_seeded('seed_todos')
 
     # Package all todos
     todo_list = []
@@ -817,33 +831,36 @@ def save_todos(request):
     try:
         data = json.loads(request.body)
         incoming_task_ids = [str(t['id']) for t in data]
-        
-        # Delete tasks that are no longer in incoming data
-        TodoTask.objects.exclude(task_id__in=incoming_task_ids).delete()
-        
-        # Update or create incoming tasks
-        for t_data in data:
-            due_date_str = t_data.get('dueDate')
-            due_date = None
-            if due_date_str:
-                try:
-                    due_date = datetime.strptime(due_date_str, "%Y-%m-%d").date()
-                except Exception:
-                    due_date = None
-                
-            TodoTask.objects.update_or_create(
-                task_id=str(t_data['id']),
-                defaults={
-                    'title': t_data['title'],
-                    'description': t_data.get('description', ''),
-                    'completed': t_data.get('completed', False),
-                    'due_date': due_date,
-                    'priority': t_data.get('priority', 'medium'),
-                    'category': t_data.get('category', 'Inbox'),
-                    'created_at': t_data.get('createdAt', t_data['id']),
-                    'updated_at': t_data.get('updatedAt', t_data['id'])
-                }
-            )
+        now_ms = int(time.time() * 1000)
+
+        with transaction.atomic():
+            _mark_seeded('seed_todos')
+            # Delete tasks that are no longer in incoming data
+            TodoTask.objects.exclude(task_id__in=incoming_task_ids).delete()
+
+            # Update or create incoming tasks
+            for t_data in data:
+                due_date_str = t_data.get('dueDate')
+                due_date = None
+                if due_date_str:
+                    try:
+                        due_date = datetime.strptime(due_date_str, "%Y-%m-%d").date()
+                    except Exception:
+                        due_date = None
+
+                TodoTask.objects.update_or_create(
+                    task_id=str(t_data['id']),
+                    defaults={
+                        'title': t_data['title'],
+                        'description': t_data.get('description', ''),
+                        'completed': t_data.get('completed', False),
+                        'due_date': due_date,
+                        'priority': t_data.get('priority', 'medium'),
+                        'category': t_data.get('category', 'Inbox'),
+                        'created_at': _safe_int_ms(t_data.get('createdAt', t_data['id']), now_ms),
+                        'updated_at': _safe_int_ms(t_data.get('updatedAt', t_data['id']), now_ms),
+                    }
+                )
         return JsonResponse({'status': 'success'})
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
@@ -1060,17 +1077,19 @@ def serve_background_image(request, filename):
 
 @ensure_csrf_cookie
 def reminder(request):
-    # Pre-populate some reminders if database is empty
-    if not Reminder.objects.exists():
-        now_ms = int(time.time() * 1000)
-        Reminder.objects.create(
-            reminder_id=str(now_ms),
-            title="Review Workspace Design",
-            date=date.today(),
-            time=dt_time(18, 0),
-            created_at=now_ms,
-            updated_at=now_ms
-        )
+    # Pre-populate a reminder once if database is fresh
+    if not _is_seeded('seed_reminders'):
+        if not Reminder.objects.exists():
+            now_ms = int(time.time() * 1000)
+            Reminder.objects.create(
+                reminder_id=str(now_ms),
+                title="Review Workspace Design",
+                date=date.today(),
+                time=dt_time(18, 0),
+                created_at=now_ms,
+                updated_at=now_ms
+            )
+        _mark_seeded('seed_reminders')
 
     reminders_list = []
     for r in Reminder.objects.all():
@@ -1094,30 +1113,33 @@ def save_reminders(request):
     try:
         data = json.loads(request.body)
         incoming_ids = [str(r['id']) for r in data]
-        
-        # Delete reminders not in incoming list
-        Reminder.objects.exclude(reminder_id__in=incoming_ids).delete()
-        
-        # Update or create incoming reminders
-        for r_data in data:
-            date_val = datetime.strptime(r_data['date'], "%Y-%m-%d").date()
-            time_str = r_data['time']
-            try:
-                time_val = datetime.strptime(time_str, "%H:%M").time()
-            except Exception:
-                time_val = datetime.strptime(time_str, "%H:%M:%S").time()
-                
-            Reminder.objects.update_or_create(
-                reminder_id=str(r_data['id']),
-                defaults={
-                    'title': r_data['title'],
-                    'date': date_val,
-                    'time': time_val,
-                    'repeat_next_year': bool(r_data.get('repeatNextYear', False)),
-                    'created_at': r_data.get('createdAt', r_data['id']),
-                    'updated_at': r_data.get('updatedAt', r_data['id'])
-                }
-            )
+        now_ms = int(time.time() * 1000)
+
+        with transaction.atomic():
+            _mark_seeded('seed_reminders')
+            # Delete reminders not in incoming list
+            Reminder.objects.exclude(reminder_id__in=incoming_ids).delete()
+
+            # Update or create incoming reminders
+            for r_data in data:
+                date_val = datetime.strptime(r_data['date'], "%Y-%m-%d").date()
+                time_str = r_data['time']
+                try:
+                    time_val = datetime.strptime(time_str, "%H:%M").time()
+                except Exception:
+                    time_val = datetime.strptime(time_str, "%H:%M:%S").time()
+
+                Reminder.objects.update_or_create(
+                    reminder_id=str(r_data['id']),
+                    defaults={
+                        'title': r_data['title'],
+                        'date': date_val,
+                        'time': time_val,
+                        'repeat_next_year': bool(r_data.get('repeatNextYear', False)),
+                        'created_at': _safe_int_ms(r_data.get('createdAt', r_data['id']), now_ms),
+                        'updated_at': _safe_int_ms(r_data.get('updatedAt', r_data['id']), now_ms),
+                    }
+                )
         return JsonResponse({'status': 'success'})
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
@@ -1127,23 +1149,27 @@ def save_reminders(request):
 
 @ensure_csrf_cookie
 def task(request):
-    # 1. Pre-populate categories if database is fresh
-    if not HabitCategory.objects.exists():
-        HabitCategory.objects.create(category_id='cat_health', name='Health', color='emerald')
-        HabitCategory.objects.create(category_id='cat_work', name='Work', color='blue')
-        HabitCategory.objects.create(category_id='cat_learning', name='Learning', color='purple')
-        HabitCategory.objects.create(category_id='cat_mind', name='Mind', color='cyan')
-        HabitCategory.objects.create(category_id='cat_personal', name='Personal', color='pink')
-        HabitCategory.objects.create(category_id='cat_other', name='Other', color='gray')
+    # 1. Pre-populate categories once if database is fresh
+    if not _is_seeded('seed_habit_categories'):
+        if not HabitCategory.objects.exists():
+            HabitCategory.objects.create(category_id='cat_health', name='Health', color='emerald')
+            HabitCategory.objects.create(category_id='cat_work', name='Work', color='blue')
+            HabitCategory.objects.create(category_id='cat_learning', name='Learning', color='purple')
+            HabitCategory.objects.create(category_id='cat_mind', name='Mind', color='cyan')
+            HabitCategory.objects.create(category_id='cat_personal', name='Personal', color='pink')
+            HabitCategory.objects.create(category_id='cat_other', name='Other', color='gray')
+        _mark_seeded('seed_habit_categories')
 
-    # 2. Pre-populate default habits if database is fresh
-    if not Habit.objects.exists():
-        today_str = date.today().strftime('%Y-%m-%d')
-        now_ms = int(time.time() * 1000)
-        Habit.objects.create(habit_id=f"habit_{now_ms}", title="30-Minute Workout", category="Health", created_at=today_str)
-        Habit.objects.create(habit_id=f"habit_{now_ms+1}", title="Read 10 Pages of a Book", category="Learning", created_at=today_str)
-        Habit.objects.create(habit_id=f"habit_{now_ms+2}", title="Morning Reflection & Breathing", category="Mind", created_at=today_str)
-        Habit.objects.create(habit_id=f"habit_{now_ms+3}", title="Review Tasks & Log Expenses", category="Work", created_at=today_str)
+    # 2. Pre-populate default habits once if database is fresh
+    if not _is_seeded('seed_habits'):
+        if not Habit.objects.exists():
+            today_str = date.today().strftime('%Y-%m-%d')
+            now_ms = int(time.time() * 1000)
+            Habit.objects.create(habit_id=f"habit_{now_ms}", title="30-Minute Workout", category="Health", created_at=today_str)
+            Habit.objects.create(habit_id=f"habit_{now_ms+1}", title="Read 10 Pages of a Book", category="Learning", created_at=today_str)
+            Habit.objects.create(habit_id=f"habit_{now_ms+2}", title="Morning Reflection & Breathing", category="Mind", created_at=today_str)
+            Habit.objects.create(habit_id=f"habit_{now_ms+3}", title="Review Tasks & Log Expenses", category="Work", created_at=today_str)
+        _mark_seeded('seed_habits')
 
     # 3. Load categories from DB
     categories_list = []
@@ -1182,44 +1208,54 @@ def save_task_state(request):
     try:
         data = json.loads(request.body)
         
-        # 1. Update/Save categories
         incoming_categories = data.get('categories', [])
         incoming_cat_ids = [str(c['id']) for c in incoming_categories]
-        HabitCategory.objects.exclude(category_id__in=incoming_cat_ids).delete()
-        for cat in incoming_categories:
-            HabitCategory.objects.update_or_create(
-                category_id=str(cat['id']),
-                defaults={
-                    'name': cat['name'],
-                    'color': cat.get('color', 'blue')
-                }
-            )
-
-        # 2. Update/Save habits (tasks)
         incoming_tasks = data.get('tasks', [])
         incoming_task_ids = [str(t['id']) for t in incoming_tasks]
-        Habit.objects.exclude(habit_id__in=incoming_task_ids).delete()
-        for t in incoming_tasks:
-            Habit.objects.update_or_create(
-                habit_id=str(t['id']),
-                defaults={
-                    'title': t['title'],
-                    'category': t['category'],
-                    'created_at': t.get('createdAt', '')
-                }
-            )
-
-        # 3. Update/Save progress history logs
+        valid_task_id_set = set(incoming_task_ids)
         incoming_history = data.get('history', {})
-        HabitProgress.objects.all().delete()
-        for date_str, habit_ids in incoming_history.items():
-            for h_id in habit_ids:
-                if h_id in incoming_task_ids:
-                    HabitProgress.objects.create(
-                        habit_id=h_id,
-                        date=date_str
-                    )
-        
+
+        with transaction.atomic():
+            _mark_seeded('seed_habit_categories')
+            _mark_seeded('seed_habits')
+
+            # 1. Update/Save categories
+            HabitCategory.objects.exclude(category_id__in=incoming_cat_ids).delete()
+            for cat in incoming_categories:
+                HabitCategory.objects.update_or_create(
+                    category_id=str(cat['id']),
+                    defaults={
+                        'name': cat['name'],
+                        'color': cat.get('color', 'blue')
+                    }
+                )
+
+            # 2. Update/Save habits (tasks)
+            Habit.objects.exclude(habit_id__in=incoming_task_ids).delete()
+            for t in incoming_tasks:
+                Habit.objects.update_or_create(
+                    habit_id=str(t['id']),
+                    defaults={
+                        'title': t['title'],
+                        'category': t['category'],
+                        'created_at': t.get('createdAt', '')
+                    }
+                )
+
+            # 3. Atomically replace progress history logs (deduplicated + bulk_create)
+            HabitProgress.objects.all().delete()
+            seen_pairs = set()
+            to_create = []
+            for date_str, habit_ids in incoming_history.items():
+                for h_id in habit_ids:
+                    h_id_str = str(h_id)
+                    pair = (h_id_str, str(date_str))
+                    if h_id_str in valid_task_id_set and pair not in seen_pairs:
+                        seen_pairs.add(pair)
+                        to_create.append(HabitProgress(habit_id=h_id_str, date=str(date_str)))
+            if to_create:
+                HabitProgress.objects.bulk_create(to_create, ignore_conflicts=True)
+
         return JsonResponse({'status': 'success'})
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
@@ -1249,9 +1285,11 @@ def _serialize_job(job):
 
 @ensure_csrf_cookie
 def job_tracker(request):
-    if not JobLocation.objects.exists():
-        for loc_name in DEFAULT_JOB_LOCATIONS:
-            JobLocation.objects.get_or_create(name=loc_name)
+    if not _is_seeded('seed_job_locations'):
+        if not JobLocation.objects.exists():
+            for loc_name in DEFAULT_JOB_LOCATIONS:
+                JobLocation.objects.get_or_create(name=loc_name)
+        _mark_seeded('seed_job_locations')
 
     locations_list = [
         {'id': loc.id, 'name': loc.name}
@@ -1305,6 +1343,7 @@ def delete_job_location(request):
                 status=400,
             )
 
+        _mark_seeded('seed_job_locations')
         loc.delete()
         return JsonResponse({'status': 'success', 'id': location_id})
     except Exception as e:
@@ -1371,7 +1410,7 @@ def save_job(request):
             job.save()
         else:
             job = JobOpportunity.objects.create(
-                job_id=f"job_{now_ms}",
+                job_id=f"job_{now_ms}_{uuid.uuid4().hex[:6]}",
                 title=title,
                 company=company,
                 experience=experience,

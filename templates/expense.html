@@ -746,7 +746,12 @@
             const toast = document.createElement('div');
             toast.id = 'app-toast';
             toast.className = `fixed bottom-6 right-6 z-[9999] flex items-center gap-x-3 px-5 py-4 rounded-2xl border shadow-2xl text-white text-sm font-medium ${colors} transition-all`;
-            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            const iconEl = document.createElement('i');
+            iconEl.className = `fa-solid ${icon}`;
+            const textEl = document.createElement('span');
+            textEl.textContent = message;
+            toast.appendChild(iconEl);
+            toast.appendChild(textEl);
             document.body.appendChild(toast);
             setTimeout(() => toast.remove(), 4000);
         }
@@ -1488,11 +1493,13 @@
         }
 
         function hideDeleteModal() {
+            entryToDelete = null;
             document.getElementById('delete-confirm-modal').classList.add('hidden');
         }
 
         async function confirmDelete() {
             if (!entryToDelete) return;
+            const idToRemove = entryToDelete;
 
             const deleteBtn = document.querySelector('#delete-confirm-modal button.bg-red-600');
             const originalText = deleteBtn ? deleteBtn.textContent : 'Yes, Delete';
@@ -1505,27 +1512,23 @@
                         'Content-Type': 'application/json',
                         'X-CSRFToken': CSRF_TOKEN
                     },
-                    body: JSON.stringify({ entry_id: entryToDelete })
+                    body: JSON.stringify({ entry_id: idToRemove })
                 });
 
-                if (!response.ok) {
-                    throw new Error(`Server error ${response.status}`);
+                const result = await response.json();
+                if (!response.ok || result.status !== 'success') {
+                    throw new Error(result.message || `Server error ${response.status}`);
                 }
 
-                const result = await response.json();
-                if (result.status === 'success') {
-                    // Remove from in-memory data immediately
-                    const tracker = trackers[currentTrackerId];
-                    if (tracker && tracker.entries) {
-                        tracker.entries = tracker.entries.filter(e => e.id !== entryToDelete);
+                // Remove from every tracker in memory so "All Trackers" mode updates immediately too
+                Object.values(trackers).forEach(tr => {
+                    if (tr && Array.isArray(tr.entries)) {
+                        tr.entries = tr.entries.filter(e => e.id !== idToRemove);
                     }
-                    hideDeleteModal();
-                    entryToDelete = null;
-                    renderAll();
-                    showToast('Entry deleted.', 'success');
-                } else {
-                    showToast('Delete failed: ' + result.message);
-                }
+                });
+                hideDeleteModal();
+                renderAll();
+                showToast('Entry deleted.', 'success');
             } catch (err) {
                 console.error('Delete error:', err);
                 showToast('Failed to delete: ' + err.message);
@@ -1895,12 +1898,9 @@
             // Keyboard shortcuts
             document.addEventListener('keydown', function (e) {
                 if (e.key === "Escape") {
-                    const modals = document.querySelectorAll('.fixed');
-                    for (let modal of modals) {
-                        if (!modal.classList.contains('hidden')) {
-                            modal.classList.add('hidden');
-                        }
-                    }
+                    hideEntryModal();
+                    hideDeleteModal();
+                    hideNewTrackerModal();
                 }
 
                 if (e.key === "n" && e.ctrlKey) {
@@ -1910,13 +1910,18 @@
             });
 
             // Close modals when clicking backdrop
-            const modals = document.querySelectorAll('.fixed');
-            modals.forEach(modal => {
-                modal.addEventListener('click', function (e) {
-                    if (e.target === modal) {
-                        modal.classList.add('hidden');
-                    }
-                });
+            const modalClosers = {
+                'entry-modal': hideEntryModal,
+                'delete-confirm-modal': hideDeleteModal,
+                'new-tracker-modal': hideNewTrackerModal,
+            };
+            Object.entries(modalClosers).forEach(([id, closeFn]) => {
+                const modal = document.getElementById(id);
+                if (modal) {
+                    modal.addEventListener('click', function (e) {
+                        if (e.target === modal) closeFn();
+                    });
+                }
             });
         }
 

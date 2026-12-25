@@ -341,16 +341,22 @@
     function loadCategoriesState() {
       // Get unique category names from loaded tasks
       const loadedCats = new Set(todos.map(t => t.category).filter(Boolean));
-      // Read saved categories from LocalStorage
+      // Read saved categories from LocalStorage (seed defaults only once)
+      const rawSaved = localStorage.getItem('zen_todo_categories');
       let savedCats = [];
-      try {
-        savedCats = JSON.parse(localStorage.getItem('zen_todo_categories')) || [];
-      } catch (e) {
-        savedCats = [];
+      if (rawSaved === null) {
+        savedCats = ['Inbox', 'Work', 'Personal'];
+      } else {
+        try {
+          const parsed = JSON.parse(rawSaved);
+          savedCats = Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          savedCats = [];
+        }
       }
 
-      // Merge and ensure we have some defaults
-      const merged = new Set(['Inbox', 'Work', 'Personal', ...savedCats, ...loadedCats]);
+      // Always keep Inbox as the default non-deletable category; never re-add deleted custom/sample categories
+      const merged = new Set(['Inbox', ...savedCats, ...loadedCats]);
       categories = Array.from(merged);
       saveCategoriesState();
     }
@@ -418,7 +424,7 @@
         // Delete category
         categories = categories.filter(c => c !== cat);
         saveCategoriesState();
-        saveDb();
+        saveDb(true);
 
         renderCategories();
 
@@ -427,6 +433,8 @@
         }
 
         selectCategory(activeCategory);
+        updateStats();
+        showSyncIndicator();
       }
     }
 
@@ -562,7 +570,7 @@
       if (confirm("Delete this todo task permanently?")) {
         todos = todos.filter(t => t.id !== id);
 
-        saveDb();
+        saveDb(true);
         renderCategories();
         renderTasks();
         updateStats();
@@ -640,31 +648,40 @@
     }
 
     let syncTimeout = null;
-    function syncTodosToDatabase() {
-      if (syncTimeout) clearTimeout(syncTimeout);
-      syncTimeout = setTimeout(() => {
-        const csrftoken = getCookie('csrftoken');
-        fetch('/api/save_todos/', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': csrftoken
-          },
-          body: JSON.stringify(todos)
+    function pushTodosToDatabase() {
+      const csrftoken = getCookie('csrftoken');
+      return fetch('/api/save_todos/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrftoken
+        },
+        body: JSON.stringify(todos)
+      })
+        .then(async res => {
+          const data = await res.json();
+          if (!res.ok || data.status !== 'success') {
+            console.error("Database todo synchronization failed:", data.message || res.status);
+          }
         })
-          .then(res => res.json())
-          .then(data => {
-            if (data.status !== 'success') {
-              console.error("Database todo synchronization failed:", data.message);
-            }
-          })
-          .catch(err => console.error("AJAX database todo synchronization failed:", err));
+        .catch(err => console.error("AJAX database todo synchronization failed:", err));
+    }
+
+    function syncTodosToDatabase(immediate = false) {
+      if (syncTimeout) clearTimeout(syncTimeout);
+      if (immediate) {
+        syncTimeout = null;
+        return pushTodosToDatabase();
+      }
+      syncTimeout = setTimeout(() => {
+        syncTimeout = null;
+        pushTodosToDatabase();
       }, 600);
     }
 
-    function saveDb() {
+    function saveDb(immediate = false) {
       localStorage.setItem('zen_todo_db', JSON.stringify(todos));
-      syncTodosToDatabase();
+      return syncTodosToDatabase(immediate);
     }
   </script>
   {% include "partials/profile_modals.html" %}
