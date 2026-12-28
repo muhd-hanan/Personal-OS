@@ -17,7 +17,7 @@ from django.views.decorators.http import require_POST
 from .models import (
     Tracker, Entry, Note, DiaryEntry, TodoTask, Reminder,
     HabitCategory, Habit, HabitProgress, MoneyCheckRecord, AppSetting,
-    JobLocation, JobOpportunity, BudgetCategory, BudgetExpense,
+    JobLocation, JobOpportunity, BudgetCategory, BudgetExpense, TimelineEntry,
 )
 
 DEFAULT_APP_PASSWORD = '62426'
@@ -1702,5 +1702,88 @@ def delete_budget_expense(request):
             return JsonResponse({'status': 'error', 'message': 'Budget spend entry not found.'}, status=404)
 
         return JsonResponse({'status': 'success', 'id': expense_id})
+    except Exception as e:
+        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+
+def _serialize_timeline_entry(item):
+    return {
+        'id': item.entry_id,
+        'date': str(item.date) if item.date else '',
+        'title': item.title,
+        'content': item.content,
+        'tag': item.tag,
+        'created_at': item.created_at,
+        'updated_at': item.updated_at,
+    }
+
+
+@ensure_csrf_cookie
+def timeline(request):
+    items = [_serialize_timeline_entry(item) for item in TimelineEntry.objects.all()]
+    context = {
+        'timeline_json': json.dumps(items),
+        'today_str': date.today().strftime('%Y-%m-%d'),
+    }
+    return render(request, 'timeline.html', context)
+
+
+@require_POST
+def save_timeline_entry(request):
+    try:
+        data = json.loads(request.body)
+        entry_id = (data.get('id') or '').strip()
+        date_str = (data.get('date') or '').strip()
+        title = (data.get('title') or '').strip()
+        content = (data.get('content') or '').strip()
+        tag = (data.get('tag') or '').strip()[:60]
+
+        parsed_date = None
+        if date_str:
+            try:
+                parsed_date = datetime.strptime(date_str, '%Y-%m-%d').date()
+            except ValueError:
+                return JsonResponse({'status': 'error', 'message': 'Invalid date format (YYYY-MM-DD expected).'}, status=400)
+
+        now_ms = int(time.time() * 1000)
+        if entry_id:
+            item = TimelineEntry.objects.filter(entry_id=entry_id).first()
+            if not item:
+                return JsonResponse({'status': 'error', 'message': 'Timeline entry not found.'}, status=404)
+            item.date = parsed_date
+            item.title = title
+            item.content = content
+            item.tag = tag
+            item.updated_at = now_ms
+            item.save()
+        else:
+            item = TimelineEntry.objects.create(
+                entry_id=f"tl_{now_ms}_{uuid.uuid4().hex[:6]}",
+                date=parsed_date,
+                title=title,
+                content=content,
+                tag=tag,
+                created_at=now_ms,
+                updated_at=now_ms,
+            )
+
+        return JsonResponse({'status': 'success', 'entry': _serialize_timeline_entry(item)})
+    except Exception as e:
+        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+
+@require_POST
+def delete_timeline_entry(request):
+    try:
+        data = json.loads(request.body)
+        entry_id = (data.get('id') or '').strip()
+        if not entry_id:
+            return JsonResponse({'status': 'error', 'message': 'Entry ID is required.'}, status=400)
+
+        deleted_count, _ = TimelineEntry.objects.filter(entry_id=entry_id).delete()
+        if deleted_count == 0:
+            return JsonResponse({'status': 'error', 'message': 'Timeline entry not found.'}, status=404)
+
+        return JsonResponse({'status': 'success', 'id': entry_id})
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)

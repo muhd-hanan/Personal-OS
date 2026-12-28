@@ -217,3 +217,21 @@ class BudgetExpense(models.Model):
         return f"{self.category.name}: {self.title} ({self.amount})"
 
 
+class TimelineEntry(models.Model):
+    entry_id = models.CharField(max_length=100, unique=True, primary_key=True)
+    date = models.DateField(null=True, blank=True)
+    title = models.CharField(max_length=255, blank=True, default='')
+    content = models.TextField(blank=True, default='')
+    tag = models.CharField(max_length=60, blank=True, default='')
+    created_at = models.BigIntegerField(default=0)
+    updated_at = models.BigIntegerField(default=0)
+
+    class Meta:
+        ordering = ['-date', '-created_at']
+
+    def __str__(self):
+        label = self.title or self.content[:40] or 'Untitled Moment'
+        date_text = str(self.date) if self.date else 'Undated'
+        return f"{date_text} - {label}"
+
+

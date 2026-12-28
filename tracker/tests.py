@@ -380,7 +380,7 @@ class AuthAndSettingsTests(TestCase):
             self.assertIn(f'{accent_id}:', settings_html)
             self.assertIn(f'{accent_id}:', login_html)
 
-        for route in ['/', '/expense/', '/money-check/', '/notes/', '/diary/', '/todo/', '/task/', '/reminder/', '/job-tracker/', '/budget-tracker/', '/settings/']:
+        for route in ['/', '/expense/', '/money-check/', '/notes/', '/diary/', '/todo/', '/task/', '/reminder/', '/job-tracker/', '/budget-tracker/', '/timeline/', '/settings/']:
             page_html = self.client.get(route).content.decode('utf-8')
             self.assertIn('POS_ACCENT_PALETTES', page_html, msg=f'Missing accent engine on {route}')
             self.assertIn('window.setAccentColor', page_html, msg=f'Missing setAccentColor on {route}')
@@ -897,3 +897,74 @@ class AuthAndSettingsTests(TestCase):
         reload_html = self.client.get('/job-tracker/').content.decode('utf-8')
         self.assertIn('Quick Lead', reload_html)
         self.assertIn('Infopark Kochi', reload_html)
+
+    def test_timeline_crud_and_db_persistence(self):
+        from tracker.models import TimelineEntry
+
+        # Logged-out users redirect to login
+        self.assertEqual(self.client.get('/timeline/').status_code, 302)
+
+        session = self.client.session
+        session['is_logged_in'] = True
+        session.save()
+
+        # Empty by default (no sample data), no stats cards, all fields optional, no "(Optional)" label text
+        page_html = self.client.get('/timeline/').content.decode('utf-8')
+        self.assertEqual(TimelineEntry.objects.count(), 0)
+        self.assertIn('id="tl-canvas"', page_html)
+        self.assertNotIn('id="tl-stat-total"', page_html)
+        self.assertNotIn('id="tl-stat-years"', page_html)
+        self.assertNotIn('id="tl-stat-latest"', page_html)
+        self.assertNotIn('(Optional)', page_html)
+        for field_id in ('tl-date-input', 'tl-tag-input', 'tl-title-input', 'tl-content-input'):
+            snippet = page_html.split(f'id="{field_id}"', 1)[1].split('>', 1)[0]
+            self.assertNotIn('required', snippet, msg=f'{field_id} should not be required')
+        self.assertIn('href="/timeline/"', self.client.get('/').content.decode('utf-8'))
+
+        # Invalid date format still rejected, empty fields allowed
+        self.assertEqual(
+            self.client.post('/api/timeline/save/', data=json.dumps({'date': 'not-a-date'}), content_type='application/json').status_code,
+            400,
+        )
+        blank_res = self.client.post('/api/timeline/save/', data=json.dumps({}), content_type='application/json')
+        self.assertEqual(blank_res.status_code, 200)
+        blank_id = blank_res.json()['entry']['id']
+        self.assertEqual(blank_res.json()['entry']['date'], '')
+        self.client.post('/api/timeline/delete/', data=json.dumps({'id': blank_id}), content_type='application/json')
+
+        # Create entry
+        create_res = self.client.post(
+            '/api/timeline/save/',
+            data=json.dumps({'date': '2026-12-28', 'title': 'Launched v2', 'tag': 'Milestone', 'content': 'Shipped the new vertical timeline.'}),
+            content_type='application/json',
+        )
+        self.assertEqual(create_res.status_code, 200)
+        entry_id = create_res.json()['entry']['id']
+        self.assertEqual(TimelineEntry.objects.count(), 1)
+
+        # Edit entry
+        edit_res = self.client.post(
+            '/api/timeline/save/',
+            data=json.dumps({'id': entry_id, 'date': '2026-12-27', 'title': 'Launched v2.1', 'tag': 'Career', 'content': 'Updated story text.'}),
+            content_type='application/json',
+        )
+        self.assertEqual(edit_res.status_code, 200)
+        self.assertEqual(edit_res.json()['entry']['title'], 'Launched v2.1')
+
+        reloaded = self.client.get('/timeline/').content.decode('utf-8')
+        self.assertIn('Launched v2.1', reloaded)
+        self.assertIn('Updated story text.', reloaded)
+
+        # Delete missing returns 404; delete real removes from DB and stays empty
+        self.assertEqual(
+            self.client.post('/api/timeline/delete/', data=json.dumps({'id': 'tl_missing'}), content_type='application/json').status_code,
+            404,
+        )
+        del_res = self.client.post(
+            '/api/timeline/delete/',
+            data=json.dumps({'id': entry_id}),
+            content_type='application/json',
+        )
+        self.assertEqual(del_res.status_code, 200)
+        self.assertEqual(TimelineEntry.objects.count(), 0)
+        self.assertNotIn('Launched v2.1', self.client.get('/timeline/').content.decode('utf-8'))

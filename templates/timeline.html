@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal-OS — Timeline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    {% include "partials/base_styles.html" %}
+    <style>
+        .tl-accent-btn {
+            background: linear-gradient(135deg, var(--pos-accent), var(--pos-accent-strong)) !important;
+            color: var(--pos-accent-ink) !important;
+            border: 1px solid var(--pos-accent-border) !important;
+            box-shadow: 0 10px 26px -10px var(--pos-accent-glow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .tl-accent-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+            box-shadow: 0 14px 30px -10px var(--pos-accent-glow);
+        }
+
+        .tl-accent-btn i,
+        .tl-accent-btn span {
+            color: var(--pos-accent-ink) !important;
+        }
+
+        .tl-accent-pill {
+            background: var(--pos-accent-soft) !important;
+            border: 1px solid var(--pos-accent-border) !important;
+            color: var(--pos-accent-text) !important;
+        }
+
+        .tl-input,
+        .tl-select {
+            background: rgba(15, 23, 42, 0.52);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            color: #f8fafc;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .tl-input:focus,
+        .tl-select:focus {
+            border-color: var(--pos-accent-border);
+            box-shadow: 0 0 0 3px var(--pos-accent-soft);
+        }
+
+        body.light-mode .tl-input,
+        body.light-mode .tl-select {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(15, 23, 42, 0.14);
+            color: #0f172a;
+        }
+
+        /* Schematic diagonal circuit timeline (matches reference design) */
+        .tl-circuit-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: visible;
+        }
+
+        .tl-spine-path {
+            fill: none;
+            stroke: var(--pos-accent-border);
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.92;
+        }
+
+        .tl-spine-glow {
+            fill: none;
+            stroke: var(--pos-accent);
+            stroke-width: 5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.28;
+            filter: blur(4px);
+        }
+
+        body.light-mode .tl-spine-glow {
+            opacity: 0.16;
+        }
+
+        body.light-mode .tl-spine-path {
+            stroke: var(--pos-accent);
+            opacity: 0.72;
+        }
+
+        .tl-branch-path {
+            fill: none;
+            stroke: #e2e8f0;
+            stroke-width: 1.25;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.78;
+        }
+
+        body.light-mode .tl-branch-path {
+            stroke: var(--pos-accent);
+            opacity: 0.6;
+        }
+
+        .tl-junction-dot {
+            fill: #ffffff;
+            filter: drop-shadow(0 0 6px var(--pos-accent-glow)) drop-shadow(0 0 3px rgba(255, 255, 255, 0.8));
+        }
+
+        body.light-mode .tl-junction-dot {
+            fill: var(--pos-accent);
+            filter: drop-shadow(0 0 4px var(--pos-accent-glow));
+        }
+
+        .tl-origin-ring {
+            fill: none;
+            stroke: #f8fafc;
+            stroke-width: 1.5;
+            opacity: 0.9;
+        }
+
+        body.light-mode .tl-origin-ring {
+            stroke: var(--pos-accent);
+        }
+
+        .tl-origin-outer {
+            fill: none;
+            stroke: var(--pos-accent-text);
+            stroke-width: 1.25;
+            opacity: 0.75;
+        }
+
+        /* Double-ring stadium capsule header */
+        .tl-capsule-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            max-width: 100%;
+            border-radius: 9999px;
+            padding: 4px;
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Subtle outer offset double-outline ring around capsule ends */
+        .tl-capsule-wrap::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            border: 1.25px solid var(--pos-accent-border);
+            opacity: 0.68;
+            pointer-events: none;
+            mask-image: linear-gradient(90deg, #000 0%, #000 28%, transparent 40%, transparent 60%, #000 72%, #000 100%);
+            -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 28%, transparent 40%, transparent 60%, #000 72%, #000 100%);
+            transition: opacity 0.25s ease, border-color 0.25s ease;
+        }
+
+        .tl-node-block:hover .tl-capsule-wrap {
+            transform: translateY(-2px);
+        }
+
+        .tl-node-block:hover .tl-capsule-wrap::before {
+            opacity: 1;
+            border-color: var(--pos-accent-text);
+        }
+
+        .tl-capsule {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 100%;
+            padding: 6px 14px 6px 6px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, rgba(10, 18, 32, 0.72), rgba(6, 12, 24, 0.86));
+            border: 1.5px solid var(--pos-accent-border);
+            backdrop-filter: blur(18px) saturate(165%);
+            -webkit-backdrop-filter: blur(18px) saturate(165%);
+            box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        body.light-mode .tl-capsule {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(241, 245, 249, 0.86));
+            border-color: var(--pos-accent-border);
+            box-shadow: 0 12px 24px -14px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        body.has-bg-image:not(.light-mode) .tl-capsule {
+            background: linear-gradient(135deg, rgba(14, 18, 36, 0.56), rgba(8, 12, 24, 0.66)) !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+        }
+
+        body.has-bg-image.light-mode .tl-capsule {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.52)) !important;
+            border-color: rgba(255, 255, 255, 0.82) !important;
+        }
+
+        /* Solid bright circular icon medallion */
+        .tl-icon-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 9999px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            color: #0b1628 !important;
+            box-shadow: 0 0 14px var(--pos-accent-glow);
+        }
+
+        .tl-icon-circle i {
+            color: #0b1628 !important;
+            font-size: 15px;
+        }
+
+        body.light-mode .tl-icon-circle {
+            background: linear-gradient(135deg, var(--pos-accent), var(--pos-accent-strong));
+            color: var(--pos-accent-ink) !important;
+        }
+
+        body.light-mode .tl-icon-circle i {
+            color: var(--pos-accent-ink) !important;
+        }
+
+        /* Pin anchor dot on the capsule side connected to diagonal branch */
+        .tl-anchor-pin {
+            position: absolute;
+            top: 50%;
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px var(--pos-accent-soft), 0 0 10px var(--pos-accent-glow);
+            transform: translateY(-50%);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        body.light-mode .tl-anchor-pin {
+            background: var(--pos-accent);
+        }
+
+        .tl-anchor-pin-left {
+            left: -4px;
+        }
+
+        .tl-anchor-pin-right {
+            right: -4px;
+        }
+
+        /* Subtle quiet action buttons inside capsule */
+        .tl-capsule-actions {
+            opacity: 0.92;
+            transition: opacity 0.2s ease;
+        }
+
+        @media (min-width: 768px) {
+            .tl-capsule-actions {
+                opacity: 0.35;
+            }
+            .tl-node-block:hover .tl-capsule-actions,
+            .tl-node-block:focus-within .tl-capsule-actions {
+                opacity: 1;
+            }
+        }
+
+        /* Floating open text block under capsule (matches clean editorial look of reference) */
+        .tl-desc-open {
+            position: relative;
+            padding: 10px 4px 2px 16px;
+            max-width: 420px;
+        }
+
+        .tl-desc-text {
+            color: rgba(226, 232, 240, 0.88);
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        body.light-mode .tl-desc-text {
+            color: #334155;
+            text-shadow: none;
+        }
+
+        body.has-bg-image .tl-desc-open {
+            background: linear-gradient(155deg, rgba(12, 16, 30, 0.34), rgba(8, 10, 22, 0.2));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 10px 14px;
+            margin-top: 8px;
+        }
+
+        body.has-bg-image.light-mode .tl-desc-open {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.32));
+        }
+
+        .tl-year-pill {
+            background: linear-gradient(135deg, rgba(10, 18, 32, 0.78), rgba(6, 12, 24, 0.88));
+            border: 1px solid var(--pos-accent-border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 0 22px -6px var(--pos-accent-glow);
+        }
+
+        body.light-mode .tl-year-pill {
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .tl-tag-chip {
+            background: rgba(148, 163, 184, 0.14);
+            border: 1px solid rgba(148, 163, 184, 0.26);
+            color: #cbd5e1;
+        }
+
+        body.light-mode .tl-tag-chip {
+            background: rgba(15, 23, 42, 0.06);
+            border-color: rgba(15, 23, 42, 0.12);
+            color: #334155;
+        }
+
+        .tl-tag-suggest:hover {
+            background: var(--pos-accent-soft);
+            border-color: var(--pos-accent-border);
+            color: var(--pos-accent-text);
+        }
+
+        @keyframes tlRise {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tl-animate {
+            animation: tlRise 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+    </style>
+</head>
+
+<body class="tail-container bg-slate-950 text-gray-100 min-h-screen relative overflow-hidden">
+    <div class="glass-bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="flex h-[100dvh] overflow-hidden relative z-10">
+        <!-- Mobile Sidebar Overlay -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()"
+            class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-30 md:hidden transition-all duration-300"></div>
+
+        <!-- SIDEBAR -->
+        <div id="sidebar"
+            class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 ease-in-out">
+            <div class="flex flex-col flex-1 overflow-y-auto">
+                <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-x-3">
+                        <div
+                            class="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/35">
+                            <i class="fa-solid fa-arrow-trend-up text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="logo-font text-3xl font-semibold tracking-tighter text-white">Personal-OS</h1>
+                            <p class="text-xs text-gray-400 tracking-widest">LIFE MANAGEMENT</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar()"
+                        class="md:hidden text-gray-400 hover:text-white p-1 cursor-pointer">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <div class="p-6 flex-1 space-y-6">
+                    <div class="space-y-1">
+                        <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-widest px-4 mb-3">Workspace</h2>
+
+                        <a href="/"
+                            class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium">
+                            <i class="fa-solid fa-gauge text-lg"></i>
+                            <span>Dashboard</span>
+                        </a>
+
+                        <a href="/expense/"
+                            class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium">
+                            <i class="fa-solid fa-receipt text-lg"></i>
+                            <span>Expense Tracking</span>
+                        </a>
+
+                        <a href="/budget-tracker/"
+                            class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium">
+                            <i class="fa-solid fa-sack-dollar text-lg"></i>
+                            <span>Budget Tracker</span>
+                        </a>
+
+                        <a href="/notes/"
+                            class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium">
+                            <i class="fa-solid fa-sticky-note text-lg"></i>
+                            <span>Notes</span>
+                        </a>
+
+                        <a href="/diary/"
+                            class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium">
+                            <i class="fa-solid fa-book-open text-lg"></i>
+                            <span>Diary</span>
+                        </a>
+
+                        <a href="/todo/"
+                            class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium">
+                            <i class="fa-solid fa-square-check text-lg"></i>
+                            <span>Todo</span>
+                        </a>
+
+                        <a href="/task/"
+                            class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium">
+                            <i class="fa-solid fa-chart-line text-lg"></i>
+                            <span>Consistency Tracker</span>
+                        </a>
+
+                        <a href="/reminder/"
+                            class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium">
+                            <i class="fa-solid fa-bell text-lg"></i>
+                            <span>Reminders</span>
+                        </a>
+
+                        <a href="/job-tracker/"
+                            class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link text-gray-400 hover:bg-slate-800/50 hover:text-white transition-all font-medium">
+                            <i class="fa-solid fa-briefcase text-lg"></i>
+                            <span>Job Tracker</span>
+                        </a>
+
+                        <a href="/timeline/"
+                            class="flex items-center gap-x-3.5 px-4 py-3.5 rounded-2xl cursor-pointer sidebar-link bg-blue-600 text-white transition-all font-medium">
+                            <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+                            <span>Timeline</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTAINER -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- HEADER -->
+            <header
+                class="relative z-[25] bg-slate-900 border-b border-slate-800 px-3 sm:px-6 md:px-8 py-4 md:py-5 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-x-3 min-w-0">
+                    <button onclick="toggleSidebar()"
+                        class="md:hidden text-gray-400 hover:text-white p-2 cursor-pointer focus:outline-none shrink-0">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-x-2.5">
+                            <h2 class="text-xl md:text-2xl font-bold text-white tracking-tight logo-font truncate">Timeline</h2>
+                            <span
+                                class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-bold rounded-full tl-accent-pill uppercase tracking-wider shrink-0">
+                                Milestones
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5 hidden sm:block truncate">
+                            Chronicle your milestones, memories, and turning points along a vertical journey.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                    <button type="button" onclick="openTimelineModal()"
+                        class="tl-accent-btn px-3.5 sm:px-5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-plus text-[11px]"></i>
+                        <span class="hidden sm:inline">Add Moment</span>
+                        <span class="sm:hidden">Add</span>
+                    </button>
+                    {% include "partials/profile_menu.html" %}
+                </div>
+            </header>
+
+            <!-- SCROLLABLE CONTENT -->
+            <div class="flex-1 overflow-y-auto bg-slate-950 p-4 sm:p-6 md:p-8">
+                <div class="max-w-5xl mx-auto space-y-6 pb-16">
+                    <!-- FILTER TOOLBAR -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div class="relative flex-1 min-w-0">
+                            <i class="fa-solid fa-magnifying-glass text-xs text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input type="text" id="tl-search-input" oninput="renderTimeline()"
+                                placeholder="Search dates, titles, tags, or story content..."
+                                class="tl-input w-full rounded-2xl pl-9 pr-4 py-2.5 text-xs sm:text-sm outline-none">
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <select id="tl-year-filter" onchange="renderTimeline()"
+                                class="tl-select flex-1 sm:flex-none rounded-2xl px-3.5 py-2.5 text-xs font-medium outline-none cursor-pointer">
+                                <option value="all">All Years</option>
+                            </select>
+                            <button type="button" id="tl-sort-btn" onclick="toggleSortOrder()"
+                                class="tl-select px-3.5 py-2.5 rounded-2xl text-xs font-semibold flex items-center gap-2 cursor-pointer whitespace-nowrap hover:opacity-90">
+                                <i id="tl-sort-icon" class="fa-solid fa-arrow-down-wide-short"></i>
+                                <span id="tl-sort-label">Newest</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- VERTICAL TIMELINE CONTAINER -->
+                    <div id="tl-canvas" class="relative pt-2 pb-6"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT TIMELINE MODAL -->
+    <div id="timeline-modal"
+        class="hidden fixed inset-0 bg-black/65 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="pos-modal-card w-full max-w-lg rounded-3xl p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl tl-accent-pill flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-clock-rotate-left text-base"></i>
+                    </div>
+                    <div>
+                        <h3 id="tl-modal-title" class="text-base sm:text-lg font-bold text-white leading-tight">Add Timeline Moment</h3>
+                        <p class="text-[11px] text-gray-400 mt-0.5">Record a date and the story behind it.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTimelineModal()"
+                    class="w-8 h-8 rounded-xl bg-slate-800/70 hover:bg-slate-700 text-gray-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="tl-form-error"
+                class="hidden px-4 py-2.5 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-400 text-xs font-medium"></div>
+
+            <form id="tl-form" onsubmit="handleSaveTimeline(event)" class="space-y-4">
+                <input type="hidden" id="tl-edit-id" value="">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="tl-date-input"
+                            class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1.5 px-1">
+                            Date
+                        </label>
+                        <input type="date" id="tl-date-input"
+                            class="tl-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label for="tl-tag-input"
+                            class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1.5 px-1">
+                            Tag
+                        </label>
+                        <input type="text" id="tl-tag-input" maxlength="60" placeholder="e.g. Milestone"
+                            class="tl-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
+                    </div>
+                </div>
+
+                <!-- Quick tag suggestions -->
+                <div class="flex flex-wrap gap-1.5 -mt-1">
+                    <button type="button" onclick="pickTag('Milestone')" class="tl-tag-chip tl-tag-suggest px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer transition-all">Milestone</button>
+                    <button type="button" onclick="pickTag('Career')" class="tl-tag-chip tl-tag-suggest px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer transition-all">Career</button>
+                    <button type="button" onclick="pickTag('Travel')" class="tl-tag-chip tl-tag-suggest px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer transition-all">Travel</button>
+                    <button type="button" onclick="pickTag('Memory')" class="tl-tag-chip tl-tag-suggest px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer transition-all">Memory</button>
+                    <button type="button" onclick="pickTag('Personal')" class="tl-tag-chip tl-tag-suggest px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer transition-all">Personal</button>
+                    <button type="button" onclick="pickTag('Goal')" class="tl-tag-chip tl-tag-suggest px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer transition-all">Goal</button>
+                </div>
+
+                <div>
+                    <label for="tl-title-input"
+                        class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1.5 px-1">
+                        Title
+                    </label>
+                    <input type="text" id="tl-title-input" maxlength="255" placeholder="Short headline for this moment..."
+                        class="tl-input w-full rounded-2xl px-4 py-2.5 text-sm outline-none">
+                </div>
+
+                <div>
+                    <label for="tl-content-input"
+                        class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-1.5 px-1">
+                        Content
+                    </label>
+                    <textarea id="tl-content-input" rows="5"
+                        placeholder="Write what happened, thoughts, achievements, or notes from this date..."
+                        class="tl-input w-full rounded-2xl px-4 py-3 text-sm leading-relaxed outline-none resize-y"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="closeTimelineModal()"
+                        class="pos-btn-secondary px-5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" id="tl-save-btn"
+                        class="tl-accent-btn px-6 py-2.5 rounded-2xl text-xs font-bold cursor-pointer flex items-center gap-2">
+                        <i class="fa-solid fa-check text-[11px]"></i>
+                        <span>Save Moment</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DELETE CONFIRM MODAL -->
+    <div id="tl-delete-modal"
+        class="hidden fixed inset-0 bg-black/65 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="pos-modal-card w-full max-w-xs rounded-3xl p-6 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-red-500/10 border border-red-500/25 flex items-center justify-center text-red-500 text-2xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-white">Delete Moment?</h3>
+                <p id="tl-delete-message" class="text-xs text-gray-400 mt-1">This will permanently remove this entry from the database.</p>
+            </div>
+            <div class="flex gap-3 pt-1">
+                <button type="button" onclick="closeDeleteModal()"
+                    class="pos-btn-secondary flex-1 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" id="tl-delete-confirm-btn" onclick="confirmDeleteTimeline()"
+                    class="pos-btn-danger flex-1 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="tl-toast"
+        class="hidden fixed bottom-6 right-6 z-[60] px-4 py-3 rounded-2xl border backdrop-blur-md text-xs font-semibold shadow-2xl flex items-center gap-2">
+        <i id="tl-toast-icon" class="fa-solid fa-circle-check"></i>
+        <span id="tl-toast-text"></span>
+    </div>
+
+    <script id="timeline-data" type="application/json">{{ timeline_json|safe }}</script>
+    <script>
+        const CSRF_TOKEN = '{{ csrf_token }}';
+        let entries = [];
+        let sortOrder = 'desc';
+        let pendingDeleteId = null;
+        let toastTimer = null;
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function parseJsonScript(id, fallback) {
+            try {
+                const el = document.getElementById(id);
+                return el ? JSON.parse(el.textContent) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function formatDateParts(dateStr) {
+            if (!dateStr) return { short: 'Undated', full: 'Undated', weekday: '', year: '', monthDay: 'Undated' };
+            const dt = new Date(dateStr + 'T12:00:00');
+            if (Number.isNaN(dt.getTime())) {
+                return { short: dateStr, full: dateStr, weekday: '', year: dateStr.slice(0, 4), monthDay: dateStr };
+            }
+            return {
+                short: dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
+                monthDay: dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+                full: dt.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }),
+                weekday: dt.toLocaleDateString(undefined, { weekday: 'long' }),
+                year: String(dt.getFullYear()),
+            };
+        }
+
+        function showToast(message, isError = false) {
+            const box = document.getElementById('tl-toast');
+            const icon = document.getElementById('tl-toast-icon');
+            const text = document.getElementById('tl-toast-text');
+            if (!box || !icon || !text) return;
+
+            box.className = isError
+                ? 'fixed bottom-6 right-6 z-[60] px-4 py-3 rounded-2xl border border-red-500/35 bg-slate-900/95 backdrop-blur-md text-xs font-semibold text-red-400 shadow-2xl flex items-center gap-2'
+                : 'fixed bottom-6 right-6 z-[60] px-4 py-3 rounded-2xl border border-emerald-500/35 bg-slate-900/95 backdrop-blur-md text-xs font-semibold text-emerald-400 shadow-2xl flex items-center gap-2';
+            icon.className = isError ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
+            text.textContent = message;
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+        }
+
+        function populateYearFilter() {
+            const sel = document.getElementById('tl-year-filter');
+            if (!sel) return;
+            const prev = sel.value;
+            const years = Array.from(new Set(entries.map(e => (e.date || '').slice(0, 4)).filter(Boolean))).sort((a, b) => b.localeCompare(a));
+            sel.innerHTML = '<option value="all">All Years</option>' +
+                years.map(y => `<option value="${escapeHTML(y)}">${escapeHTML(y)}</option>`).join('');
+            sel.value = years.includes(prev) ? prev : 'all';
+        }
+
+        function toggleSortOrder() {
+            sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
+            const icon = document.getElementById('tl-sort-icon');
+            const label = document.getElementById('tl-sort-label');
+            if (sortOrder === 'desc') {
+                if (icon) icon.className = 'fa-solid fa-arrow-down-wide-short';
+                if (label) label.textContent = 'Newest';
+            } else {
+                if (icon) icon.className = 'fa-solid fa-arrow-up-wide-short';
+                if (label) label.textContent = 'Oldest';
+            }
+            renderTimeline();
+        }
+
+        function renderEmptyState(hasFilters) {
+            const canvas = document.getElementById('tl-canvas');
+            if (!canvas) return;
+            canvas.innerHTML = `
+                <div class="relative flex flex-col items-center text-center py-16 px-6 bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
+                    <div class="w-16 h-16 rounded-3xl tl-accent-pill flex items-center justify-center mb-5 shadow-lg">
+                        <i class="fa-solid fa-clock-rotate-left text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white logo-font">${hasFilters ? 'No matching moments' : 'Your timeline starts here'}</h3>
+                    <p class="text-xs sm:text-sm text-gray-400 max-w-sm mt-1.5 leading-relaxed">
+                        ${hasFilters
+                            ? 'Try adjusting your search keywords or year filter to reveal other moments.'
+                            : 'Add your first date and story to build an aesthetic vertical timeline of life moments, wins, and memories.'}
+                    </p>
+                    ${hasFilters ? '' : `
+                        <button type="button" onclick="openTimelineModal()"
+                            class="tl-accent-btn mt-6 px-5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-plus text-[11px]"></i>
+                            <span>Add Your First Moment</span>
+                        </button>
+                    `}
+                </div>
+            `;
+        }
+
+        function getTagIcon(tag) {
+            const t = (tag || '').trim().toLowerCase();
+            if (t.includes('career') || t.includes('job') || t.includes('work')) return 'fa-briefcase';
+            if (t.includes('travel') || t.includes('trip') || t.includes('global') || t.includes('tour')) return 'fa-globe';
+            if (t.includes('memory') || t.includes('love') || t.includes('family') || t.includes('charity')) return 'fa-heart';
+            if (t.includes('personal') || t.includes('profile') || t.includes('life')) return 'fa-user';
+            if (t.includes('goal') || t.includes('target') || t.includes('plan')) return 'fa-chart-column';
+            if (t.includes('tech') || t.includes('build') || t.includes('code') || t.includes('project')) return 'fa-gears';
+            if (t.includes('milestone') || t.includes('win') || t.includes('award')) return 'fa-flag';
+            if (t.includes('study') || t.includes('learn') || t.includes('edu')) return 'fa-graduation-cap';
+            return 'fa-bolt';
+        }
+
+        let tlResizeRaf = null;
+        function scheduleDrawCircuit() {
+            if (tlResizeRaf) cancelAnimationFrame(tlResizeRaf);
+            tlResizeRaf = requestAnimationFrame(drawCircuitLines);
+        }
+
+        function drawCircuitLines() {
+            const canvas = document.getElementById('tl-canvas');
+            const svg = document.getElementById('tl-circuit-svg');
+            if (!canvas || !svg) return;
+
+            const canvasRect = canvas.getBoundingClientRect();
+            const width = Math.max(canvasRect.width, 1);
+            const height = Math.max(canvasRect.height, 1);
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+            const anchors = Array.from(canvas.querySelectorAll('.tl-anchor-pin'));
+            if (anchors.length === 0) {
+                svg.innerHTML = '';
+                return;
+            }
+
+            const isDesktop = window.innerWidth >= 768;
+            const centerX = width / 2;
+            const spineOffset = isDesktop ? Math.min(22, width * 0.024) : 0;
+
+            const nodes = anchors.map((pin, idx) => {
+                const pinRect = pin.getBoundingClientRect();
+                const ax = pinRect.left - canvasRect.left + pinRect.width / 2;
+                const ay = pinRect.top - canvasRect.top + pinRect.height / 2;
+                const side = pin.getAttribute('data-side') || 'right';
+
+                if (!isDesktop) {
+                    const jx = 18;
+                    const jy = Math.max(12, ay - 22);
+                    return { ax, ay, jx, jy, side: 'right' };
+                }
+
+                // Zigzag stepped spine center points + 45° diagonal callout branch
+                const jx = centerX + (side === 'left' ? spineOffset : -spineOffset);
+                const dx = Math.abs(ax - jx);
+                const drop = Math.min(52, Math.max(26, dx * 0.62));
+                const jy = ay + drop;
+                return { ax, ay, jx, jy, side };
+            });
+
+            // Build stepped/diagonal spine polyline path
+            const startPt = {
+                x: isDesktop ? centerX : 18,
+                y: 8,
+            };
+            const endPt = {
+                x: isDesktop ? centerX : 18,
+                y: height - 16,
+            };
+
+            let spineD = `M ${startPt.x.toFixed(1)},${startPt.y.toFixed(1)}`;
+            nodes.forEach((n, idx) => {
+                if (idx === 0) {
+                    const midY = Math.max(startPt.y + 8, n.jy - 24);
+                    spineD += ` L ${startPt.x.toFixed(1)},${midY.toFixed(1)} L ${n.jx.toFixed(1)},${n.jy.toFixed(1)}`;
+                } else {
+                    const prev = nodes[idx - 1];
+                    const midY = prev.jy + (n.jy - prev.jy) * 0.48;
+                    const bendX = prev.jx + (n.jx - prev.jx) * 0.35;
+                    spineD += ` L ${bendX.toFixed(1)},${midY.toFixed(1)} L ${n.jx.toFixed(1)},${n.jy.toFixed(1)}`;
+                }
+            });
+            const last = nodes[nodes.length - 1];
+            const tailY = Math.min(endPt.y - 12, last.jy + 32);
+            spineD += ` L ${last.jx.toFixed(1)},${tailY.toFixed(1)} L ${endPt.x.toFixed(1)},${endPt.y.toFixed(1)}`;
+
+            // Build crisp 45° diagonal branches + junction dots
+            let branchesSvg = '';
+            let dotsSvg = '';
+            nodes.forEach(n => {
+                if (!isDesktop) {
+                    const elbowY = n.ay;
+                    branchesSvg += `<path class="tl-branch-path" d="M ${n.jx.toFixed(1)},${n.jy.toFixed(1)} L ${n.jx.toFixed(1)},${elbowY.toFixed(1)} L ${n.ax.toFixed(1)},${n.ay.toFixed(1)}" />`;
+                } else {
+                    // Clean two-segment leader: 45° diagonal from junction dot straight to horizontal stub outside capsule pin
+                    const gap = Math.abs(n.jx - n.ax);
+                    const stubLen = Math.min(12, Math.max(0, gap * 0.28));
+                    const elbowX = n.side === 'left' ? n.ax + stubLen : n.ax - stubLen;
+                    branchesSvg += `<path class="tl-branch-path" d="M ${n.jx.toFixed(1)},${n.jy.toFixed(1)} L ${elbowX.toFixed(1)},${n.ay.toFixed(1)} L ${n.ax.toFixed(1)},${n.ay.toFixed(1)}" />`;
+                }
+                dotsSvg += `<circle class="tl-junction-dot" cx="${n.jx.toFixed(1)}" cy="${n.jy.toFixed(1)}" r="3.6" />`;
+            });
+
+            // Double-ring origin marker at top and bottom of spine
+            const startRing = `
+                <circle class="tl-origin-outer" cx="${startPt.x.toFixed(1)}" cy="${startPt.y.toFixed(1)}" r="6.5" />
+                <circle class="tl-origin-ring" cx="${startPt.x.toFixed(1)}" cy="${startPt.y.toFixed(1)}" r="3.2" />
+            `;
+            const endRing = `
+                <circle class="tl-origin-outer" cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="7" />
+                <circle class="tl-junction-dot" cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="3" />
+            `;
+
+            svg.innerHTML = `
+                <path class="tl-spine-glow" d="${spineD}" />
+                <path class="tl-spine-path" d="${spineD}" />
+                ${branchesSvg}
+                ${dotsSvg}
+                ${startRing}
+                ${endRing}
+            `;
+        }
+
+        function renderTimeline() {
+            populateYearFilter();
+
+            const canvas = document.getElementById('tl-canvas');
+            if (!canvas) return;
+
+            const query = (document.getElementById('tl-search-input')?.value || '').trim().toLowerCase();
+            const yearFilter = document.getElementById('tl-year-filter')?.value || 'all';
+            const hasFilters = Boolean(query) || yearFilter !== 'all';
+
+            const filtered = entries
+                .filter(item => {
+                    if (yearFilter !== 'all' && (item.date || '').slice(0, 4) !== yearFilter) return false;
+                    if (!query) return true;
+                    return (
+                        (item.date || '').toLowerCase().includes(query) ||
+                        (item.title || '').toLowerCase().includes(query) ||
+                        (item.content || '').toLowerCase().includes(query) ||
+                        (item.tag || '').toLowerCase().includes(query)
+                    );
+                })
+                .sort((a, b) => {
+                    const cmp = (a.date || '').localeCompare(b.date || '');
+                    if (cmp !== 0) return sortOrder === 'desc' ? -cmp : cmp;
+                    return sortOrder === 'desc'
+                        ? (b.created_at || 0) - (a.created_at || 0)
+                        : (a.created_at || 0) - (b.created_at || 0);
+                });
+
+            if (filtered.length === 0) {
+                renderEmptyState(hasFilters);
+                return;
+            }
+
+            // Group filtered items by year
+            const yearGroups = [];
+            filtered.forEach(item => {
+                const yr = (item.date || '').slice(0, 4) || 'Undated';
+                let grp = yearGroups.length > 0 && yearGroups[yearGroups.length - 1].year === yr
+                    ? yearGroups[yearGroups.length - 1]
+                    : null;
+                if (!grp) {
+                    grp = { year: yr, items: [] };
+                    yearGroups.push(grp);
+                }
+                grp.items.push(item);
+            });
+
+            let html = '<svg id="tl-circuit-svg" class="tl-circuit-svg" aria-hidden="true"></svg>';
+            html += '<div class="relative z-10 py-10 space-y-10 md:space-y-12">';
+            let globalIdx = 0;
+
+            yearGroups.forEach(group => {
+                const countText = `${group.items.length} moment${group.items.length === 1 ? '' : 's'}`;
+                html += `
+                    <div class="flex items-center pl-10 md:pl-0 md:justify-center">
+                        <div class="tl-year-pill inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full">
+                            <span class="logo-font text-sm sm:text-base font-bold text-white tracking-tight">${escapeHTML(group.year)}</span>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">${countText}</span>
+                        </div>
+                    </div>
+                `;
+
+                group.items.forEach(item => {
+                    const isLeft = globalIdx % 2 === 0;
+                    const side = isLeft ? 'left' : 'right';
+                    const delay = Math.min(globalIdx * 50, 380);
+                    const dp = formatDateParts(item.date);
+                    const safeId = escapeHTML(item.id);
+                    const headingText = item.title || (item.date ? dp.monthDay : 'Moment');
+                    const iconClass = getTagIcon(item.tag || item.title);
+
+                    const tagHtml = item.tag
+                        ? `<span class="tl-tag-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider">${escapeHTML(item.tag)}</span>`
+                        : '';
+                    const dateMetaHtml = item.date
+                        ? `<span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--pos-accent-text);">${escapeHTML(dp.short)}</span>`
+                        : '';
+                    const weekdayHtml = dp.weekday
+                        ? `<span class="text-[10px] font-medium text-gray-400">${escapeHTML(dp.weekday)}</span>`
+                        : '';
+                    const hasMeta = Boolean(dateMetaHtml || tagHtml || weekdayHtml);
+
+                    const nodeBlockHtml = `
+                        <div class="tl-node-block tl-animate inline-flex flex-col ${isLeft ? 'md:items-end md:text-right items-start text-left' : 'items-start text-left'} max-w-full" style="animation-delay:${delay}ms;">
+                            <div class="tl-capsule-wrap">
+                                <div class="tl-capsule">
+                                    <span class="tl-icon-circle">
+                                        <i class="fa-solid ${iconClass}"></i>
+                                    </span>
+                                    <span class="logo-font text-sm sm:text-base font-bold uppercase tracking-wider text-white truncate max-w-[180px] sm:max-w-[230px]">
+                                        ${escapeHTML(headingText)}
+                                    </span>
+                                    <div class="tl-capsule-actions flex items-center gap-1 ml-1 shrink-0">
+                                        <button type="button" onclick="openTimelineModal('${safeId}')" title="Edit moment"
+                                            class="w-7 h-7 rounded-full bg-slate-800/70 hover:bg-slate-700 text-gray-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
+                                            <i class="fa-solid fa-pen-to-square text-[11px]"></i>
+                                        </button>
+                                        <button type="button" onclick="openDeleteModal('${safeId}')" title="Delete moment"
+                                            class="w-7 h-7 rounded-full bg-red-500/15 hover:bg-red-500/30 text-red-400 flex items-center justify-center cursor-pointer transition-colors">
+                                            <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                        </button>
+                                    </div>
+                                    <span class="tl-anchor-pin ${isLeft ? 'tl-anchor-pin-left md:left-auto md:-right-[4px]' : 'tl-anchor-pin-left md:-left-[4px]'}" data-side="${side}"></span>
+                                </div>
+                            </div>
+
+                            ${(hasMeta || item.content) ? `
+                                <div class="tl-desc-open ${isLeft ? 'md:pl-1 md:pr-4' : 'md:pl-4 md:pr-1'}">
+                                    ${hasMeta ? `
+                                        <div class="flex flex-wrap items-center gap-2 ${isLeft ? 'md:justify-end justify-start' : 'justify-start'} ${item.content ? 'mb-1.5' : ''}">
+                                            ${dateMetaHtml}
+                                            ${weekdayHtml}
+                                            ${tagHtml}
+                                        </div>
+                                    ` : ''}
+                                    ${item.content ? `<p class="tl-desc-text text-xs sm:text-[13px] leading-relaxed whitespace-pre-line break-words">${escapeHTML(item.content)}</p>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+
+                    html += `
+                        <div class="relative flex ${isLeft ? 'justify-start pl-10 md:pl-0 md:justify-end md:pr-[56%]' : 'justify-start pl-10 md:pl-[56%] md:justify-start'}">
+                            ${nodeBlockHtml}
+                        </div>
+                    `;
+                    globalIdx += 1;
+                });
+            });
+
+            html += '</div>';
+            canvas.innerHTML = html;
+            scheduleDrawCircuit();
+            setTimeout(drawCircuitLines, 80);
+            setTimeout(drawCircuitLines, 460);
+        }
+
+        function pickTag(tagName) {
+            const input = document.getElementById('tl-tag-input');
+            if (input) input.value = tagName;
+        }
+
+        function openTimelineModal(entryId = null) {
+            const errEl = document.getElementById('tl-form-error');
+            if (errEl) errEl.classList.add('hidden');
+
+            const titleEl = document.getElementById('tl-modal-title');
+            const editIdEl = document.getElementById('tl-edit-id');
+            const dateEl = document.getElementById('tl-date-input');
+            const tagEl = document.getElementById('tl-tag-input');
+            const headingEl = document.getElementById('tl-title-input');
+            const contentEl = document.getElementById('tl-content-input');
+
+            if (entryId) {
+                const item = entries.find(e => e.id === entryId);
+                if (!item) return;
+                if (titleEl) titleEl.textContent = 'Edit Timeline Moment';
+                editIdEl.value = item.id;
+                dateEl.value = item.date || '';
+                tagEl.value = item.tag || '';
+                headingEl.value = item.title || '';
+                contentEl.value = item.content || '';
+            } else {
+                if (titleEl) titleEl.textContent = 'Add Timeline Moment';
+                editIdEl.value = '';
+                document.getElementById('tl-form').reset();
+            }
+
+            document.getElementById('timeline-modal').classList.remove('hidden');
+            setTimeout(() => contentEl.focus(), 60);
+        }
+
+        function closeTimelineModal() {
+            document.getElementById('timeline-modal').classList.add('hidden');
+        }
+
+        async function handleSaveTimeline(e) {
+            e.preventDefault();
+            const errEl = document.getElementById('tl-form-error');
+            const saveBtn = document.getElementById('tl-save-btn');
+            if (errEl) errEl.classList.add('hidden');
+
+            const payload = {
+                id: document.getElementById('tl-edit-id').value.trim(),
+                date: document.getElementById('tl-date-input').value.trim(),
+                tag: document.getElementById('tl-tag-input').value.trim(),
+                title: document.getElementById('tl-title-input').value.trim(),
+                content: document.getElementById('tl-content-input').value.trim(),
+            };
+
+            if (saveBtn) saveBtn.disabled = true;
+            try {
+                const res = await fetch('/api/timeline/save/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': CSRF_TOKEN,
+                    },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    const idx = entries.findIndex(item => item.id === data.entry.id);
+                    if (idx >= 0) {
+                        entries[idx] = data.entry;
+                    } else {
+                        entries.unshift(data.entry);
+                    }
+                    closeTimelineModal();
+                    renderTimeline();
+                    showToast(idx >= 0 ? 'Moment updated.' : 'Moment added to timeline.');
+                } else if (errEl) {
+                    errEl.textContent = data.message || 'Failed to save moment.';
+                    errEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = 'Network error while saving moment.';
+                    errEl.classList.remove('hidden');
+                }
+            } finally {
+                if (saveBtn) saveBtn.disabled = false;
+            }
+        }
+
+        function openDeleteModal(entryId) {
+            const item = entries.find(e => e.id === entryId);
+            if (!item) return;
+            pendingDeleteId = entryId;
+            const msgEl = document.getElementById('tl-delete-message');
+            const label = item.title || formatDateParts(item.date).short;
+            if (msgEl) msgEl.textContent = `Permanently delete "${label}" from the database?`;
+            document.getElementById('tl-delete-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            document.getElementById('tl-delete-modal').classList.add('hidden');
+        }
+
+        async function confirmDeleteTimeline() {
+            if (!pendingDeleteId) return;
+            const idToDelete = pendingDeleteId;
+            const btn = document.getElementById('tl-delete-confirm-btn');
+            if (btn) btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/timeline/delete/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': CSRF_TOKEN,
+                    },
+                    body: JSON.stringify({ id: idToDelete }),
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    entries = entries.filter(e => e.id !== idToDelete);
+                    closeDeleteModal();
+                    renderTimeline();
+                    showToast('Moment deleted from database.');
+                } else {
+                    closeDeleteModal();
+                    showToast(data.message || 'Failed to delete moment.', true);
+                }
+            } catch (err) {
+                closeDeleteModal();
+                showToast('Network error while deleting moment.', true);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        const tlModalClosers = {
+            'timeline-modal': closeTimelineModal,
+            'tl-delete-modal': closeDeleteModal,
+        };
+        Object.entries(tlModalClosers).forEach(([id, closeFn]) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('click', e => {
+                    if (e.target === el) closeFn();
+                });
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeTimelineModal();
+                closeDeleteModal();
+            }
+        });
+
+        window.addEventListener('resize', scheduleDrawCircuit);
+        window.addEventListener('themechange', scheduleDrawCircuit);
+        window.addEventListener('accentchange', scheduleDrawCircuit);
+
+        window.onload = function () {
+            entries = parseJsonScript('timeline-data', []);
+            if (!Array.isArray(entries)) entries = [];
+            renderTimeline();
+            const canvas = document.getElementById('tl-canvas');
+            if (canvas && typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(scheduleDrawCircuit).observe(canvas);
+            }
+        };
+    </script>
+    {% include "partials/profile_modals.html" %}
+</body>
+
+</html>
