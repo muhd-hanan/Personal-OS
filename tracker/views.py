@@ -557,28 +557,52 @@ def save_entry(request):
         description = data.get('description', '').strip()
         amount = data.get('amount')
         remarks = data.get('remarks', '').strip()
-        
+        budget_category_id = (data.get('budget_category_id') or '').strip()
+
         if not all([tracker_id, date, entry_type, description, amount]):
             return JsonResponse({'status': 'error', 'message': 'Missing required fields'}, status=400)
-        
+
         tracker = Tracker.objects.get(tracker_id=tracker_id)
-        
+
+        try:
+            amount_dec = Decimal(str(amount))
+        except (InvalidOperation, ValueError, TypeError):
+            return JsonResponse({'status': 'error', 'message': 'Amount must be a valid number'}, status=400)
+
+        if amount_dec <= 0:
+            return JsonResponse({'status': 'error', 'message': 'Amount must be greater than zero'}, status=400)
+
         # If entry_id is not provided, generate a collision-safe one
         if not entry_id:
             entry_id = f"entry_{int(time.time() * 1000)}_{uuid.uuid4().hex[:6]}"
-            
-        entry, created = Entry.objects.update_or_create(
-            entry_id=entry_id,
-            defaults={
-                'tracker': tracker,
-                'date': date,
-                'type': entry_type,
-                'description': description,
-                'amount': amount,
-                'remarks': remarks
-            }
-        )
-        return JsonResponse({'status': 'success', 'entry_id': entry.entry_id})
+
+        updated_budget_cat = None
+        with transaction.atomic():
+            entry, created = Entry.objects.update_or_create(
+                entry_id=entry_id,
+                defaults={
+                    'tracker': tracker,
+                    'date': date,
+                    'type': entry_type,
+                    'description': description,
+                    'amount': amount_dec,
+                    'remarks': remarks
+                }
+            )
+
+            if budget_category_id and entry_type == 'expense':
+                cat = BudgetCategory.objects.select_for_update().filter(category_id=budget_category_id).first()
+                if cat:
+                    BudgetExpense.objects.filter(category=cat).delete()
+                    cat.expected_amount = max(Decimal('0'), (cat.expected_amount or Decimal('0')) - amount_dec)
+                    cat.updated_at = int(time.time() * 1000)
+                    cat.save(update_fields=['expected_amount', 'updated_at'])
+                    updated_budget_cat = _serialize_budget_category(cat)
+
+        resp = {'status': 'success', 'entry_id': entry.entry_id}
+        if updated_budget_cat is not None:
+            resp['budget_category'] = updated_budget_cat
+        return JsonResponse(resp)
     except Tracker.DoesNotExist:
         return JsonResponse({'status': 'error', 'message': 'Tracker does not exist'}, status=404)
     except Exception as e:

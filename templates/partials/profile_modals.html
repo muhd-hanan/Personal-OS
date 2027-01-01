@@ -685,6 +685,61 @@
         -webkit-backdrop-filter: blur(6px) !important;
         border-color: rgba(255, 255, 255, 0.55) !important;
     }
+
+    /* Desktop Sidebar Expand / Collapse Toggle (manual click only; preserves mobile drawer) */
+    .pos-sidebar-toggle-btn {
+        display: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        cursor: pointer;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: rgba(30, 41, 59, 0.55);
+        color: #cbd5e1;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .pos-sidebar-toggle-btn:hover {
+        background: var(--pos-accent-soft);
+        border-color: var(--pos-accent-border);
+        color: var(--pos-accent-text);
+    }
+
+    body.light-mode .pos-sidebar-toggle-btn {
+        background: rgba(255, 255, 255, 0.85);
+        border-color: rgba(15, 23, 42, 0.14);
+        color: #334155;
+    }
+
+    body.light-mode .pos-sidebar-toggle-btn:hover {
+        background: var(--pos-accent-soft);
+        border-color: var(--pos-accent-border);
+        color: var(--pos-accent-text);
+    }
+
+    @media (min-width: 768px) {
+        .pos-sidebar-toggle-btn {
+            display: inline-flex;
+        }
+
+        #sidebar {
+            transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1), min-width 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, transform 0.3s ease-in-out !important;
+        }
+
+        body.sidebar-collapsed #sidebar {
+            width: 0 !important;
+            min-width: 0 !important;
+            max-width: 0 !important;
+            border-right-width: 0 !important;
+            padding: 0 !important;
+            opacity: 0 !important;
+            overflow: hidden !important;
+            pointer-events: none !important;
+        }
+    }
 </style>
 
 <!-- COMMON LOGOUT MODAL -->
@@ -1352,6 +1407,74 @@
             window.currentCustomBgUrl = cleanUrl;
             window.dispatchEvent(new CustomEvent('backgroundchange', { detail: { backgroundUrl: cleanUrl } }));
         };
+
+        // Desktop Sidebar Expand / Collapse (persists across all pages)
+        const POS_SIDEBAR_COLLAPSE_KEY = 'posSidebarCollapsed';
+
+        function syncSidebarCollapseUI() {
+            const collapsed = document.body.classList.contains('sidebar-collapsed');
+            const btn = document.getElementById('pos-sidebar-toggle-btn');
+            if (!btn) return;
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.className = collapsed
+                    ? 'fa-solid fa-angles-right text-sm'
+                    : 'fa-solid fa-angles-left text-sm';
+            }
+            const label = collapsed ? 'Expand side menu' : 'Collapse side menu';
+            btn.setAttribute('title', label);
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        }
+
+        window.applySidebarCollapse = function (collapsed) {
+            document.body.classList.toggle('sidebar-collapsed', Boolean(collapsed));
+            syncSidebarCollapseUI();
+        };
+
+        window.toggleSidebarCollapse = function () {
+            const nextCollapsed = !document.body.classList.contains('sidebar-collapsed');
+            try {
+                localStorage.setItem(POS_SIDEBAR_COLLAPSE_KEY, nextCollapsed ? '1' : '0');
+            } catch (e) {}
+            window.applySidebarCollapse(nextCollapsed);
+            // Let charts and dynamic SVG layouts redraw smoothly to fit new width
+            requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+            setTimeout(() => window.dispatchEvent(new Event('resize')), 290);
+        };
+
+        function mountSidebarToggleButton() {
+            if (!document.getElementById('sidebar')) return;
+            if (document.getElementById('pos-sidebar-toggle-btn')) {
+                syncSidebarCollapseUI();
+                return;
+            }
+            const header = document.querySelector('header');
+            if (!header) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'pos-sidebar-toggle-btn';
+            btn.className = 'pos-sidebar-toggle-btn';
+            btn.innerHTML = '<i class="fa-solid fa-angles-left text-sm"></i>';
+            btn.addEventListener('click', window.toggleSidebarCollapse);
+
+            const mobileBtn = header.querySelector('button[onclick*="toggleSidebar"]');
+            if (mobileBtn && mobileBtn.parentElement) {
+                mobileBtn.insertAdjacentElement('afterend', btn);
+            } else {
+                header.insertBefore(btn, header.firstChild);
+            }
+            syncSidebarCollapseUI();
+        }
+
+        try {
+            window.applySidebarCollapse(localStorage.getItem(POS_SIDEBAR_COLLAPSE_KEY) === '1');
+        } catch (e) {}
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', mountSidebarToggleButton);
+        } else {
+            mountSidebarToggleButton();
+        }
 
         // Apply saved theme & background immediately before page scripts initialize charts/widgets
         window.loadTheme();

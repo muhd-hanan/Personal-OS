@@ -384,6 +384,7 @@ class AuthAndSettingsTests(TestCase):
             page_html = self.client.get(route).content.decode('utf-8')
             self.assertIn('POS_ACCENT_PALETTES', page_html, msg=f'Missing accent engine on {route}')
             self.assertIn('window.setAccentColor', page_html, msg=f'Missing setAccentColor on {route}')
+            self.assertIn('window.toggleSidebarCollapse', page_html, msg=f'Missing sidebar toggle on {route}')
             self.assertIn('--pos-accent:', page_html, msg=f'Missing CSS accent vars on {route}')
             self.assertNotIn('#sidebar:not(:hover)', page_html, msg=f'Hover-collapsed sidebar found on {route}')
             self.assertNotIn('{{', page_html, msg=f'Unparsed template variable found on {route}')
@@ -583,6 +584,90 @@ class AuthAndSettingsTests(TestCase):
         self.assertEqual(del_cat_res.status_code, 200)
         self.assertFalse(BudgetCategory.objects.filter(category_id=cat['id']).exists())
         self.assertFalse(BudgetExpense.objects.filter(expense_id=exp['id']).exists())
+
+        # Verify Add-to-Expense checkbox toggles comma-separated items into Remarks and reduces category budget in DB
+        self.assertIn('id="send-exp-include-items"', budget_html)
+        self.assertIn('toggleSendExpItemsInRemarks()', budget_html)
+        self.assertIn("sendExpCategoryItems.join(', ')", budget_html)
+        self.assertIn('budget_category_id: sendExpCategoryId', budget_html)
+        food_cat_res = self.client.post(
+            '/api/budget/category/save/',
+            data=json.dumps({'name': 'Food Test', 'expected_amount': 5000, 'currency': 'INR'}),
+            content_type='application/json',
+        )
+        food_cat_id = food_cat_res.json()['category']['id']
+        BudgetExpense.objects.create(
+            expense_id='bexp_food_1',
+            category_id=food_cat_id,
+            title='Groceries',
+            amount=1000,
+            date='2027-01-01',
+        )
+        BudgetExpense.objects.create(
+            expense_id='bexp_food_2',
+            category_id=food_cat_id,
+            title='Milk',
+            amount=200,
+            date='2027-01-01',
+        )
+        t_res = self.client.post(
+            '/api/tracker/create/',
+            data=json.dumps({'name': 'Personal Test', 'currency': 'INR'}),
+            content_type='application/json',
+        )
+        tracker_id = t_res.json()['tracker_id']
+        send_res = self.client.post(
+            '/api/entry/save/',
+            data=json.dumps({
+                'tracker_id': tracker_id,
+                'date': '2027-01-01',
+                'type': 'expense',
+                'description': 'Food Test',
+                'amount': 1200,
+                'remarks': 'Groceries, Milk',
+                'budget_category_id': food_cat_id,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(send_res.status_code, 200)
+        self.assertEqual(send_res.json()['budget_category']['expected_amount'], 3800.0)
+        self.assertEqual(float(BudgetCategory.objects.get(category_id=food_cat_id).expected_amount), 3800.0)
+        self.assertFalse(BudgetExpense.objects.filter(category_id=food_cat_id).exists())
+        saved_entry = Entry.objects.get(entry_id=send_res.json()['entry_id'])
+        self.assertEqual(saved_entry.remarks, 'Groceries, Milk')
+        # Income does not reduce category budget
+        inc_res = self.client.post(
+            '/api/entry/save/',
+            data=json.dumps({
+                'tracker_id': tracker_id,
+                'date': '2027-01-01',
+                'type': 'income',
+                'description': 'Food Test',
+                'amount': 500,
+                'remarks': 'Refund',
+                'budget_category_id': food_cat_id,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(inc_res.status_code, 200)
+        self.assertNotIn('budget_category', inc_res.json())
+        self.assertEqual(float(BudgetCategory.objects.get(category_id=food_cat_id).expected_amount), 3800.0)
+        # Deduction clamps at 0 instead of going negative
+        over_res = self.client.post(
+            '/api/entry/save/',
+            data=json.dumps({
+                'tracker_id': tracker_id,
+                'date': '2027-01-01',
+                'type': 'expense',
+                'description': 'Food Test',
+                'amount': 9000,
+                'remarks': 'Catering',
+                'budget_category_id': food_cat_id,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(over_res.status_code, 200)
+        self.assertEqual(over_res.json()['budget_category']['expected_amount'], 0.0)
 
     def test_settings_manage_consistency_data_delete_by_month(self):
         from tracker.models import Habit, HabitProgress

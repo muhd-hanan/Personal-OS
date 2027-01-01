@@ -881,21 +881,18 @@
             });
 
             const rawMax = Math.max(...incBuckets, ...expBuckets, 0);
-            let incVals = incBuckets.slice();
-            let expVals = expBuckets.slice();
+            const hasInc = incBuckets.some(v => v > 0);
+            const hasExp = expBuckets.some(v => v > 0);
+            let incVals = [];
+            let expVals = [];
 
             if (rawMax <= 0) {
-                incVals = [18, 72, 12, 48, 24, 82, 58];
-                expVals = [32, 30, 70, 26, 94, 72, 52];
+                incVals = [0, 0, 0, 0, 0, 0, 0];
+                expVals = [0, 0, 0, 0, 0, 0, 0];
             } else {
-                // Smoothly add anchor edges so dual waves enter/exit softly like the design
-                incVals = [incBuckets[0] * 0.45, ...incBuckets, incBuckets[5] * 0.65];
-                expVals = [expBuckets[0] * 0.55, ...expBuckets, expBuckets[5] * 0.55];
-                // Ensure both lines keep visual grace even when one series is sparse
-                const hasInc = incBuckets.some(v => v > 0);
-                const hasExp = expBuckets.some(v => v > 0);
-                if (!hasInc) incVals = [0.18, 0.45, 0.14, 0.34, 0.2, 0.52, 0.36].map(f => f * rawMax);
-                if (!hasExp) expVals = [0.22, 0.18, 0.38, 0.15, 0.46, 0.3, 0.22].map(f => f * rawMax);
+                // Real bucket values only — empty series stays flat on the baseline
+                incVals = hasInc ? [incBuckets[0] * 0.45, ...incBuckets, incBuckets[5] * 0.65] : [0, 0, 0, 0, 0, 0, 0, 0];
+                expVals = hasExp ? [expBuckets[0] * 0.55, ...expBuckets, expBuckets[5] * 0.55] : [0, 0, 0, 0, 0, 0, 0, 0];
             }
 
             const vMax = Math.max(...incVals, ...expVals, 1);
@@ -908,15 +905,29 @@
 
             const incPts = mapPts(incVals);
             const expPts = mapPts(expVals);
-            const incPath = buildSmoothSplinePath(incPts);
-            const expPath = buildSmoothSplinePath(expPts);
+            const incPath = rawMax <= 0
+                ? `M ${padX} ${yBottom} L ${w - padX} ${yBottom}`
+                : buildSmoothSplinePath(incPts);
+            const expPath = rawMax <= 0
+                ? `M ${padX} ${yBottom} L ${w - padX} ${yBottom}`
+                : buildSmoothSplinePath(expPts);
 
-            // Highlight focal point on the Expense wave (inner peak index 1..length-2)
-            let peakIdx = 1;
-            for (let i = 2; i < expVals.length - 1; i++) {
-                if (expVals[i] > expVals[peakIdx]) peakIdx = i;
+            // Highlight focal point on the Expense wave only when expense data exists
+            let focalMarkup = '';
+            if (hasExp) {
+                let peakIdx = 1;
+                for (let i = 2; i < expVals.length - 1; i++) {
+                    if (expVals[i] > expVals[peakIdx]) peakIdx = i;
+                }
+                const focalPt = expPts[peakIdx];
+                focalMarkup = `
+                    <g filter="url(#cf-focal-glow)">
+                        <circle cx="${focalPt.x.toFixed(1)}" cy="${focalPt.y.toFixed(1)}" r="13" fill="#ff4f9a" opacity="0.18" />
+                        <circle cx="${focalPt.x.toFixed(1)}" cy="${focalPt.y.toFixed(1)}" r="8" fill="#ff4f9a" opacity="0.34" />
+                        <circle cx="${focalPt.x.toFixed(1)}" cy="${focalPt.y.toFixed(1)}" r="4" fill="#ff4f9a" />
+                    </g>
+                `;
             }
-            const focalPt = expPts[peakIdx];
             const gridStroke = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.09)';
 
             let vLines = '';
@@ -956,14 +967,11 @@
 
                     ${vLines}
 
-                    <path d="${expPath}" fill="none" stroke="url(#cf-expense-wave)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                    ${rawMax <= 0
+                        ? `<line x1="${padX}" y1="${yBottom}" x2="${w - padX}" y2="${yBottom}" stroke="url(#cf-income-wave)" stroke-width="2.5" stroke-linecap="round" opacity="0.75" />`
+                        : `<path d="${expPath}" fill="none" stroke="url(#cf-expense-wave)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
                     <path d="${incPath}" fill="none" stroke="url(#cf-income-wave)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-
-                    <g filter="url(#cf-focal-glow)">
-                        <circle cx="${focalPt.x.toFixed(1)}" cy="${focalPt.y.toFixed(1)}" r="13" fill="#ff4f9a" opacity="0.18" />
-                        <circle cx="${focalPt.x.toFixed(1)}" cy="${focalPt.y.toFixed(1)}" r="8" fill="#ff4f9a" opacity="0.34" />
-                        <circle cx="${focalPt.x.toFixed(1)}" cy="${focalPt.y.toFixed(1)}" r="4" fill="#ff4f9a" />
-                    </g>
+                    ${focalMarkup}`}
                 </svg>
             `;
         }

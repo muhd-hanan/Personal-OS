@@ -705,6 +705,16 @@
                     </div>
                 </div>
 
+                <label for="send-exp-include-items"
+                    class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-slate-800/40 border border-slate-700/60 cursor-pointer select-none hover:border-blue-500/40 transition-all">
+                    <span class="flex items-center gap-x-2.5 min-w-0">
+                        <input type="checkbox" id="send-exp-include-items" onchange="toggleSendExpItemsInRemarks()"
+                            class="w-4 h-4 rounded border-slate-600 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0">
+                        <span class="text-xs font-medium text-gray-300 truncate">Include category items in Remarks</span>
+                    </span>
+                    <span id="send-exp-items-count" class="text-[10px] font-semibold text-gray-400 shrink-0">0 items</span>
+                </label>
+
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="closeSendExpenseModal()"
                         class="flex-1 py-2.5 rounded-2xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-gray-200 cursor-pointer">
@@ -748,6 +758,8 @@
         const CURRENT_MONTH_STR = parseJsonScript('budget-month-str', '');
         const EXPENSE_TRACKERS = parseJsonScript('expense-trackers-data', []);
         let sendExpType = 'expense';
+        let sendExpCategoryId = null;
+        let sendExpCategoryItems = [];
         let budgetToastTimer = null;
 
         let selectedCategoryFilter = 'all';
@@ -1624,6 +1636,7 @@
         function sendCategoryToExpense(catId) {
             const cat = categories.find(c => c.id === catId);
             if (!cat) return;
+            sendExpCategoryId = cat.id;
             const errEl = document.getElementById('send-exp-error');
             if (errEl) errEl.classList.add('hidden');
 
@@ -1647,6 +1660,17 @@
 
             const spentMap = getCategorySpentMap();
             const current = spentMap[cat.id] || 0;
+            sendExpCategoryItems = expenses
+                .filter(e => e.category_id === cat.id)
+                .map(e => (e.title || '').trim())
+                .filter(Boolean);
+            const includeItemsCb = document.getElementById('send-exp-include-items');
+            const itemsCountEl = document.getElementById('send-exp-items-count');
+            if (includeItemsCb) includeItemsCb.checked = false;
+            if (itemsCountEl) {
+                const n = sendExpCategoryItems.length;
+                itemsCountEl.textContent = `${n} item${n === 1 ? '' : 's'}`;
+            }
             document.getElementById('send-exp-date-input').value = TODAY_STR;
             document.getElementById('send-exp-desc-input').value = cat.name;
             document.getElementById('send-exp-amount-input').value = current > 0 ? current.toFixed(2) : '';
@@ -1656,7 +1680,18 @@
             document.getElementById('send-expense-modal').classList.remove('hidden');
         }
 
+        function toggleSendExpItemsInRemarks() {
+            const cb = document.getElementById('send-exp-include-items');
+            const remarksInput = document.getElementById('send-exp-remarks-input');
+            if (!cb || !remarksInput) return;
+            remarksInput.value = cb.checked ? sendExpCategoryItems.join(', ') : '';
+        }
+
         function closeSendExpenseModal() {
+            sendExpCategoryId = null;
+            sendExpCategoryItems = [];
+            const includeItemsCb = document.getElementById('send-exp-include-items');
+            if (includeItemsCb) includeItemsCb.checked = false;
             const modal = document.getElementById('send-expense-modal');
             if (modal) modal.classList.add('hidden');
         }
@@ -1697,6 +1732,7 @@
                         description: desc,
                         amount: amount,
                         remarks: remarks,
+                        budget_category_id: sendExpCategoryId,
                     }),
                 });
                 const data = await res.json();
@@ -1705,9 +1741,22 @@
                     errEl.classList.remove('hidden');
                     return;
                 }
+                if (data.budget_category) {
+                    const catIdx = categories.findIndex(c => c.id === data.budget_category.id);
+                    if (catIdx >= 0) {
+                        categories[catIdx] = data.budget_category;
+                    }
+                    expenses = expenses.filter(e => e.category_id !== data.budget_category.id);
+                    renderAllBudgetViews();
+                }
                 const tr = EXPENSE_TRACKERS.find(t => t.id === trackerId);
                 closeSendExpenseModal();
-                showBudgetToast(`Added "${desc}" to ${tr ? tr.name : 'Expense Tracker'}!`, false);
+                showBudgetToast(
+                    data.budget_category
+                        ? `Added "${desc}" to ${tr ? tr.name : 'Expense Tracker'} and updated budget!`
+                        : `Added "${desc}" to ${tr ? tr.name : 'Expense Tracker'}!`,
+                    false
+                );
             } catch (e) {
                 errEl.textContent = 'Network error while saving to Expense Tracker.';
                 errEl.classList.remove('hidden');
